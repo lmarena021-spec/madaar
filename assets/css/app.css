@@ -325,18 +325,63 @@ h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
 .confirm-card .cc-yes { min-width: 92px; }
 
 /* =================== modal =================== */
+/* مودال‌ها باید بر «هر» چیزی سوار شوند — از جمله تاپ‌بار چسبان و
+   نوار ناوبری پایین که خودشان backdrop-filter دارند. چون backdrop-filter
+   روی آن‌ها stacking context می‌سازد، فقط بالا بردن z-index مودال کافی
+   نیست؛ باید معلوم شود کدام لایه بالاست. */
 .modal-backdrop {
   position: fixed; inset:0; background: rgba(6,11,9,.7); backdrop-filter: blur(6px);
-  display:flex; align-items:center; justify-content:center; padding:20px; z-index:1000; opacity:0; visibility:hidden; transition:.3s;
+  display:flex; align-items:center; justify-content:center;
+  padding: 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 1000; opacity:0; visibility:hidden; transition:.3s;
+  /* نوار ناوبری پایین روی مودال نیفتد و صفحهٔ زیرش اسکرول نشود */
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .modal-backdrop.open { opacity:1; visibility:visible; }
 .modal {
   background: linear-gradient(160deg, var(--surface-2), var(--surface));
   border:1px solid var(--border); border-radius: var(--r-xl); width:100%; max-width: 520px;
-  max-height: 90vh; overflow-y:auto; padding: 26px; box-shadow: var(--sh-lg);
+  /* dvh ارتفاع واقعی موبایل را می‌دهد (vh با نوار آدرس مرورگر اشتباه می‌شود) */
+  max-height: calc(100dvh - 40px); overflow-y:auto; padding: 26px; box-shadow: var(--sh-lg);
   transform: translateY(20px) scale(.97); transition:.35s var(--ease-bounce);
+  margin: auto;                 /* کمکی به وسط‌چینی وقتی فضا کم است */
+  flex-shrink: 0;
 }
 .modal-backdrop.open .modal { transform:none; }
+
+/* ---- مودالِ بلند: هدر ثابت بالا، بدنه اسکرول‌شونده ----
+   قبلاً این مودال‌ها inline «overflow:hidden» می‌گرفتند تا گوشه‌ها گرد بمانند،
+   ولی نتیجه‌اش این بود که محتوای بلندتر از صفحه (مثل فرم مشاور یا برنامه‌ریز)
+   بریده می‌شد و به‌هیچ‌وجه اسکرول نمی‌خورد. */
+.modal.modal-structured {
+  display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;      /* فقط برای گردی گوشه‌ها */
+  max-height: calc(100dvh - 40px);
+}
+.modal.modal-structured > .modal-head,
+.modal.modal-structured > .modal-sticky-head {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.modal.modal-structured > .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;                     /* کلید اسکرول در فلکس */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 26px;
+}
+.modal.modal-structured > .modal-foot {
+  flex: 0 0 auto;
+  padding: 16px 26px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+/* بدنه‌های سفارشی که خودشان padding دارند، دوباره padding نگیرند */
+.modal.modal-structured > .modal-body.modal-custom-body { padding: 26px; }
+
 .modal-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
 .modal-head h3 { font-size:1.25rem; }
 .modal-close { width:36px; height:36px; border-radius:12px; background:var(--surface-3); border:none; color:var(--text-2); display:grid; place-items:center; transition:.2s; }
@@ -395,21 +440,28 @@ input[type="checkbox"], input[type="radio"] {
    محوِ کوتاه وارد می‌شود و هنگام رفتن، محو می‌شود. روی موبایل و
    دسکتاپ یکسان است و برای کاربرانی که حرکت کمتر می‌خواهند خاموش است.
    ------------------------------------------------------------------ */
+/* ورود نرم صفحه — بدون transform و بدون ساخت stacking context.
+   هر transform (حتی همانی) هم containing block می‌سازد و هم opacity کمتر
+   از ۱ + fill-mode:both باعث می‌شود .content یک لایهٔ مستقل شود. نتیجه‌اش
+   این بود که .modal-backdrop با z-index:1000 داخل .content حبس می‌شد و
+   تاپ‌بار (z=30) و نوار پایین (z=40) که بیرون .content هستند بالای مودال
+   می‌افتادند. حالا انیمیشن فقط روی یک لایهٔ داخلی است. */
 @keyframes pageIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-.content {
+.content > * {
   animation: pageIn .28s cubic-bezier(.22,.61,.36,1) both;
 }
+/* مودال‌ها نباید انیمیشن ورودی بگیرند */
+.content > .modal-backdrop { animation: none; }
 
-/* هنگام خروج، صفحه محو می‌شود (کلاس را JS اضافه می‌کند) */
+/* هنگام خروج، صفحه محو می‌شود (کلاس را JS اضافه می‌کند) — بدون transform */
 body.is-leaving .content,
 body.is-leaving .topbar {
   opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity .16s ease, transform .16s ease;
+  transition: opacity .16s ease;
   pointer-events: none;
 }
 
@@ -417,9 +469,9 @@ body.is-leaving .topbar {
 html { scrollbar-gutter: stable; }
 
 @media (prefers-reduced-motion: reduce) {
-  .content { animation: none; }
+  .content > * { animation: none; }
   body.is-leaving .content,
-  body.is-leaving .topbar { transition: none; opacity: 1; transform: none; }
+  body.is-leaving .topbar { transition: none; opacity: 1; }
 }
 
 /* ---- screen-reader only (متن نامرئی برای دسترس‌پذیری) ---- */

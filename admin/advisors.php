@@ -600,15 +600,15 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
 
 <!-- 1. Modal: ثبت مشاور جدید -->
 <div class="modal-backdrop" id="createModal">
-  <div class="modal" style="max-width: 640px; padding: 0; overflow: hidden; background: var(--surface);">
-    <div class="between" style="padding: 24px 32px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
+  <div class="modal modal-structured" style="max-width: 640px;">
+    <div class="between modal-sticky-head" style="padding: 20px 26px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
       <h3 style="font-size: 1.35rem; color: var(--gold); font-weight: 900; display: flex; align-items: center; gap: 10px;">
         <?= icon('user-plus', 26) ?> ثبت مشاور جدید در سامانه
       </h3>
       <button class="modal-close" onclick="closeModal('createModal')" style="width: 36px; height: 36px;"><?= icon('close', 18) ?></button>
     </div>
 
-    <form method="post" class="modal-custom-body grid gap-4">
+    <form method="post" class="modal-body modal-custom-body grid gap-4">
       <input type="hidden" name="action" value="create_advisor">
       <?= csrf_field(); ?>
 
@@ -675,15 +675,15 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
 
 <!-- 2. Modal: ویرایش مشخصات مشاور -->
 <div class="modal-backdrop" id="editModal">
-  <div class="modal" style="max-width: 640px; padding: 0; overflow: hidden; background: var(--surface);">
-    <div class="between" style="padding: 24px 32px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
+  <div class="modal modal-structured" style="max-width: 640px;">
+    <div class="between modal-sticky-head" style="padding: 20px 26px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
       <h3 style="font-size: 1.35rem; color: var(--sage-light); font-weight: 900; display: flex; align-items: center; gap: 10px;">
         <?= icon('edit', 26) ?> <span id="editModalSubtitle">ویرایش مشخصات مشاور</span>
       </h3>
       <button class="modal-close" onclick="closeModal('editModal')" style="width: 36px; height: 36px;"><?= icon('close', 18) ?></button>
     </div>
 
-    <form method="post" class="modal-custom-body grid gap-4">
+    <form method="post" class="modal-body modal-custom-body grid gap-4">
       <input type="hidden" name="action" value="edit_advisor">
       <input type="hidden" name="id" id="edit_id" value="">
       <?= csrf_field(); ?>
@@ -751,15 +751,15 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
 
 <!-- 3. Modal: مدیریت تخصیص دانش‌آموزان به مشاور در حالت محدود -->
 <div class="modal-backdrop" id="assignModal">
-  <div class="modal" style="max-width: 720px; padding: 0; overflow: hidden; background: var(--surface);">
-    <div class="between" style="padding: 24px 32px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
+  <div class="modal modal-structured" style="max-width: 720px;">
+    <div class="between modal-sticky-head" style="padding: 20px 26px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
       <h3 style="font-size: 1.35rem; color: var(--warn); font-weight: 900; display: flex; align-items: center; gap: 10px;">
         <?= icon('shield', 26) ?> <span id="assignModalTitle">تخصیص دانش‌آموزان اختصاصی</span>
       </h3>
       <button class="modal-close" onclick="closeModal('assignModal')" style="width: 36px; height: 36px;"><?= icon('close', 18) ?></button>
     </div>
 
-    <form method="post" class="modal-custom-body grid gap-4">
+    <form method="post" class="modal-body modal-custom-body grid gap-4">
       <input type="hidden" name="action" value="assign_students">
       <input type="hidden" name="advisor_id" id="assign_advisor_id" value="">
       <?= csrf_field(); ?>
@@ -815,15 +815,15 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
 
 <!-- 4. Modal: مدیریت دسترسی صفحه‌های پنل مشاور -->
 <div class="modal-backdrop" id="pageAccessModal">
-  <div class="modal" style="max-width: 880px; padding: 0; overflow: hidden; background: var(--surface);">
-    <div class="between" style="padding: 24px 32px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
+  <div class="modal modal-structured" style="max-width: 880px;">
+    <div class="between modal-sticky-head" style="padding: 20px 26px; background: var(--surface-2); border-bottom: 1px solid var(--border);">
       <h3 style="font-size: 1.35rem; color: var(--sage-light); font-weight: 900; display: flex; align-items: center; gap: 10px;">
         <?= icon('grid', 26) ?> <span id="pageAccessModalTitle">دسترسی صفحه‌ها</span>
       </h3>
       <button class="modal-close" onclick="closeModal('pageAccessModal')" style="width: 36px; height: 36px;"><?= icon('close', 18) ?></button>
     </div>
 
-    <form method="post" class="modal-custom-body grid gap-4">
+    <form method="post" class="modal-body modal-custom-body grid gap-4">
       <input type="hidden" name="action" value="assign_pages">
       <input type="hidden" name="advisor_id" id="page_access_advisor_id" value="">
       <?= csrf_field(); ?>

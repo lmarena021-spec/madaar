@@ -341,15 +341,15 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
 
 <!-- Modal پاکسازی لاگ‌ها -->
 <div class="modal-backdrop" id="purgeModal">
-  <div class="modal" style="max-width: 520px; padding: 0; overflow: hidden; background: var(--surface);">
-    <div class="between" style="padding: 24px 32px; background: rgba(217,116,116,0.25); border-bottom: 1px solid var(--danger);">
+  <div class="modal modal-structured" style="max-width: 520px;">
+    <div class="between modal-sticky-head" style="padding: 20px 26px; background: rgba(217,116,116,0.25); border-bottom: 1px solid var(--danger);">
       <h3 style="font-size: 1.35rem; color: var(--danger); font-weight: 900; display: flex; align-items: center; gap: 10px;">
         <?= icon('trash', 26) ?> پاکسازی لاگ‌های قدیمی سیستم
       </h3>
       <button class="modal-close" onclick="closeModal('purgeModal')" style="width: 36px; height: 36px;"><?= icon('close', 18) ?></button>
     </div>
 
-    <form method="post" class="modal-custom-body grid gap-4">
+    <form method="post" class="modal-body modal-custom-body grid gap-4">
       <input type="hidden" name="action" value="purge_logs">
       <?= csrf_field(); ?>
 

@@ -547,6 +547,7 @@ foreach ($faq as [$q, $a]) {
         <a href="https://webmania.ir" target="_blank" rel="noopener" class="credit">
           طراحی و توسعه: تیم وب مانیا
         </a>
+        <span class="credit credit-authors">توسعه و طراحی توسط امید عباس‌پور و یاسین بیگی</span>
         <span class="tech-tag">نسخه <?= fa_num(APP_VERSION) ?></span>
       </span>
     </div>

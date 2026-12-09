@@ -115,9 +115,9 @@ panel_start('کاربران چت', 'ساخت کاربرانی که فقط به �
 <?php endif; ?>
 
 <div class="modal-backdrop" id="chatUserModal">
-  <div class="modal" style="max-width:620px;padding:0;overflow:hidden">
-    <div class="modal-head"><h3 id="cuModalTitle"><?= icon('user-plus',20) ?> افزودن کاربر چت</h3><button class="modal-close" data-close><?= icon('close',18) ?></button></div>
-    <form method="post" style="padding:22px" class="grid gap-3">
+  <div class="modal modal-structured" style="max-width:620px">
+    <div class="modal-head modal-sticky-head"><h3 id="cuModalTitle"><?= icon('user-plus',20) ?> افزودن کاربر چت</h3><button class="modal-close" data-close><?= icon('close',18) ?></button></div>
+    <form method="post" class="modal-body grid gap-3" style="padding:22px">
       <?= csrf_field() ?><input type="hidden" name="action" id="cuAction" value="create"><input type="hidden" name="id" id="cuId">
       <div class="cu-modal-grid"><div class="field"><label>نام و نام خانوادگی</label><input class="input" name="full_name" id="cuFull" required></div><div class="field"><label>شماره تلفن</label><input class="input" name="phone" id="cuPhone" dir="ltr"></div></div>
       <div class="cu-modal-grid"><div class="field"><label>نام کاربری</label><input class="input" name="username" id="cuUsername" dir="ltr" required></div><div class="field"><label>رمز عبور</label><input class="input" name="password" id="cuPass" type="password" dir="ltr" minlength="6" required><small class="muted" id="cuPassHint" style="display:none">برای عدم تغییر رمز، خالی بگذارید.</small></div></div>

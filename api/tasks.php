@@ -550,7 +550,7 @@ case 'set_status': {
         'missed'  => 'انجام نشد (از دست رفت) ' . icon('x',15),
         default   => 'در انتظار انجام …'
     };
-    log_activity($me, 'task_status_updated', 'task', $id, ['عنوان' => $t['title'], 'وضعیت تسک' => $statusPersian, 'درصد کورس' => $coursePercent !== null ? "$coursePercent٪" : '-']);
+    log_activity($me, 'task_status_updated', 'task', $id, ['عنوان' => $t['title'], 'وضعیت تسک' => $statusPersian, 'درصد کورس' => $coursePercent !== null ? $coursePercent . '٪' : '-']);
 
     if ($status === 'full') {
         touch_streak($me);

@@ -322,7 +322,9 @@
    ============================================================ */
 #taskModal { padding:18px; align-items:center; justify-content:center; }
 #taskModal .tm2 {
-  max-width:none; width:100%; height:100vh; max-height:100vh;
+  /* height:100% نه 100vh — بک‌دراپ padding دارد و 100vh مودال را
+     از کادر بیرون می‌زد (هدر بالا گم می‌شد و گوشه‌ها بریده می‌شد). */
+  max-width:none; width:100%; height:100%; max-height:100%;
   border-radius:0; border:none; padding:0; display:flex; flex-direction:column; overflow:hidden;
   background:linear-gradient(160deg,var(--surface-2),var(--surface));
   transform:translateY(10px); transition:.17s var(--ease);   /* fast: the modal is opened dozens of times a day */
@@ -330,7 +332,7 @@
 @media (min-width:760px){
   #taskModal { padding:10px; }
   #taskModal .tm2 {
-    width:min(1080px,96vw); height:auto; max-height:94vh; border:1px solid var(--border);
+    width:min(1080px,96vw); height:auto; max-height:100%; border:1px solid var(--border);
     border-radius:var(--r-xl); box-shadow:var(--sh-lg);
   }
 }
@@ -1128,6 +1130,20 @@
   .tm2-body { grid-template-columns: 1fr; }
   .tm2-col--side { border-inline-start: none; border-top: 1px solid var(--border-soft); }
   .tm2-types { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* فوتر مودال تسک در موبایل: چهار دکمه + راهنمای کلیدها در ۳۵۴px جا
+   نمی‌شدند و کل مودال را به‌صورت افقی سرریز می‌کردند (scrollWidth 652 vs 354).
+   حالا فوتر wrap می‌شود و دکمه‌ها به سطر بعد می‌روند. */
+@media (max-width: 760px) {
+  .tm2-foot { flex-wrap: wrap; gap: 8px; }
+  .tm2-foot-hint { order: 3; width: 100%; margin-inline-start: 0; justify-content: flex-start; }
+  .tm2-save { min-width: 0; flex: 1 1 100%; order: -1; }
+  .tm2-foot .btn { flex: 1 1 auto; white-space: nowrap; }
+}
+@media (max-width: 420px) {
+  .tm2-foot { padding: 10px 12px; }
+  .tm2-foot .btn { font-size: .78rem; padding-inline: 8px; }
 }
 
 /* header: actions hug the left edge in RTL, order = [close][chips] */

@@ -426,12 +426,12 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
 
 <!-- Chapter Add/Edit Modal -->
 <div class="modal-backdrop" id="chapterModal">
-  <div class="modal" style="max-width:520px">
-    <div class="modal-head">
+  <div class="modal modal-structured" style="max-width:520px">
+    <div class="modal-head modal-sticky-head">
       <h3 id="chapterModalTitle">افزودن فصل جدید</h3>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
     </div>
-    <form id="chapterForm" class="grid gap-3" style="padding:20px">
+    <form id="chapterForm" class="modal-body grid gap-3" style="padding:20px">
       <input type="hidden" id="chapterId" value="">
       <div class="grid gap-3" style="grid-template-columns:1fr 1fr">
         <div class="field">

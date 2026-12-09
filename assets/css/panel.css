@@ -27,7 +27,7 @@
 
 /* ---- topbar ---- */
 .topbar {
-  position: sticky; top:0; z-index:50; height: 66px; display:flex; align-items:center; justify-content:space-between;
+  position: sticky; top:0; z-index: 30; height: 66px; display:flex; align-items:center; justify-content:space-between;
   gap:12px; padding: 0 26px; background: rgba(12,21,18,.8); backdrop-filter: blur(14px); border-bottom:1px solid var(--border-soft);
 }
 .topbar .tb-title { min-width:0; }
@@ -174,7 +174,7 @@
 .bottom-nav { display: none; }
 @media (max-width: 860px) {
   .bottom-nav {
-    display: block; position: fixed; inset-inline: 10px; bottom: 10px; z-index: 999;
+    display: block; position: fixed; inset-inline: 10px; bottom: 10px; z-index: 40;
     background: linear-gradient(180deg, #16211c, #0d1713);
     -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
     border: 1px solid rgba(178,148,95,.20);
@@ -492,7 +492,9 @@
 .sidebar::-webkit-scrollbar-track { background: transparent; }
 
 /* محتوای صفحه هنگام ورود: بدون پرش ارتفاع */
-.content { will-change: opacity, transform; }
+/* will-change هم مثل transform یک stacking context می‌سازد و
+   ز-index مودال‌های داخل .content را نسبت به بقیهٔ صفحه بی‌اثر می‌کند
+   (تاپ‌بار و نوار پایین رویشان می‌افتادند). کاملاً برداشته شد. */
 
 /* ==========================================================================
    لایهٔ تنظیم دقیق (قبلاً panel-polish.css بود؛ برای حذف یک درخواست و یک

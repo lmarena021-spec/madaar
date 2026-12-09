@@ -529,6 +529,18 @@
 }
 .footer-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .footer-meta .credit { font-size: .72rem; opacity: .62; }
+/* نام طراحان — کمی پررنگ‌تر از لینک اعتبار، چون خواستهٔ صریح کارفرماست
+   و باید در فوتر لندینگ خوانده شود. */
+.footer-meta .credit-authors {
+  opacity: .82; font-weight: 600; color: var(--text-2);
+  padding-inline-start: 12px; border-inline-start: 1px solid var(--border-soft);
+}
+@media (max-width: 560px) {
+  .footer-meta .credit-authors {
+    padding-inline-start: 0; border-inline-start: 0; width: 100%;
+  }
+  .footer-meta { gap: 8px 10px; }
+}
 .footer-meta .tech-tag { padding: 4px 11px; font-size: .72rem; }
 
 @media (max-width: 860px) {

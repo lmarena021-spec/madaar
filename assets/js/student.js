@@ -59,7 +59,8 @@
     document.getElementById('smTaskId').value = row.dataset.id;
     document.getElementById('smStatus').value = status;
     document.getElementById('smTitle').textContent = title;
-    document.getElementById('smIcon').textContent = status==='full' ? MI('check',15) : '●';
+    // innerHTML نه textContent — وگرنه خودِ رشتهٔ <svg> به‌صورت متن چاپ می‌شود
+    document.getElementById('smIcon').innerHTML = status==='full' ? MI('check',15) : '●';
 
     const amountWrap = document.getElementById('smAmountWrap');
     const count = document.getElementById('smCount');
