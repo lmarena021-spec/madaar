@@ -1,7 +1,7 @@
 # مَدار ۲.۳.۰ — یادداشت انتشار
 
-**دانلود:** https://drive.google.com/uc?id=1SCGMpVDMXAYI7NuLx8HTPA-Ta_xr2Xa6&export=download
-**کامیت:** f1a8390
+**دانلود:** https://drive.google.com/uc?id=1Vgqv6TPw0TJyspolJSUGxcKiTJiFSv87&export=download
+**کامیت:** e31ab32
 
 ## چه چیزی درست شد
 
