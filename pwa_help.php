@@ -20,7 +20,7 @@ $back = is_logged_in() ? (user_role()==='student' ? 'student/dashboard.php' : 'a
       <div class="pwa-benefits">
         <span><?= icon('check-circle',15) ?> سریع‌تر از مرورگر</span>
         <span><?= icon('bell',15) ?> یادآوری مرورها</span>
-        <span><?= icon('sparkles',15) ?> تجربه تمام‌صفحه</span>
+        <span><?= icon('info',15) ?> تجربه تمام‌صفحه</span>
       </div>
     </div>
     <div class="pwa-phone" aria-hidden="true">
