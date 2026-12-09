@@ -1,0 +1,79 @@
+/* =================================================================
+   مَدار · Peyda (پیدا) — Type System
+   -----------------------------------------------------------------
+   Weight scale (semantic, one job per weight):
+     100 Thin      → disabled / placeholder
+     300 Light     → meta captions, chart ticks, tiny labels
+     400 Regular   → body text, paragraphs, inputs, table cells
+     500 Medium    → UI controls, nav items, table headers, chips
+     600 SemiBold  → section titles, card titles, modal titles
+     700 Bold      → page titles, buttons, emphasis
+     800 ExtraBold → stat numbers, KPI values, hero sub-heads
+     900 Black     → display headings, wordmark, big numerals
+   Never stack 900/1000 everywhere: it flattens hierarchy.
+   ================================================================= */
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('../fonts/Peyda-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('../fonts/Peyda-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('../fonts/Peyda-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('../fonts/Peyda-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('../fonts/Peyda-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Peyda';
+  src: url('../fonts/Peyda-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- explicit family hooks ---- */
+:root {
+  --font-ui:      'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: 'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-num:     'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif;
+
+  /* semantic weights */
+  --fw-thin: 100;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --fw-display: 900;
+
+  /* Persian typography corrections (never letter-space Arabic script) */
+  --tracking-fa: 0;
+  --leading-body: 1.85;
+  --leading-tight: 1.45;
+}
