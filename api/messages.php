@@ -85,10 +85,12 @@ function chat_preview(?array $m): string {
     if (!$m) return 'بدون پیام';
     $body = trim((string)($m['body'] ?? ''));
     $type = (string)($m['attachment_type'] ?? 'none');
-    if ($type === 'image') return icon('image',16) . ' ' . ($body !== '' ? $body : 'عکس');
+    // پیش‌نمایش، متن خالص است (در لیست مخاطبین به‌صورت متن رندر می‌شود)؛
+    // آیکون‌ها را سمت کلاینت به‌صورت SVG اضافه می‌کنیم، نه اینجا.
+    if ($type === 'image') return $body !== '' ? $body : 'عکس';
     if ($type === 'audio') return $body !== '' ? $body : 'ویس';
-    if ($type === 'pdf') return $body !== '' ? $body : 'PDF';
-    if ($type === 'file') return icon('paperclip',16) . ' ' . ($body !== '' ? $body : 'فایل');
+    if ($type === 'pdf')   return $body !== '' ? $body : 'PDF';
+    if ($type === 'file')  return $body !== '' ? $body : 'فایل';
     return $body !== '' ? $body : 'پیام';
 }
 
@@ -317,10 +319,10 @@ case 'send': {
 
     if ($media) {
         $preview = match ($media['type']) {
-            'image' => icon('image',16) . ' عکس',
+            'image' => 'عکس',
             'audio' => 'ویس',
             'pdf'   => 'PDF',
-            default => icon('paperclip',16) . ' فایل',
+            default => 'فایل',
         };
     } else {
         $preview = mb_substr($body,0,60);
@@ -333,7 +335,7 @@ case 'send': {
 
     $otherUser = get_user($other);
     $link = (($otherUser['role'] ?? '') === 'student') ? 'student/messages.php' : ('admin/messages.php?with=' . $me);
-    notify($other, 'پیام جدید ' . icon('message',16), $preview, 'message', $link);
+    notify($other, 'پیام جدید', $preview, 'message', $link);
     json_out(['ok'=>true,'time'=>fa_num(date('H:i')),'id'=>$msgId]);
 }
 

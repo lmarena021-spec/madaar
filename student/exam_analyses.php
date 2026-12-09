@@ -111,7 +111,7 @@ panel_start('تحلیل آزمون‌ها', 'میز کار هوشمند ریشه
       <ul style="list-style: none; padding: 0; margin: 0 0 24px 0; font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 8px;">
         <li style="display: flex; align-items: center; gap: 8px;"><?= icon('check', 14) ?> پشتیبانی کامل از تمامی آزمون‌های آزمایشی کشوری</li>
         <li style="display: flex; align-items: center; gap: 8px;"><?= icon('check', 14) ?> ارزیابی درصدها، شک‌ها، تله‌های تستی و مدیریت زمان</li>
-        <li style="display: flex; align-items: center; gap: 8px;"><?= icon('check', 14) ?> تحلیل هوشمند بر مبنای خواب، استرس و تمرکز روز آزمون</li>
+        <li style="display: flex; align-items: center; gap: 8px;"><?= icon('check', 14) ?> ثبت وضعیت خواب، استرس و تمرکز روز آزمون</li>
       </ul>
     </div>
     

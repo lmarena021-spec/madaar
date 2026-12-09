@@ -335,3 +335,33 @@
   };
   document.addEventListener('click', e=>{ if(e.target.closest('[data-pwa-install]')) window.installMadarPWA(); });
 })();
+
+/* ------------------------------------------------------------------
+   محو شدن نرم هنگام رفتن به صفحهٔ بعد
+   فقط برای لینک‌های داخلی و وقتی کاربر حرکت کمتر نخواسته است.
+   ------------------------------------------------------------------ */
+(function smoothLeave(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a');
+    if (!a) return;
+
+    const href = a.getAttribute('href') || '';
+    // لینک‌های خارجی، لنگر، دانلود و تب جدید را دست نزن
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+    if (a.target && a.target !== '_self') return;
+    if (a.hasAttribute('download') || a.dataset.noTransition) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+
+    document.body.classList.add('is-leaving');
+  });
+
+  // اگر از حافظهٔ مرورگر برگشتیم، کلاس را پاک کن
+  window.addEventListener('pageshow', function () {
+    document.body.classList.remove('is-leaving');
+  });
+})();

@@ -370,7 +370,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
 
 <!-- Alert Flashes -->
 <?php if ($msg): ?>
-  <div class="card glass mb-6" style="border-color: var(--success); background: rgba(95,174,123,0.15); color: var(--text); padding: 16px 24px;">
+  <div class="card glass mb-6" style="border-color: var(--success); background: rgba(95,174,123,0.15); color: var(--text); padding: 14px 14px;">
     <div class="flex items-center gap-3 font-bold text-base">
       <span style="color: var(--success);"><?= icon('check-circle', 24) ?></span>
       <span><?= e($msg) ?></span>
@@ -378,7 +378,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
   </div>
 <?php endif; ?>
 <?php if ($err): ?>
-  <div class="card glass mb-6" style="border-color: var(--danger); background: rgba(217,116,116,0.15); color: var(--text); padding: 16px 24px;">
+  <div class="card glass mb-6" style="border-color: var(--danger); background: rgba(217,116,116,0.15); color: var(--text); padding: 14px 14px;">
     <div class="flex items-center gap-3 font-bold text-base">
       <span style="color: var(--danger);"><?= icon('info', 24) ?></span>
       <span><?= e($err) ?></span>
@@ -408,17 +408,17 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
 <!-- 4. Main Advisors Table Card -->
 <div class="adv-table-card">
   <div class="table-wrap" style="overflow-x: auto;">
-    <table class="tbl" id="advisorsTable" style="min-width: 880px;">
+    <table class="tbl" id="advisorsTable" style="min-width: 0; table-layout: auto;">
       <thead>
         <tr style="background: var(--surface-2); border-bottom: 2px solid var(--border);">
-          <th style="padding: 16px 24px; font-size: .9rem;">مشاور و سمت تخصصی</th>
-          <th style="padding: 16px 24px; font-size: .9rem;">نام کاربری و اطلاعات ارتباطی</th>
-          <th style="padding: 16px 24px; text-align: center; font-size: .9rem;">دانش‌آموزان</th>
-          <th style="padding: 16px 24px; text-align: center; font-size: .9rem;">سطح دسترسی</th>
-          <th style="padding: 16px 24px; text-align: center; font-size: .9rem;">وضعیت حساب</th>
-          <th style="padding: 16px 24px; text-align: center; font-size: .9rem;">صفحه‌ها</th>
-          <th style="padding: 16px 24px; font-size: .9rem;">تاریخ ثبت</th>
-          <th style="padding: 16px 24px; text-align: center; width: 340px; font-size: .9rem;">عملیات راهبری</th>
+          <th style="padding: 14px 14px; font-size: .9rem;">مشاور و سمت تخصصی</th>
+          <th style="padding: 14px 14px; font-size: .9rem;">نام کاربری</th>
+          <th style="padding: 14px 14px; text-align: center; font-size: .9rem;">دانش‌آموزان</th>
+          <th style="padding: 14px 14px; text-align: center; font-size: .9rem;">سطح دسترسی</th>
+          <th style="padding: 14px 14px; text-align: center; font-size: .9rem;">وضعیت حساب</th>
+          <th class="col-pages" style="padding: 14px 14px; text-align: center; font-size: .9rem;">صفحه‌ها</th>
+          <th style="padding: 14px 14px; font-size: .9rem;">تاریخ ثبت</th>
+          <th style="padding: 14px 14px; text-align: center; width: 232px; font-size: .9rem;">عملیات راهبری</th>
         </tr>
       </thead>
       <tbody>
@@ -457,7 +457,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
               data-status="<?= $adv['status'] ?>"
               data-access="<?= $adv['access_mode'] ?>">
             
-            <td style="padding: 18px 24px;">
+            <td style="padding: 14px 14px;">
               <div class="u-row">
                 <div class="u-ava gold" style="width: 46px; height: 46px; font-size: 1.1rem; box-shadow: var(--sh-glow-gold);">
                   <?= e(avatar_letters($adv['full_name'])) ?>
@@ -465,23 +465,21 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
                 <div>
                   <div style="font-weight: 800; font-size: 1.1rem; color: var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap"><?= e($adv['full_name']) ?><?php if(!empty($adv['is_chat_guest'])): ?><span class="adv-badge info" style="font-size:.66rem;padding:2px 8px">مهمان چت</span><?php endif; ?></div>
                   <div class="muted mt-1" style="font-size: .85rem; font-weight: 600;"><?= e($adv['field'] ?: 'مشاور تحصیلی') ?></div>
+                  <?php if ($adv['phone'] || $adv['email']): ?>
+                  <div class="muted" style="font-size:.76rem;display:flex;gap:10px;flex-wrap:wrap;margin-top:2px">
+                    <?php if ($adv['phone']): ?><span class="dir-ltr"><?= e($adv['phone']) ?></span><?php endif; ?>
+                    <?php if ($adv['email']): ?><span dir="ltr"><?= e(mb_strimwidth($adv['email'],0,18,'…')) ?></span><?php endif; ?>
+                  </div>
+                  <?php endif; ?>
                 </div>
               </div>
             </td>
 
-            <td style="padding: 18px 24px;">
-              <code style="background: var(--surface-3); padding: 4px 10px; border-radius: 8px; font-family: monospace; font-size: .95rem; font-weight: bold; color: var(--gold-light); display: inline-block; direction: ltr;"><?= e($adv['username']) ?></code>
-              <div class="muted mt-1.5 flex items-center gap-3" style="font-size: .82rem;">
-                <?php if ($adv['phone']): ?>
-                  <span class="flex items-center gap-1 font-mono dir-ltr"><?= icon('phone', 14) ?> <?= e($adv['phone']) ?></span>
-                <?php endif; ?>
-                <?php if ($adv['email']): ?>
-                  <span class="flex items-center gap-1 opacity-80" title="<?= e($adv['email']) ?>"><?= icon('message', 14) ?> <?= e(mb_strimwidth($adv['email'], 0, 20, '...')) ?></span>
-                <?php endif; ?>
-              </div>
+            <td class="col-contact" style="padding: 14px 14px;">
+              <code style="background: var(--surface-3); padding:4px 10px; border-radius:8px; font-family:monospace; font-size:.88rem; font-weight:bold; color:var(--gold-light); display:inline-block; direction:ltr;"><?= e($adv['username']) ?></code>
             </td>
 
-            <td style="padding: 18px 24px; text-align: center;">
+            <td style="padding: 14px 14px; text-align: center;">
               <?php if(!empty($adv['is_chat_guest'])): ?>
                 <span class="adv-badge info" style="padding: 6px 14px"><?= icon('message',16) ?> فقط چت</span>
               <?php else: ?>
@@ -492,7 +490,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
               <?php endif; ?>
             </td>
 
-            <td style="padding: 18px 24px; text-align: center;">
+            <td style="padding: 14px 14px; text-align: center;">
               <?php if (!empty($adv['is_chat_guest'])): ?>
                 <span class="adv-badge info" style="padding: 6px 14px;"><?= icon('message',16) ?> پیام‌ها</span>
               <?php elseif ($adv['access_mode'] === 'all'): ?>
@@ -508,7 +506,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
               <?php endif; ?>
             </td>
 
-            <td style="padding: 18px 24px; text-align: center;">
+            <td style="padding: 14px 14px; text-align: center;">
               <?php if ($adv['status'] === 'active'): ?>
                 <span class="adv-badge" style="background: rgba(95,174,123,0.18); color: var(--success); border: 1px solid rgba(95,174,123,0.4); padding: 6px 14px;">
                   <span>فعال</span>
@@ -520,7 +518,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
               <?php endif; ?>
             </td>
 
-            <td style="padding: 18px 24px; text-align:center;">
+            <td class="col-pages" style="padding: 14px 14px; text-align:center;">
               <?php if ($adv['role'] === 'admin'): ?>
                 <span class="adv-badge gold"><?= icon('shield',14) ?> همه صفحات</span>
               <?php elseif (!$hasCustomPages): ?>
@@ -530,35 +528,35 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
               <?php endif; ?>
             </td>
 
-            <td style="padding: 18px 24px; font-size: .9rem; color: var(--text-3); font-weight: bold;">
+            <td class="col-joined" style="padding: 14px 14px; font-size: .9rem; color: var(--text-3); font-weight: bold;">
               <?= jalali_date($adv['created_at']) ?>
             </td>
 
-            <td style="padding: 18px 24px; text-align: center;">
-              <div class="center gap-2 wrap">
+            <td style="padding: 14px 14px; text-align: center;">
+              <div class="adv-actions">
                 <!-- ویرایش مشخصات -->
-                <button onclick='openEditAdvModal(<?= $advJson ?>)' class="action-btn gold" data-tip="ویرایش مشخصات">
+                <button onclick='openEditAdvModal(<?= $advJson ?>)' class="action-btn gold" data-tip="ویرایش مشخصات" aria-label="ویرایش مشخصات">
                   <?= icon('edit', 18) ?>
                   <span>ویرایش</span>
                 </button>
 
                 <!-- تخصیص دانش‌آموز -->
                 <?php if (empty($adv['is_chat_guest'])): ?>
-                <button onclick='openAssignAdvModal(<?= $advJson ?>)' class="action-btn <?= $adv['access_mode'] === 'restricted' ? 'gold' : '' ?>" data-tip="دانش‌آموزان اختصاصی">
+                <button onclick='openAssignAdvModal(<?= $advJson ?>)' class="action-btn <?= $adv['access_mode'] === 'restricted' ? 'gold' : '' ?>" data-tip="دانش‌آموزان اختصاصی" aria-label="دانش‌آموزان اختصاصی">
                   <?= icon('user-plus', 18) ?>
                   <span>دانش‌آموز</span>
                 </button>
                 <?php endif; ?>
 
                 <?php if ($adv['role'] === 'advisor'): ?>
-                <button onclick='openPageAccessModal(<?= $advJson ?>)' class="action-btn sage" data-tip="دسترسی صفحه‌ها">
+                <button onclick='openPageAccessModal(<?= $advJson ?>)' class="action-btn sage" data-tip="دسترسی صفحه‌ها" aria-label="دسترسی صفحه‌ها">
                   <?= icon('grid', 18) ?>
                   <span>صفحه‌ها</span>
                 </button>
                 <?php endif; ?>
 
                 <!-- مشاهده لاگ‌ها -->
-                <a href="logs.php?advisor_id=<?= $adv['id'] ?>" class="action-btn sage" data-tip="لاگ فعالیت‌ها">
+                <a href="logs.php?advisor_id=<?= $adv['id'] ?>" class="action-btn sage" data-tip="لاگ فعالیت‌ها" aria-label="لاگ فعالیت‌ها">
                   <?= icon('history', 18) ?>
                   <span>لاگ</span>
                 </a>
@@ -570,7 +568,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
                   <input type="hidden" name="id" value="<?= $adv['id'] ?>">
                   <input type="hidden" name="status" value="<?= $adv['status'] === 'active' ? 'suspended' : 'active' ?>">
                   <?= csrf_field(); ?>
-                  <button type="submit" class="action-btn <?= $adv['status'] === 'active' ? 'danger' : 'sage' ?>" data-tip="<?= $adv['status'] === 'active' ? 'مسدودسازی حساب' : 'فعال‌سازی حساب' ?>">
+                  <button type="submit" class="action-btn <?= $adv['status'] === 'active' ? 'danger' : 'sage' ?>" data-tip="<?= $adv['status'] === 'active' ? 'مسدودسازی حساب' : 'فعال‌سازی حساب' ?>" aria-label="<?= $adv['status'] === 'active' ? 'مسدودسازی حساب' : 'فعال‌سازی حساب' ?>">
                     <?= $adv['status'] === 'active' ? icon('lock', 18) : icon('unlock', 18) ?>
                   </button>
                 </form>
@@ -582,7 +580,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="id" value="<?= $adv['id'] ?>">
                     <?= csrf_field(); ?>
-                    <button type="submit" class="action-btn danger" data-tip="حذف مشاور">
+                    <button type="submit" class="action-btn danger" data-tip="حذف مشاور" aria-label="حذف مشاور">
                       <?= icon('trash', 18) ?>
                     </button>
                   </form>

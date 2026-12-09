@@ -160,3 +160,34 @@
   ['click','keydown','input'].forEach(evt =>
     document.addEventListener(evt, () => { if (liveDelay > LIVE_MIN) { liveDelay = LIVE_MIN; } }, { passive: true }));
 })();
+
+/* ------------------------------------------------------------------
+   سایدبار: آیتم فعال همیشه در دید باشد
+   وقتی منو بلندتر از ارتفاع صفحه است، لینک صفحهٔ باز شده ممکن است
+   بیرون از قاب باشد. اینجا نرم به وسط قاب آورده می‌شود.
+   ------------------------------------------------------------------ */
+(function sidebarAutoScroll(){
+  const side = document.getElementById('sidebar');
+  const active = side ? side.querySelector('.side-link.active') : null;
+  if (!side || !active) return;
+
+  const doScroll = (smooth) => {
+    const sr = side.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    // اگر آیتم فعال بیرون از دید است، اسکرول کن
+    if (ar.top < sr.top + 40 || ar.bottom > sr.bottom - 40) {
+      side.scrollTo({
+        top: side.scrollTop + (ar.top - sr.top) - (sr.height / 2) + (ar.height / 2),
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+    }
+  };
+
+  // بعد از لود کامل (فونت‌ها ممکن است ارتفاع را تغییر دهند)
+  requestAnimationFrame(() => doScroll(false));
+  window.addEventListener('load', () => doScroll(true));
+
+  // با تغییر اندازه هم دوباره تنظیم شود
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => doScroll(true), 150); });
+})();

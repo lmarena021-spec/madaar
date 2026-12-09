@@ -360,8 +360,6 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
     <div class="guide-step">
       <span class="step-num">۳</span>
       <div class="step-content">
-        <h4>تحلیل هوشمند (بتا)</h4>
-        <p>اگر مشاور ماژول تحلیل هوشمند را فعال کرده باشد، پس از ثبت گزارش، نمره ارزیابی کلی، شاخص بازدهی، هشدارها و پیشنهادهای سیستمی نمایش داده می‌شود.</p>
       </div>
     </div>
   </div>
@@ -464,7 +462,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
       <span class="step-num">۳</span>
       <div class="step-content">
         <h4>خروجی PDF</h4>
-        <p>دکمه <span class="guide-key"><?= icon('clipboard',16) ?> PDF</span> روی هر تحلیل آزمون، کارنامه کامل با تحلیل هوشمند تولید می‌کند.</p>
+        <p>دکمه <span class="guide-key"><?= icon('clipboard',16) ?> PDF</span> روی هر تحلیل آزمون، کارنامه کامل تولید می‌کند.</p>
       </div>
     </div>
   </div>

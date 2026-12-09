@@ -25,6 +25,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
         'main' => array_filter([
             ['dashboard','داشبورد','home','admin/dashboard.php'],
             ['students','دانش‌آموزان','users','admin/students.php'],
+            ['student_info','پروندهٔ دانش‌آموزان','id-card','admin/student_info.php'],
             ['plans','برنامه‌ها','calendar','admin/plans.php'],
             ['student_reports','گزارش حرفه‌ای','edit','admin/student_reports.php'],
             ['reports','گزارش عملکرد','chart','admin/reports.php'],

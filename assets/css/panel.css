@@ -219,3 +219,194 @@
    ============================================================ */
 .app-shell{background:radial-gradient(900px 520px at 78% -12%,rgba(203,172,128,.075),transparent 55%),var(--bg)}
 .sidebar{box-shadow:-12px 0 36px rgba(0,0,0,.14);scrollbar-width:thin}.sidebar .brand{border-bottom:1px solid var(--border-soft);margin-bottom:8px}.side-nav .label{margin-top:8px}.side-link svg{opacity:.9;flex-shrink:0}.side-link.active{box-shadow:inset 0 0 0 1px rgba(107,136,114,.16)}.side-foot{margin-top:12px}.content{display:flex;flex-direction:column;gap:18px}.content>.panel:first-child,.content>.between:first-child{margin-top:0}.student-grid,.exam-grid{gap:18px}.student-card,.exam-card{min-height:0}.sc-actions,.flex.gap-2.mt-4{row-gap:8px}.panel .panel{box-shadow:none}@media(min-width:861px){.app-main{display:flex;flex-direction:column}.content{flex:1}.sidebar{width:256px}.topbar{padding-inline:28px}}@media(max-width:860px){.sidebar{padding-bottom:90px}.side-link{min-height:46px}.content{gap:14px}.bottom-nav{box-shadow:0 -12px 30px rgba(0,0,0,.28)}.bn-item{min-width:0}.bn-item .bn-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+
+/* ------------------------------------------------------------------
+   شبکهٔ کارت‌های آزمون
+   این قاعده قبلاً فقط داخل builder.css بود و صفحهٔ «آزمون‌ها» که آن
+   فایل را لود نمی‌کرد، کارت‌ها را بدون فاصله و روی هم می‌چید.
+   حالا در سطح پنل تعریف می‌شود تا هر صفحه‌ای که .exam-grid دارد درست بچیند.
+   ------------------------------------------------------------------ */
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.exam-grid > * { min-width: 0; }
+@media (max-width: 720px) {
+  .exam-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* ------------------------------------------------------------------
+   جدول مشاوران
+   ستون «عملیات» ۳۴۰px بود و با ۵ دکمهٔ متنی، جدول را از قاب بیرون
+   می‌زد؛ در RTL هم به سمت چپ می‌رفت و دکمه‌ها نیمه‌بریده می‌شدند.
+   اینجا ستون باریک و دکمه‌ها آیکونی می‌شوند تا همه‌چیز داخل قاب بماند.
+   ------------------------------------------------------------------ */
+.adv-table-card .table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.adv-table-card table.tbl { min-width: 0 !important; width: 100%; }
+
+.adv-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.adv-actions form { display: contents; }
+.adv-actions .action-btn {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.adv-actions .action-btn span { display: none; }
+
+/* ستون‌های فرعی در عرض‌های کوچک‌تر پنهان می‌شوند تا جدول نریزد */
+@media (max-width: 1180px) {
+  .adv-table-card .col-joined { display: none; }
+}
+@media (max-width: 1024px) {
+  .adv-table-card .col-contact { display: none; }
+}
+/* ستون تاریخ در جدول مشاوران جمع‌وجورتر */
+.adv-table-card .col-joined { white-space: nowrap; font-size: .84rem !important; }
+/* در عرض‌های متوسط، ستون تاریخ و اطلاعات ارتباطی جا نمی‌شوند */
+@media (max-width: 1320px) {
+  .adv-table-card .col-joined { display: none; }
+}
+@media (max-width: 1120px) {
+  .adv-table-card .col-contact { display: none; }
+}
+
+/* ------------------------------------------------------------------
+   پروندهٔ دانش‌آموزان (admin/student_info.php)
+   طراحی عمداً سبک است: یک لیست، یک کشوی جزئیات. نه تب نه باکس تو در تو.
+   ------------------------------------------------------------------ */
+.si-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.si-stat {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.si-stat b { font-size: 1.35rem; font-weight: 900; color: var(--text-1); display: block; line-height: 1.2; }
+.si-stat small { font-size: .78rem; color: var(--text-3); }
+.si-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-3); color: var(--gold-light); }
+.si-ico.sage { background: var(--sage-glass); color: var(--sage-light); }
+.si-ico.gold { background: var(--gold-glass); color: var(--gold-light); }
+.si-ico.danger { background: rgba(217,116,116,.15); color: #ff9a9a; }
+
+.si-filter-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  background: var(--surface-1);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.si-filter-bar .select { width: auto; min-width: 140px; }
+
+.si-list { display: flex; flex-direction: column; gap: 8px; }
+.si-row {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; text-align: right;
+  background: var(--surface-1);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 12px 16px;
+  color: inherit; font: inherit; cursor: pointer;
+  transition: border-color .16s var(--ease), background .16s var(--ease), transform .16s var(--ease);
+}
+.si-row:hover { border-color: var(--gold); background: var(--surface-2); transform: translateX(-3px); }
+.si-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.si-ava {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--grad-gold); color: #241d12;
+  font-weight: 900; font-size: .95rem; flex-shrink: 0;
+}
+.si-ava.lg { width: 52px; height: 52px; font-size: 1.1rem; }
+.si-main { display: flex; flex-direction: column; gap: 2px; min-width: 170px; flex: 1; }
+.si-main b { font-size: .97rem; font-weight: 800; color: var(--text-1); }
+.si-main small { font-size: .8rem; color: var(--text-3); }
+.si-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.si-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .78rem; color: var(--text-2);
+  background: var(--surface-3); border-radius: 999px;
+  padding: 4px 10px; white-space: nowrap;
+}
+.si-arrow { color: var(--text-faint); flex-shrink: 0; transition: transform .16s var(--ease); }
+.si-row:hover .si-arrow { color: var(--gold); transform: translateX(-3px); }
+
+/* کشوی جزئیات */
+.si-drawer-back {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  opacity: 0; pointer-events: none; transition: opacity .2s var(--ease); z-index: 60;
+}
+.si-drawer-back.open { opacity: 1; pointer-events: auto; }
+.si-drawer {
+  position: fixed; top: 0; bottom: 0; left: 0;
+  width: min(420px, 92vw);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: 24px 0 60px rgba(0,0,0,.5);
+  transform: translateX(-100%);
+  transition: transform .26s var(--ease);
+  z-index: 61;
+  display: flex; flex-direction: column;
+}
+.si-drawer.open { transform: none; }
+.si-drawer-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px; border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-2);
+}
+.si-drawer-body { padding: 18px 20px 28px; overflow-y: auto; flex: 1; }
+.si-section { margin-bottom: 22px; }
+.si-section h4 { font-size: .82rem; font-weight: 800; color: var(--gold-light); margin-bottom: 8px; letter-spacing: .3px; }
+.si-kv {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 0; border-bottom: 1px dashed var(--border-soft);
+  font-size: .87rem;
+}
+.si-kv:last-child { border-bottom: none; }
+.si-kv span { color: var(--text-3); }
+.si-kv b { color: var(--text-1); font-weight: 700; text-align: left; }
+.si-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.si-metrics > div {
+  text-align: center; padding: 12px 6px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border-soft);
+}
+.si-metrics b { display: block; font-size: 1.1rem; font-weight: 900; color: var(--gold-light); }
+.si-metrics small { font-size: .72rem; color: var(--text-3); }
+.si-quick { display: flex; gap: 8px; flex-wrap: wrap; }
+.si-loading { text-align: center; color: var(--text-3); padding: 30px 0; font-size: .9rem; }
+
+@media (max-width: 860px) {
+  .si-hide-sm { display: none; }
+  .si-row { gap: 10px; padding: 11px 12px; }
+  .si-main { min-width: 0; }
+  .si-meta .si-chip { font-size: .72rem; padding: 3px 8px; }
+}
+/* در عرض‌های متوسط جدول مشاوران باید بدون اسکرول جا شود */
+@media (max-width: 1240px) {
+  .adv-table-card .action-btn { width: 32px; height: 32px; }
+  .adv-actions { gap: 4px; }
+  .adv-actions svg { width: 16px; height: 16px; }
+  .adv-table-card .tbl td, .adv-table-card .tbl th { padding: 12px 10px !important; }
+}
+@media (max-width: 1080px) {
+  .adv-table-card .col-pages { display: none; }
+}

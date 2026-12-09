@@ -19,9 +19,9 @@ if ($action === 'confirm' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $results = meetings_confirm((int)$u['id'], $draftGroupId);
         if ($results['ok']) {
             $typeLabel = 'جلسه/کلاس';
-            $msg = "<?= icon('check-circle',16) ?> پیش‌نویس {$typeLabel} تأیید و زمان‌بندی شد.";
+            $msg = icon('check-circle',16) . " پیش‌نویس {$typeLabel} تأیید و زمان‌بندی شد.";
             if ($results['sent'] > 0) $msg .= " " . icon('phone',16) . " " . fa_num($results['sent']) . " پیامک ارسال شد.";
-            if ($results['failed'] > 0) $msg .= " " . icon('alert-circle',16) . "️ " . fa_num($results['failed']) . " پیامک خطا داد.";
+            if ($results['failed'] > 0) $msg .= " " . icon('alert-circle',16) . " " . fa_num($results['failed']) . " پیامک خطا داد.";
             if ($results['no_phone'] > 0) $msg .= ' ' . icon('phone-off',15) . ' ' . fa_num($results['no_phone']) . ' دانش‌آموز شماره موبایل ندارند.';
             flash($results['failed'] === 0 && $results['no_phone'] === 0 ? 'success' : 'info', $msg);
         } else {
@@ -91,7 +91,7 @@ if ($action === 'save_draft' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $msg = $existingDraftGroupId
-            ? icon('edit',15) . '️ پیش‌نویس به‌روزرسانی شد. اکنون می‌توانید آن را ویرایش یا تأیید کنید.'
+            ? icon('edit',15) . ' پیش‌نویس به‌روزرسانی شد. اکنون می‌توانید آن را ویرایش یا تأیید کنید.'
             : icon('download',15) . ' پیش‌نویس با موفقیت ذخیره شد. اکنون می‌توانید آن را ویرایش، حذف یا تأیید نهایی کنید.';
 
         flash('success', $msg);

@@ -44,7 +44,7 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
 
 <?php if($an): ?>
 <div class="mock-analysis panel">
-  <div class="ma-head"><div class="ma-score"><?= fa_num($an['overall']) ?>٪</div><div><b>تحلیل هوشمند آزمون داخلی <span class="badge badge-gold">مَدار</span></b><span><?= e($an['overall_label']) ?></span></div></div>
+  <div class="ma-head"><div class="ma-score"><?= fa_num($an['overall']) ?>٪</div><div><b>کارنامهٔ آزمون داخلی</b><span><?= e($an['overall_label']) ?></span></div></div>
   <p><?= e($an['summary'] ?? '') ?></p>
   <?php if(!empty($an['alerts'])): ?><div class="ma-alerts"><?php foreach($an['alerts'] as $al): ?><div class="ia <?= e($al['level']) ?>"><b><?= e($al['title']) ?></b><span><?= e($al['text']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
   <div class="ma-grid"><?php foreach(['result'=>'نتیجه','accuracy'=>'دقت','target'=>'هدف','risk'=>'ریسک'] as $k=>$lbl): ?><div><span><?= e($lbl) ?></span><b><?= fa_num($an['scores'][$k]??0) ?>٪</b></div><?php endforeach; ?></div>

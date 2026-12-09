@@ -384,3 +384,36 @@ input[type="checkbox"], input[type="radio"] {
   width:20px; height:20px; accent-color: var(--gold);
   vertical-align:-4px; cursor:pointer; flex-shrink:0;
 }
+
+/* ------------------------------------------------------------------
+   انتقال نرم بین صفحه‌ها
+   قبلاً هر کلیک، صفحهٔ سفید و پرش ناگهانی داشت. الان محتوا با یک
+   محوِ کوتاه وارد می‌شود و هنگام رفتن، محو می‌شود. روی موبایل و
+   دسکتاپ یکسان است و برای کاربرانی که حرکت کمتر می‌خواهند خاموش است.
+   ------------------------------------------------------------------ */
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.content {
+  animation: pageIn .28s cubic-bezier(.22,.61,.36,1) both;
+}
+
+/* هنگام خروج، صفحه محو می‌شود (کلاس را JS اضافه می‌کند) */
+body.is-leaving .content,
+body.is-leaving .topbar {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .16s ease, transform .16s ease;
+  pointer-events: none;
+}
+
+/* اسکرول‌بار نازک‌تر و نرم‌تر — پرش محتوا را کم می‌کند */
+html { scrollbar-gutter: stable; }
+
+@media (prefers-reduced-motion: reduce) {
+  .content { animation: none; }
+  body.is-leaving .content,
+  body.is-leaving .topbar { transition: none; opacity: 1; transform: none; }
+}

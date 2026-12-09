@@ -18,7 +18,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div style="flex:1;min-width:0">
     <span class="badge badge-gold"><?= icon('target',15) ?> تحلیل آزمون بیرونی</span>
     <h2>تحلیل آزمون آزمایشی/کنکور</h2>
-    <p>نتیجه آزمون‌های قلمچی، سنجش، گزینه‌دو، ماز یا کنکور را وارد کن تا مَدار تحلیل هوشمند و برنامه اقدام بدهد.</p>
+    <p>نتیجهٔ آزمون‌های آزمایشی و کنکورت را وارد کن تا کارنامه و روند پیشرفتت ثبت شود.</p>
   </div>
   <div class="mock-hero-actions">
     <?php if($r): ?><a target="_blank" class="btn btn-gold" href="<?= url('student/mock_exam_pdf.php?id='.(int)$r['id']) ?>"><?= icon('clipboard',16) ?> خروجی PDF</a><?php endif; ?>
@@ -31,7 +31,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div class="ma-head">
     <div class="ma-score"><?= fa_num($an['overall']) ?>٪</div>
     <div class="ma-head-info">
-      <b>تحلیل هوشمند مَدار <span class="badge badge-gold">بتا</span></b>
+      <b>کارنامهٔ آزمون</b>
       <span><?= e($an['overall_label']) ?></span>
     </div>
   </div>
@@ -181,7 +181,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div class="mock-issues-box">
     <div style="flex:1;min-width:220px">
       <b>برای تحلیل دقیق، سوال‌هایی که غلط زدی یا نزدی را ثبت کن.</b>
-      <span>علت هر سوال باعث می‌شود تحلیل هوشمند مَدار بفهمد مشکل اصلی تو مفهوم، زمان، بی‌دقتی یا استراتژی بوده.</span>
+      <span>علت هر سوال کمک می‌کند بفهمی مشکل اصلی در مفهوم، زمان، بی‌دقتی یا استراتژی بوده است.</span>
     </div>
     <button type="button" class="btn btn-gold" id="openIssueModal" style="min-height:46px"><?= icon('plus',16) ?> ثبت علت سوال‌ها</button>
   </div>
@@ -240,7 +240,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
     </div>
   </div>
 
-  <button class="btn btn-gold btn-lg btn-block" style="font-weight:900;min-height:54px"><?= icon('check',18) ?> ثبت و ساخت تحلیل هوشمند</button>
+  <button class="btn btn-gold btn-lg btn-block" style="font-weight:900;min-height:54px"><?= icon('check',18) ?> ثبت کارنامه</button>
 </form>
 
 <div class="panel mt-4">

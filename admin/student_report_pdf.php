@@ -2,7 +2,7 @@
 /**
  * مَدار · Madar Study OS — Professional Guaranteed Advanced Progress Report PDF Export
  * -------------------------------------------------------------------------------------
- * خروجی PDF گزارش پیشرفته تحصیلی و تحلیل هوشمند مَدار (Advanced Report & AI Insight Suite)
+ * خروجی PDF گزارش پیشرفته تحصیلی (Advanced Report)
  * ارائه حجم عظیمی از اطلاعات مستند (روندها، آزمون‌ها، رخدادها و درس‌ها) با چیدمان چندصفحه‌ای بی‌نقص
  */
 require_once __DIR__ . '/../includes/auth.php';
@@ -62,16 +62,6 @@ if (!is_array($s)) $s = [];
 if (!is_array($a)) $a = [];
 
 $s += ['progress_percent'=>0,'full'=>0,'partial'=>0,'missed'=>0,'study_hours'=>0,'tests_done'=>0,'target_tests'=>0,'extra_tests'=>0,'by_subject'=>[]];
-
-// 2. ساخت تحلیل هوشمند مَدار
-$showInsight = advisor_feature_enabled((int)($student['advisor_id'] ?? 0), 'insight_enabled');
-$analysis = $showInsight ? report_build_analysis($studentId, $type, (string)$r['period_start'], (string)$r['period_end'], $s, $a) : null;
-if ($analysis) {
-    // نسخه چاپی باید خوانا و بدون سرریز باشد؛ مهم‌ترین موارد را نگه می‌داریم.
-    $analysis['alerts'] = array_slice($analysis['alerts'] ?? [], 0, 4);
-    $analysis['recommendations'] = array_slice($analysis['recommendations'] ?? [], 0, 5);
-    $analysis['action_plan'] = array_slice($analysis['action_plan'] ?? [], 0, 3);
-}
 
 // 3. دریافت گزارش‌های دوره‌های گذشته جهت مقایسه و تحلیل روند رشد
 $stmtLt = db()->prepare("SELECT * FROM student_reports WHERE student_id = ? AND report_type = ? AND period_start <= ? ORDER BY period_start DESC LIMIT 4");
@@ -225,7 +215,7 @@ body {
 .stat-box .v.slate { color: var(--dark); }
 .stat-box .v.gold { color: var(--gold); }
 
-/* تحلیل هوشمند مَدار */
+/* استایل‌های قدیمی تحلیل (بدون استفاده) */
 .insight-vip-suite {
   background: linear-gradient(140deg, #fffcf5 0%, #fffbc8 100%);
   border: 2px solid var(--gold); border-radius: 20px; padding: 22px 24px;
@@ -497,69 +487,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </div>
 
     <!-- ================= MADAR AI INSIGHT Suite ================= -->
-    <?php if ($analysis): ?>
-    <div class="insight-vip-suite">
-      <div class="insight-header">
-        <div style="display: flex; align-items: center; gap: 16px;">
-          <div class="insight-score-badge"><?= fa_num($analysis['overall']) ?>٪</div>
-          <div>
-            <div style="font-size: 11px; color: var(--gold); font-weight: 900;">شاخص بازدهی و کیفیت مطالعاتی</div>
-            <h3 style="font-size: 19px; font-weight: 900; color: var(--dark); margin: 0;">تحلیل هوشمند مَدار (Madar AI Insight) · بتا</h3>
-          </div>
-        </div>
-        <span class="status-pill"><?= e($analysis['overall_label']) ?></span>
-      </div>
-
-      <p class="insight-summary"><?= e($analysis['summary']) ?></p>
-
-      <!-- Sub scores grid -->
-      <div class="sub-scores-grid">
-        <?php foreach (['execution'=>'اجرای برنامه','consistency'=>'ثبات عملکرد','tests'=>'کیفیت تست‌زنی','study_quality'=>'کیفیت مطالعه','recovery'=>'خواب و ریکاوری','subject_balance'=>'تعادل درس‌ها'] as $k => $lbl): $v = (int)($analysis['scores'][$k] ?? 0); ?>
-          <div class="sub-score-cell">
-            <span><?= e($lbl) ?></span>
-            <b style="color: <?= $v >= 75 ? 'var(--success)' : ($v >= 50 ? 'var(--dark)' : 'var(--danger)') ?>;"><?= fa_num($v) ?>٪</b>
-          </div>
-        <?php endforeach; ?>
-      </div>
-
-      <!-- Alerts -->
-      <?php if (!empty($analysis['alerts'])): ?>
-        <div class="alerts-box">
-          <b><?= icon('alert-circle',16) ?> هشدارهای حیاتی سیستم:</b>
-          <ul style="list-style: circle; margin-right: 20px; font-size: 13px; color: var(--dark); font-weight: bold;">
-            <?php foreach ($analysis['alerts'] as $al): ?>
-              <li><?= e($al['title']) ?>: <span style="font-weight: normal; color: var(--muted);"><?= e($al['text']) ?></span></li>
-            <?php endforeach; ?>
-          </ul>
-        </div>
-      <?php endif; ?>
-
-      <!-- Practical Recommendations -->
-      <?php if (!empty($analysis['recommendations'])): ?>
-        <div style="margin-top: 12px;">
-          <b style="font-size: 13.5px; color: var(--dark); display: block; margin-bottom: 4px;"><?= icon('sparkles',16) ?> پیشنهادهای عملی و استراتژیک:</b>
-          <ul class="recs-list">
-            <?php foreach ($analysis['recommendations'] as $rec): ?>
-              <li><?= e($rec) ?></li>
-            <?php endforeach; ?>
-          </ul>
-        </div>
-      <?php endif; ?>
-
-      <!-- Action Plan -->
-      <?php if (!empty($analysis['action_plan'])): ?>
-        <div style="margin-top: 12px; border-top: 1px solid rgba(203,172,128,0.3); pt-2.5">
-          <b style="font-size: 13.5px; color: var(--gold-dark); display: block; margin-bottom: 4px;"><?= icon('rocket',16) ?> نقشه اقدام کوتاه (Action Plan):</b>
-          <ul class="recs-list">
-            <?php foreach ($analysis['action_plan'] as $rec): ?>
-              <li><?= e($rec) ?></li>
-            <?php endforeach; ?>
-          </ul>
-        </div>
-      <?php endif; ?>
-    </div>
-    <?php endif; ?>
-
+    
   </div>
 </section>
 
@@ -709,7 +637,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     <div class="reflections-grid">
       <?php foreach ([
         'best_win'         => icon('star',16) . ' بهترین برد / نقطه قوت در این بازه',
-        'main_challenge'   => icon('alert-circle',16) . '️ چالش اصلی و مانع مطالعاتی',
+        'main_challenge'   => icon('alert-circle',16) . ' چالش اصلی و مانع مطالعاتی',
         'challenge_reason' => icon('search',16) . ' علت احتمالی بروز چالش',
         'solution'         => icon('sparkles',16) . ' راهکار پیشنهادی خودِ دانش‌آموز',
         'next_priority'    => icon('target',16) . ' اولویت اصلی برای بازه بعدی',

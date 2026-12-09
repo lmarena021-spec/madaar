@@ -223,7 +223,7 @@
     banner.id = 'nightWarningBanner';
     banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#2d1810,#1a0e08);border-bottom:3px solid #ff6b35;padding:16px 20px;display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;animation:slideDown .4s ease;box-shadow:0 4px 20px rgba(255,107,53,.25)';
     banner.innerHTML = `
-      <span style="font-size:2rem">${MI('alert-circle',15)}️</span>
+      <span style="font-size:2rem">${MI('alert-circle',15)}</span>
       <div style="text-align:center">
         <div style="font-weight:900;font-size:15px;color:#ff9a6c">مشتی! ${faNum(count)} تسک امروزتو هنوز نزدی!</div>
         <div style="font-size:13px;color:#cca88a;margin-top:3px">اگه <b>۱ ساعت دیگه</b> (ساعت ۱۲ شب) پر نکنی، گزارش امروز قفل می‌شه و دیگه نمی‌تونی ثبتش کنی ${MI('lock',15)}</div>

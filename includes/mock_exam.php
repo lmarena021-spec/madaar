@@ -1,5 +1,5 @@
 <?php
-/** آزمون آزمایشی/کنکور بیرونی + تحلیل هوشمند */
+/** آزمون آزمایشی/کنکور بیرونی + کارنامه */
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/helpers.php';
@@ -296,7 +296,7 @@ function mock_report_save(int $studentId, array $in): int {
       'target_score'=>mock_num($in['target_score'] ?? null,0,20000),
     ];
     $analysis = ((int)($student['advisor_id'] ?? 0) && function_exists('advisor_feature_enabled') && !advisor_feature_enabled((int)$student['advisor_id'], 'mock_analysis_enabled'))
-      ? ['overall'=>0,'overall_label'=>'غیرفعال','summary'=>'تحلیل هوشمند آزمون آزمایشی توسط مشاور غیرفعال شده است.','scores'=>[],'alerts'=>[],'recommendations'=>[],'action_plan'=>[]]
+      ? ['overall'=>0,'overall_label'=>'غیرفعال','summary'=>'این بخش توسط مشاور غیرفعال شده است.','scores'=>[],'alerts'=>[],'recommendations'=>[],'action_plan'=>[]]
       : mock_build_analysis($report, $subjects, $behavior, $issues);
     $id = (int)($in['id'] ?? 0);
     $provider = in_array(($in['provider'] ?? ''), MOCK_PROVIDERS, true) ? (string)$in['provider'] : 'سایر';
