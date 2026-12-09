@@ -1,8 +1,8 @@
 # مَدار ۲.۵.۰ — یادداشت انتشار
 
-**دانلود:** https://drive.google.com/uc?id=1MrZg7ZBLb67yG0xBXfLRopqNVERIRwOs&export=download
-**حجم:** ۶,۱۷۹,۰۳۸ بایت · ۲۱۷ فایل (بدون `harness/`)
-**MD5:** `8afef3809979a268dd72c7ea8d1cb43e`
+**دانلود:** https://drive.google.com/uc?id=1ymYNCJHUh6gJ17UdBe7OzL1Yv5HobSx4&export=download
+**حجم:** ۶,۱۸۱,۲۹۶ بایت · ۲۱۷ فایل (بدون `harness/`)
+**MD5:** `a3030b4cfc4b587f8ea9a2e4c3d744b8`
 
 > این نسخه روی ۲.۴.۰ نصب می‌شود؛ فایل‌ها را جایگزین کنید و
 > `config/local.php` و `uploads/` خودتان را دست نزنید.
