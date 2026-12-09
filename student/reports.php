@@ -72,7 +72,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
 </div>
 
 <div class="report-hero panel mb-4">
-  <div><span class="muted">گزارش خودکار سیستم</span><h2>عملکرد <?= e(report_type_label($type)) ?></h2><p>این بخش به‌صورت خودکار از عملکرد همین بازه ساخته شده و همیشه قابل پیگیری است.</p></div>
+  <div><span class="muted">گزارش دوره</span><h2>عملکرد <?= e(report_type_label($type)) ?></h2><p>ساخته‌شده از کارهای همین بازه.</p></div>
   <div class="report-score"><b><?= fa_num($snap['progress_percent']) ?>٪</b><span>پیشرفت وزنی</span></div>
 </div>
 

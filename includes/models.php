@@ -65,7 +65,8 @@ function score_display($v): string
 {
     $f = (float)$v;
     if (abs($f - round($f)) < 0.001) return (string)(int)round($f);
-    return rtrim(rtrim(number_format($f, 1, '.', ''), '0'), '.');
+    // ممیز فارسی، نه نقطهٔ لاتین — «۰٫۵» درست است، «۰.۵» نه.
+    return str_replace('.', '٫', rtrim(rtrim(number_format($f, 1, '.', ''), '0'), '.'));
 }
 
 function task_score_sql(string $alias='t'): string

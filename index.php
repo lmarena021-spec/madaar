@@ -11,23 +11,21 @@ if (is_logged_in()) {
     if ($r === 'advisor') redirect(advisor_first_allowed_admin_path((int)current_user()['id']));
 }
 
+
 /* ============================================================
-   موکاپ گوشی — نمای امروز دانش‌آموز (HTML/CSS خالص، بدون تصویر)
-   ============================================================ */
-/* ============================================================
-   پنلِ «یک روز واقعی» — جایگزین موکاپ گوشی
+   پنلِ «یک روز واقعی» در هیرو
    یک کارتِ تخت با همان زبان بصری داشبورد؛ نه قاب گوشی، نه جعبهٔ شناور.
    ============================================================ */
 function hero_day_panel(): string
 {
     $tasks = [
-        ['زیست‌شناسی · فصل ۴', '۴۰ تست · ۶۰ دقیقه', 'تست', 'done', 4, 'زیست'],
-        ['شیمی · استوکیومتری', 'درسنامه + ۳۰ تست', 'مطالعه', 'done', 1, 'شیمی'],
-        ['ریاضی · تابع و مشتق', '۳۵ تست · ۵۰ دقیقه', 'تست', 'doing', 2, 'ریاضی'],
-        ['مرور فاصله‌دار · زیست ف۳', '۱۵ دقیقه', 'مرور', 'next', 3, 'زیست'],
+        ['زیست‌شناسی · فصل ۴', '۴۰ تست · ۶۰ دقیقه', 'تست', 'done'],
+        ['شیمی · استوکیومتری', 'درسنامه + ۳۰ تست', 'مطالعه', 'done'],
+        ['ریاضی · تابع و مشتق', '۳۵ تست · ۵۰ دقیقه', 'تست', 'doing'],
+        ['مرور فاصله‌دار · زیست ف۳', '۱۵ دقیقه', 'مرور', 'next'],
     ];
     ob_start(); ?>
-    <div class="day-panel" role="img" aria-label="نمونهٔ برنامهٔ یک روز دانش‌آموز در مقدار">
+    <div class="day-panel" role="img" aria-label="نمونهٔ برنامهٔ یک روز دانش‌آموز در مَدار">
       <div class="dp-head">
         <div class="dp-who">
           <span class="dp-ava">آ</span>
@@ -59,7 +57,7 @@ function hero_day_panel(): string
       </div>
 
       <div class="dp-list">
-        <?php foreach ($tasks as [$title, $meta, $type, $state, $num, $subj]): ?>
+        <?php foreach ($tasks as [$title, $meta, $type, $state]): ?>
         <div class="dp-task is-<?= $state ?>">
           <span class="dp-mark"><?= $state === 'done' ? icon('check', 12) : '' ?></span>
           <div class="dp-task-body">
@@ -74,87 +72,15 @@ function hero_day_panel(): string
       <div class="dp-foot">
         <span><?= icon('target', 13) ?> ۷۶٪ اجرای این هفته</span>
         <span class="dp-foot-sep"></span>
-        <span><?= icon('chart', 13) ?> گزارش شفاف مشاور</span>
+        <span><?= icon('chart', 13) ?> گزارش شفاف هر روز</span>
       </div>
     </div>
     <?php
     return (string)ob_get_clean();
 }
 
-function mock_phone(): string
-{
-    ob_start(); ?>
-    <div class="phone">
-      <div class="phone-notch"></div>
-      <div class="phone-screen">
-        <div class="mock-top">
-          <div>
-            <div class="mt-name">سلام، آرمان</div>
-            <div class="mt-sub">شنبه ۲۴ خرداد</div>
-          </div>
-          <span class="mock-ava">آ</span>
-        </div>
-
-        <div class="mock-ring-card">
-          <div class="mock-ring"><span>۷۵٪</span></div>
-          <div>
-            <div class="mh-t">پیشرفت امروز</div>
-            <div class="mh-d">۶ از ۸ تسک انجام شد</div>
-            <div class="mh-streak">۱۲ روز پیوسته</div>
-          </div>
-        </div>
-
-        <div class="mock-day">امروز · ۲۴ خرداد</div>
-
-        <div class="mock-task done">
-          <span class="mock-check on"><?= icon('check', 13) ?></span>
-          <div class="mtk-body">
-            <div class="mtk-title">زیست‌شناسی · فصل ۴</div>
-            <div class="mtk-meta">۴۰ تست · ۶۰ دقیقه</div>
-          </div>
-          <span class="mtk-pill">تست</span>
-        </div>
-
-        <div class="mock-task done gold">
-          <span class="mock-check on"><?= icon('check', 13) ?></span>
-          <div class="mtk-body">
-            <div class="mtk-title">شیمی · استوکیومتری</div>
-            <div class="mtk-meta">درسنامه + ۳۰ تست</div>
-          </div>
-          <span class="mtk-pill">مطالعه</span>
-        </div>
-
-        <div class="mock-task">
-          <span class="mock-check"></span>
-          <div class="mtk-body">
-            <div class="mtk-title">ریاضی · تابع و مشتق</div>
-            <div class="mtk-meta">۳۵ تست · ۵۰ دقیقه</div>
-          </div>
-          <span class="mtk-pill">تست</span>
-        </div>
-
-        <div class="mock-task">
-          <span class="mock-check"></span>
-          <div class="mtk-body">
-            <div class="mtk-title">مرور فاصله‌دار · زیست ف۳</div>
-            <div class="mtk-meta">۱۵ دقیقه</div>
-          </div>
-          <span class="mtk-pill">مرور</span>
-        </div>
-
-        <div class="mock-tabs">
-          <span class="on"><?= icon('home', 18) ?></span>
-          <span><?= icon('calendar', 18) ?></span>
-          <span><?= icon('chart', 18) ?></span>
-          <span><?= icon('user', 18) ?></span>
-        </div>
-      </div>
-    </div>
-    <?php return ob_get_clean();
-}
-
 /* ============================================================
-   موکاپ پنل — نمای مشاور از هفته‌ی یک دانش‌آموز
+   پنجرهٔ دسکتاپ — نمای برنامه‌ی هفتگی از هفته‌ی یک دانش‌آموز
    ============================================================ */
 function mock_window(): string
 {
@@ -242,18 +168,39 @@ page_head('', '', ['landing.css']);
 
       <p class="hero-lead">
         مَدار فاصلهٔ «برنامه‌ی روی کاغذ» و «کاری که واقعاً انجام می‌شود» را برمی‌دارد.
-        مشاورت هفته‌ات را می‌چیند، تو فقط تسک امروز را می‌بینی — و هر شب
+        برنامه‌ی هفته از قبل آماده است، تو فقط تسک امروز را می‌بینی — و هر شب
         دقیقاً می‌دانی کجای مسیر ایستاده‌ای.
       </p>
 
       <div class="hero-cta">
-        <a href="<?= url('auth/register.php') ?>" class="btn btn-gold btn-lg hero-btn-main">
+        <a href="<?= url('auth/register.php') ?>" class="btn btn-gold btn-lg hero-btn-main" data-ripple>
           <?= icon('arrow-left', 17) ?> حساب من را بساز
         </a>
-        <a href="#how" class="btn hero-btn-ghost">
-          مَدار چطور کار می‌کند؟
+        <button type="button" class="btn hero-btn-ghost js-try-demo" data-ripple aria-live="polite">
+          <span class="tb-label">مَدار را امتحان کن</span>
           <span class="hero-btn-arrow"><?= icon('chevron-down', 15) ?></span>
-        </a>
+        </button>
+      </div>
+
+      <!-- دموی زنده: کاربر بدون ثبت‌نام یک تسک را تیک می‌زند و پیشرفت را می‌بیند -->
+      <div class="try-demo" id="tryDemo" aria-hidden="true" aria-live="polite">
+        <div class="td-inner">
+          <div class="td-task">
+            <button type="button" class="td-check" data-td-check aria-label="انجام شد">
+              <?= icon('check', 16) ?>
+            </button>
+            <div class="td-body">
+              <div class="td-title">۴۰ تست زیست · فصل ۴</div>
+              <div class="td-meta">۶۰ دقیقه · امروز</div>
+            </div>
+            <span class="td-pill">تست</span>
+          </div>
+          <div class="td-progress">
+            <span class="td-pct" data-td-pct>۰٪</span>
+            <div class="td-bar"><i data-td-bar></i></div>
+            <span class="td-hint" data-td-hint>این تسک را تیک بزن</span>
+          </div>
+        </div>
       </div>
 
       <ul class="hero-proof">
@@ -288,7 +235,7 @@ page_head('', '', ['landing.css']);
     <div class="hero-strip">
       <div class="hs-item">
         <span class="hs-ico"><?= icon('calendar', 18) ?></span>
-        <div><b>برنامهٔ هفتگی</b><span>چیده‌شده توسط مشاور</span></div>
+        <div><b>برنامهٔ هفتگی</b><span>آماده برای هر روز</span></div>
       </div>
       <div class="hs-item">
         <span class="hs-ico"><?= icon('check-circle', 18) ?></span>
@@ -300,7 +247,7 @@ page_head('', '', ['landing.css']);
       </div>
       <div class="hs-item">
         <span class="hs-ico"><?= icon('message', 18) ?></span>
-        <div><b>ارتباط با مشاور</b><span>همیشه در دسترس</span></div>
+        <div><b>همیشه همراهت</b><span>روی هر دستگاهی</span></div>
       </div>
     </div>
   </div>
@@ -316,7 +263,7 @@ page_head('', '', ['landing.css']);
         <p>
           بیشتر دانش‌آموزها هفتهٔ اول با انگیزه شروع می‌کنند و هفتهٔ سوم دیگر نمی‌دانند
           عقب‌اند یا جلو. مَدار همین‌جا وارد می‌شود: کارها را به قدم‌های روزانهٔ کوچک
-          می‌شکند، انجام‌شدنشان را می‌بیند و نتیجه را به مشاورت نشان می‌دهد.
+          می‌شکند و انجام‌شدنشان را می‌بیند.
         </p>
 
         <!-- سه عدد که ادعا را زمینی می‌کند؛ ستون متن را هم‌قد کارت‌های کنارش می‌کند -->
@@ -331,7 +278,7 @@ page_head('', '', ['landing.css']);
           </div>
           <div class="pb-stat">
             <b>۱</b>
-            <span>برنامهٔ مشترک با مشاور</span>
+            <span>برنامهٔ آمادهٔ هر هفته</span>
           </div>
         </div>
       </div>
@@ -346,7 +293,7 @@ page_head('', '', ['landing.css']);
         </div>
         <div class="pb-item">
           <span class="pb-ico"><?= icon('chart', 19) ?></span>
-          <div><b>پیشرفت را می‌بینی، حدس نمی‌زنی</b><span>هر تسک ثبت می‌شود، پس هم تو هم مشاورت با داده حرف می‌زنید نه با حس.</span></div>
+          <div><b>پیشرفت را می‌بینی، حدس نمی‌زنی</b><span>هر تسک ثبت می‌شود، پس با داده پیش می‌روی نه با حس.</span></div>
         </div>
       </div>
     </div>
@@ -365,7 +312,7 @@ page_head('', '', ['landing.css']);
       <div class="how-step">
         <span class="hs-n">۱</span>
         <h3>حساب بساز</h3>
-        <p>نام، رشته و پایه‌ات را وارد می‌کنی. مشاورت درخواستت را می‌بیند و تأیید می‌کند.</p>
+        <p>نام، رشته و پایه‌ات را وارد می‌کنی و برنامه‌ات آماده می‌شود.</p>
       </div>
       <div class="how-step">
         <span class="hs-n">۲</span>
@@ -398,11 +345,11 @@ page_head('', '', ['landing.css']);
           <h3>جدول روز و واحد، دقیقاً مثل دفتر برنامه‌ریزی</h3>
           <p>
             هفت روز، چند واحد مطالعاتی در هر روز، هر خانه با درس و مقدار مشخص.
-            مشاور می‌چیند، تو می‌بینی — و هر تغییری همان لحظه روی گوشی‌ات می‌نشیند.
+            برنامه از قبل آماده است و هر تغییری همان لحظه روی گوشی‌ات می‌نشیند.
           </p>
           <ul class="ic-points">
             <li><?= icon('check', 13) ?> هر خانه: نام درس، نوع کار و مقدار</li>
-            <li><?= icon('check', 13) ?> مشاور ساختار را می‌سازد، تو فقط اجرا می‌کنی</li>
+            <li><?= icon('check', 13) ?> ساختار از قبل آماده است، تو فقط اجرا می‌کنی</li>
             <li><?= icon('check', 13) ?> تغییر برنامه، بدون گم شدن بین کاغذها</li>
           </ul>
         </div>
@@ -430,9 +377,9 @@ page_head('', '', ['landing.css']);
       </article>
 
       <article class="inside-card">
-        <span class="ic-tag"><?= icon('message', 14) ?> ارتباط با مشاور</span>
+        <span class="ic-tag"><?= icon('message', 14) ?> یادداشت روی هر تسک</span>
         <h3>سوال روی همان تسک، همان‌جا</h3>
-        <p>یادداشت می‌نویسی یا حسابی می‌گویی کجا گیر کردی؛ مشاور روی همان تسک بازخورد می‌دهد.</p>
+        <p>هرجا گیر کردی روی همان تسک یادداشت می‌نویسی و جواب می‌گیری.</p>
         <div class="ic-chat">
           <div class="cbubble them">این فصل سخت بود، از کدام تست شروع کنم؟</div>
           <div class="cbubble me">از تست‌های ۱۵ تا ۳۰ شروع کن، بعد تحلیل جلسه را ببین.</div>
@@ -466,32 +413,17 @@ page_head('', '', ['landing.css']);
   <div class="container">
     <div class="section-head">
       <span class="eyebrow">برای چه کسی</span>
-      <h2 class="section-title">دو طرف یک مسیر.</h2>
-      <p>مَدار برای دانش‌آموز ساده است و برای مشاور، دقیق.</p>
+      <h2 class="section-title">یک مسیر، ساده و روشن.</h2>
+      <p>برای دانش‌آموزی که می‌خواهد بداند امروز دقیقاً چه بخواند.</p>
     </div>
-    <div class="who-grid">
-      <div class="who-card student">
-        <span class="who-badge"><?= icon('user', 16) ?> دانش‌آموز</span>
-        <h3>اگر فقط می‌خواهی بدانی امروز چه بخوانی</h3>
-        <ul>
-          <li><?= icon('check', 15) ?> لیست کوتاه و روشن برای هر روز</li>
-          <li><?= icon('check', 15) ?> ثبت یک‌لمسی انجام یا عدم انجام</li>
-          <li><?= icon('check', 15) ?> دیدن درصد پیشرفت و رشته‌ی روزها</li>
-          <li><?= icon('check', 15) ?> پرسیدن سوال مستقیم از مشاور</li>
-        </ul>
-        <a href="<?= url('auth/register.php') ?>" class="btn btn-gold"><?= icon('rocket', 16) ?> شروع به‌عنوان دانش‌آموز</a>
-      </div>
-      <div class="who-card advisor">
-        <span class="who-badge"><?= icon('graduation', 16) ?> مشاور</span>
-        <h3>اگر می‌خواهی همه‌ی دانش‌آموزانت را یک‌جا ببینی</h3>
-        <ul>
-          <li><?= icon('check', 15) ?> ساخت برنامه‌ی هفتگی در چند دقیقه</li>
-          <li><?= icon('check', 15) ?> تأیید ثبت‌نام و مدیریت دانش‌آموزان</li>
-          <li><?= icon('check', 15) ?> گزارش زنده از عملکرد هر نفر</li>
-          <li><?= icon('check', 15) ?> بازخورد و پیام روی همان تسک</li>
-        </ul>
-        <a href="<?= url('contact.php') ?>" class="btn btn-ghost"><?= icon('message', 16) ?> گفتگو با تیم</a>
-      </div>
+    <div class="who-single">
+      <ul class="who-points">
+        <li><?= icon('check', 15) ?> لیست کوتاه و روشن برای هر روز</li>
+        <li><?= icon('check', 15) ?> ثبت یک‌لمسی انجام یا عدم انجام</li>
+        <li><?= icon('check', 15) ?> دیدن درصد پیشرفت و رشته‌ی روزها</li>
+        <li><?= icon('check', 15) ?> پرسیدن سوال مستقیم از پشتیبانت</li>
+      </ul>
+      <a href="<?= url('auth/register.php') ?>" class="btn btn-gold hero-cta-btn"><?= icon('rocket', 16) ?> شروع کن</a>
     </div>
   </div>
 </section>
@@ -518,7 +450,7 @@ page_head('', '', ['landing.css']);
       <div class="promise">
         <span class="pr-ico"><?= icon('shield', 20) ?></span>
         <b>اطلاعاتت پیش خودت</b>
-        <span>ورود امن و دسترسی فقط برای مشاور خودت.</span>
+        <span>ورود امن و دادهٔ فقط برای خودت.</span>
       </div>
     </div>
   </div>
@@ -528,11 +460,11 @@ page_head('', '', ['landing.css']);
 <?php
 $faq = [
     ['شروع مَدار چقدر طول می‌کشد؟',
-     'حسابت را در کمتر از یک دقیقه می‌سازی. بعد از تأیید مشاور، برنامهٔ همان هفته برایت آماده می‌شود.'],
+     'حسابت را در کمتر از یک دقیقه می‌سازی. برنامهٔ همان هفته برایت آماده می‌شود.'],
     ['برنامه‌ها شخصی‌سازی‌شده‌اند یا آماده؟',
      'هر برنامه برای سطح، رشته و هدف همان دانش‌آموز نوشته می‌شود؛ هیچ برنامه‌ای بین دو نفر کپی نمی‌شود.'],
     ['اگر یک روز نتوانم تسک‌ها را انجام دهم چه می‌شود؟',
-     'همان روز را «انجام‌نشده» ثبت می‌کنی و مَدار آن را در گزارش هفته نشان می‌دهد. مشاور با همین داده برنامه را بازتنظیم می‌کند.'],
+     'همان روز را «انجام‌نشده» ثبت می‌کنی و مَدار آن را در گزارش هفته نشان می‌دهد. و برنامهٔ هفتهٔ بعد بر همان اساس تنظیم می‌شود.'],
     ['روی گوشی هم خوب کار می‌کند؟',
      'بله. مَدار موبایل‌محور طراحی شده و می‌توانی آن را مثل یک اپ روی صفحهٔ اصلی گوشی اضافه کنی.'],
 ];
@@ -572,7 +504,7 @@ foreach ($faq as [$q, $a]) {
     <div class="cta-band">
       <span class="badge badge-gold"><?= icon('leaf', 13) ?> چند دقیقه تا شروع</span>
       <h2>همین امروز، قدم اول را بردار.</h2>
-      <p class="lead">حسابت را بساز؛ بعد از تأیید مشاور، برنامه‌ی همین هفته‌ات آماده است.</p>
+      <p class="lead">حسابت را بساز؛ برنامه‌ی همین هفته‌ات آماده است.</p>
       <div class="cta-actions">
         <a href="<?= url('auth/register.php') ?>" class="btn btn-gold btn-lg"><?= icon('rocket', 17) ?> ساخت حساب دانش‌آموزی</a>
         <a href="<?= url('auth/login.php') ?>" class="btn btn-ghost btn-lg"><?= icon('login', 16) ?> قبلاً حساب دارم</a>
@@ -620,4 +552,79 @@ foreach ($faq as [$q, $a]) {
     </div>
   </div>
 </footer>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- ۱. موج کلیک روی دکمه‌های هیرو ---------- */
+  function ripple(el, ev) {
+    var r = el.getBoundingClientRect();
+    var size = Math.max(r.width, r.height);
+    var x = (ev && ev.clientX ? ev.clientX - r.left : r.width / 2) - size / 2;
+    var y = (ev && ev.clientY ? ev.clientY - r.top  : r.height / 2) - size / 2;
+    var w = document.createElement('span');
+    w.className = 'ripple-wave';
+    w.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + x + 'px;top:' + y + 'px';
+    el.appendChild(w);
+    setTimeout(function () { w.remove(); }, 640);
+    el.classList.add('pressed');
+    setTimeout(function () { el.classList.remove('pressed'); }, 240);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ripple]');
+    if (t) ripple(t, e);
+  }, { passive: true });
+
+  /* ---------- ۲. دموی زندهٔ هیرو ---------- */
+  var demo = document.getElementById('tryDemo');
+  var openBtn = document.querySelector('.js-try-demo');
+  if (!demo || !openBtn) return;
+
+  var check   = demo.querySelector('[data-td-check]');
+  var bar     = demo.querySelector('[data-td-bar]');
+  var pct     = demo.querySelector('[data-td-pct]');
+  var hint    = demo.querySelector('[data-td-hint]');
+  var label   = openBtn.querySelector('.tb-label');
+  var done    = false;
+
+  function faNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; });
+  }
+
+  function setState(isDone) {
+    done = isDone;
+    demo.classList.toggle('done', isDone);
+    bar.style.width = isDone ? '100%' : '0';
+    pct.textContent = faNum(isDone ? 100 : 0) + '٪';
+    hint.textContent = isDone ? 'همین یک تیک، پیشرفت را ساخت' : 'این تسک را تیک بزن';
+    if (label) label.textContent = isDone ? 'این‌طوری کار می‌کند' : 'مَدار را امتحان کن';
+  }
+
+  openBtn.addEventListener('click', function () {
+    var willOpen = !demo.classList.contains('open');
+    demo.classList.toggle('open', willOpen);
+    demo.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
+    openBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) {
+      setTimeout(function () {
+        check.focus({ preventScroll: true });
+        demo.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 340);
+    }
+  });
+
+  check.addEventListener('click', function (e) {
+    ripple(check, e);
+    setState(!done);
+  });
+
+  // یک‌بار تیک خودکار بعد از باز شدن، تا کاربر ببیند چه اتفاقی می‌افتد
+  var autoTimer = null;
+  openBtn.addEventListener('click', function () {
+    clearTimeout(autoTimer);
+    if (!demo.classList.contains('open') || done) return;
+    autoTimer = setTimeout(function () { if (!done) setState(true); }, 2200);
+  });
+})();
+</script>
 <?php page_foot(); ?>

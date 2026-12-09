@@ -162,17 +162,23 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
   <div class="panel-head"><h3><?= icon('bar',20) ?> نمودار هفته</h3>
     <a href="<?= url('student/progress.php') ?>" class="btn btn-ghost btn-sm">گزارش <?= icon('arrow-left',15) ?></a></div>
   <?php
+    // ارتفاع هر میله = درصد اجرای همان روز، نه نسبت به بلندترین روز.
+    // (پیش‌تر با round() روی نمرهٔ کسری، peak صفر می‌شد و همهٔ میله‌ها ۵px می‌ماندند.)
     $peak = 0;
-    foreach ($chart as $c) { $peak = max($peak, round($c['done']/$maxBar*100)); }
-    // ارتفاع تراک متناسب با بلندترین میله: هیچ فضای خالی بالای نمودار نمی‌ماند
-    $trackH = max(52, (int)round($peak * 0.92));
+    foreach ($chart as $c) { $peak = max($peak, (int)$c['pct']); }
+    $trackH = $peak > 0 ? 96 : 40;
   ?>
   <div class="barchart" style="--track-h:<?= $trackH ?>px">
     <?php foreach ($chart as $i=>$c): $h = round($c['done']/$maxBar*100); ?>
     <div class="bcol">
       <span class="bval"><?= fa_num($c['done_display']) ?></span>
+      <?php
+        // روزِ بدون اجرا میله ندارد؛ در غیر این صورت حداقل ۶px که دیده شود.
+        $dayPct = (int)$c['pct'];
+        $barH = $dayPct <= 0 ? 0 : max(6, (int)round($dayPct / 100 * $trackH));
+      ?>
       <div class="btrack">
-        <div class="bar <?= $i===$todayIdx?'gold':'' ?>" data-h="<?= $h ?>" style="height:0" data-tip="<?= fa_num($c['done_display']) ?>/<?= fa_num($c['total']) ?>"></div>
+        <div class="bar <?= $i===$todayIdx?'gold':'' ?>" style="height:<?= $barH ?>px" data-tip="<?= fa_num($c['done_display']) ?>/<?= fa_num($c['total']) ?>"></div>
       </div>
       <span class="blbl"><?= mb_substr($c['day'],0,3) ?></span>
     </div>

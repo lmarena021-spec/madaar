@@ -2,7 +2,7 @@
 /**
  * مَدار · پروندهٔ دانش‌آموزان
  * ------------------------------------------------------------------
- * یک صفحهٔ سبک و جستجوپذیر برای دیدن همهٔ اطلاعات دانش‌آموز در یک نگاه.
+ * یک صفحهٔ سبک و جستجوپذیر برای دیدن همهٔ اطلاعات دانش‌آموز.
  * تلاش شده پنل شلوغ نشود: جزئیات در یک کشوی کنارِ صفحه باز می‌شود،
  * نه در ده‌ها تب و باکس جدا.
  */
@@ -75,7 +75,7 @@ foreach (db()->query("SELECT id, full_name FROM users WHERE role IN ('advisor','
 $fields = db()->query("SELECT DISTINCT field FROM users WHERE role='student' AND field IS NOT NULL AND field <> '' ORDER BY field")->fetchAll(PDO::FETCH_COLUMN);
 $grades = db()->query("SELECT DISTINCT grade FROM users WHERE role='student' AND grade IS NOT NULL AND grade <> '' ORDER BY grade")->fetchAll(PDO::FETCH_COLUMN);
 
-panel_start('پروندهٔ دانش‌آموزان', 'همهٔ اطلاعات هر دانش‌آموز، در یک نگاه', 'admin', 'student_info');
+panel_start('پروندهٔ دانش‌آموزان', 'جست‌وجوی سریع بین دانش‌آموزها', 'admin', 'student_info');
 ?>
 
 <div class="si-stat-row">

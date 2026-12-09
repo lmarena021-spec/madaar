@@ -174,14 +174,18 @@ function panel_end(array $extraJs = []): void
     // نوار ناوبری پایین (فقط موبایل) — ۵ آیتم اصلی
     $bn = array_slice($ctx['items']['main'], 0, 5);
 ?>
-<nav class="bottom-nav">
+<nav class="bottom-nav" aria-label="ناوبری اصلی">
+  <div class="bn-list">
   <?php foreach ($bn as [$key,$label,$ic,$href]):
-    $cnt = $key==='messages' ? $ctx['msg'] : 0; ?>
-  <a href="<?= url($href) ?>" class="bn-item <?= $ctx['active']===$key?'active':'' ?>">
-    <span class="bn-ico"><?= icon($ic,22) ?><?php if($cnt>0):?><span class="bn-dot"></span><?php endif;?></span>
+    $cnt = $key==='messages' ? $ctx['msg'] : 0;
+    $isOn = $ctx['active']===$key; ?>
+  <a href="<?= url($href) ?>" class="bn-item<?= $isOn?' active':'' ?>"<?= $isOn?' aria-current="page"':'' ?>>
+    <span class="bn-ico"><?= icon($ic,22) ?><?php if($cnt>0):?><span class="bn-dot" aria-label="<?= $cnt ?> پیام">
+      <span class="sr-only"><?= fa_num($cnt) ?> پیام خوانده‌نشده</span></span><?php endif;?></span>
     <span class="bn-lbl"><?= e($label) ?></span>
   </a>
   <?php endforeach; ?>
+  </div>
 </nav>
 <?php endif; ?>
 <!-- notifications drawer -->

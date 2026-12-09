@@ -198,20 +198,17 @@ page_head('ورود', 'وارد حساب مَدار شو', ['auth.css']);
           <p class="af-hint" data-hint></p>
         </div>
 
-        <div class="auth-row">
-          <label class="auth-check">
-            <input type="checkbox" name="remember" value="1" <?= !empty($_POST['remember']) ? 'checked' : '' ?>>
-            <span>مرا به خاطر بسپار</span>
-          </label>
-          <span class="auth-muted" style="font-size:.82rem">ورود امن · بدون افشای رمز</span>
-        </div>
+        <label class="auth-check">
+          <input type="checkbox" name="remember" value="1" <?= !empty($_POST['remember']) ? 'checked' : '' ?>>
+          <span>مرا به خاطر بسپار</span>
+        </label>
 
         <button type="submit" class="auth-submit" <?= $cooldownLeft > 0 ? 'disabled' : '' ?>>
           <span>ورود به حساب</span>
           <?= icon('arrow-left',18) ?>
         </button>
         <?php if ($cooldownLeft > 0): ?>
-        <p class="af-hint show" data-countdown="<?= (int)$cooldownLeft ?>">برای امنیت، تا پایان شمارش صبر کن.</p>
+        <p class="af-hint show" data-countdown="<?= (int)$cooldownLeft ?>">کمی صبر کن.</p>
         <?php endif; ?>
       </form>
 

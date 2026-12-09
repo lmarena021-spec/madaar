@@ -258,6 +258,7 @@
 
 .auth-check {
   display: inline-flex;
+  margin-inline-start: 2px;
   align-items: center;
   gap: 9px;
   font-size: .87rem;

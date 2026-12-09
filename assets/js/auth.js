@@ -53,9 +53,10 @@
     var v = (el.value || '').trim();
     var hasValue = v.length > 0;
 
+    // ورود هیچ‌چیز را نمی‌سنجد: نه قوت رمز، نه قواعد نام کاربری.
+    // هیچ وضعیتی هم نشان داده نمی‌شود؛ نه تیک سبز، نه حاشیهٔ سبز.
     if (FORM_MODE === 'login') {
-      if (!hasValue) return ['idle'];
-      return ['ok', ''];
+      return ['idle'];
     }
 
     if (name === 'full_name') {
