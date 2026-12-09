@@ -188,7 +188,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div id="issuesPreview" class="issues-preview"></div>
   <div id="issuesHiddenFields"></div>
 
-  <h3><?= icon('sparkles',18) ?> رفتار آزمونی و خودارزیابی</h3>
+  <h3><?= icon('target',18) ?> رفتار آزمونی و خودارزیابی</h3>
   <div class="grid gap-3 grid-4">
     <div class="field">
       <label><span class="ic"></span> خواب شب قبل (ساعت)</label>
@@ -277,7 +277,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
     </div>
 
     <details class="issue-fast-details">
-      <summary><?= icon('sparkles',16) ?> ورود سریع چند سوال باهم</summary>
+      <summary><?= icon('target',16) ?> ورود سریع چند سوال باهم</summary>
       <div class="issue-fast-entry">
         <div class="field">
           <label>سوال‌های غلط <small class="muted">با کاما/فاصله جدا کن</small></label>

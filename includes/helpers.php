@@ -261,7 +261,7 @@ const TASK_TYPES = [
   'reading'     => ['label'=>'روزخوانی','icon'=>'glasses'],
   'exam'        => ['label'=>'آزمونک','icon'=>'clipboard'],
   'analysis'    => ['label'=>'تحلیل آزمون','icon'=>'chart'],
-  'special'     => ['label'=>'واحد ویژه','icon'=>'sparkles'],
+  'special'     => ['label'=>'واحد ویژه','icon'=>'leaf'],
   'mock'        => ['label'=>'آزمون','icon'=>'clipboard'],
   'custom'      => ['label'=>'دلخواه','icon'=>'star'],
 ];

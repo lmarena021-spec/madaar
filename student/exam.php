@@ -270,7 +270,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
 <div id="examOnboardingTourOverlay" class="exam-tour-overlay hidden" aria-modal="true" role="dialog">
   <div class="exam-tour-card panel">
     <div class="exam-tour-top">
-      <span class="badge badge-gold"><?= icon('sparkles',16) ?> راهنمای آزمون</span>
+      <span class="badge badge-gold"><?= icon('clipboard',16) ?> راهنمای آزمون</span>
       <button type="button" class="btn btn-ghost btn-sm skip-tour-btn" id="skipTourBtn" title="بستن راهنما">×</button>
     </div>
     <div class="tour-content">

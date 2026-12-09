@@ -94,7 +94,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
   </div>
 
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
-    <span class="icon-tile" style="background:rgba(217,178,95,0.15);color:var(--gold);width:48px;height:48px"><?= icon('sparkles',24) ?></span>
+    <span class="icon-tile" style="background:rgba(217,178,95,0.15);color:var(--gold);width:48px;height:48px"><?= icon('repeat',24) ?></span>
     <div>
       <div class="v" style="font-size:1.8rem;font-weight:900"><?= fa_num($retrievalScore) ?>٪</div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:700">شاخص موفقیت بازیابی</div>
@@ -159,7 +159,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
       <div class="muted mt-auto" style="font-size:.88rem;line-height:1.7;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <?php if($r['profile_label']): ?>
           <span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-1);padding:4px 10px;border-radius:6px;font-weight:700">
-            <?= icon('sparkles',14) ?> <?= e($r['profile_label']) ?>
+            <?= icon('repeat',14) ?> <?= e($r['profile_label']) ?>
           </span>
         <?php endif; ?>
         
@@ -224,7 +224,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
       <?= icon('book',20) ?> شروع مطالعه‌ی مطالب جدید
     </a>
   <?php else: ?>
-    <h3 id="esTitle" style="font-size:1.4rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هنوز هیچ آیتم مروری را به پایان نرسانده‌ای <?= icon('sparkles',16) ?></h3>
+    <h3 id="esTitle" style="font-size:1.4rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هنوز هیچ آیتم مروری را به پایان نرسانده‌ای <?= icon('repeat',16) ?></h3>
     <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.95rem;line-height:1.6">
       تمامی مرورهــایی که از تب «موعد امروز» انجام داده و تایید می‌کنی، در این تب ذخیره و بایگانی می‌شوند تا بتوانی روند تثبیت مطالب را بررسی کنی.
     </p>

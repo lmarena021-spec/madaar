@@ -150,7 +150,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['form-bit
     </div>
   </div>
   <div class="pb-tool">
-    <b><?= icon('sparkles',15) ?> واحد ویژه پیش‌فرض</b>
+    <b><?= icon('calendar',15) ?> واحد ویژه پیش‌فرض</b>
     <span>روزخوانی، مرور و آزمونک را برای روزهای خالی می‌سازد.</span>
     <button class="btn btn-ghost btn-sm" id="seedSpecialBtn" type="button">تکمیل</button>
   </div>
@@ -442,7 +442,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['form-bit
   <button type="button" class="ctx-item" data-act="copy"><?= icon('copy',15) ?> کپی تسک</button>
   <button type="button" class="ctx-item" data-act="copy_next_day"><?= icon('copy',15) ?> کپی به روز بعد</button>
   <button type="button" class="ctx-item" data-act="move_next_day"><?= icon('arrow-left',15) ?> انتقال به روز بعد</button>
-  <button type="button" class="ctx-item" data-act="move_special"><?= icon('sparkles',15) ?> انتقال به واحد ویژه</button>
+  <button type="button" class="ctx-item" data-act="move_special"><?= icon('calendar',15) ?> انتقال به واحد ویژه</button>
   <button type="button" class="ctx-item" data-act="duplicate_week"><?= icon('calendar',15) ?> تکرار در همه روزهای هفته</button>
   <button type="button" class="ctx-item" data-act="move_day_pick"><?= icon('arrow-left',15) ?> انتقال به روز…</button>
   <div class="ctx-sep"></div>

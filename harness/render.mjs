@@ -43,23 +43,19 @@ require "${app}/includes/auth.php";
 boot_session();
 $_SESSION["uid"] = ${j.uid};
 $_SESSION["_init"] = time();
-ob_start();
-register_shutdown_function(function () {
-    $h = '';
-    while (ob_get_level() > 0) { $h = (string)ob_get_clean() . $h; }
-    $h = preg_replace('#<br />\\s*<b>(Warning|Notice|Deprecated)</b>:.*?<br />#s', '', $h);
-    @file_put_contents("${out}/${j.name}.html", $h);
-});
 try { include "${app}/${j.page}"; }
 catch (Throwable $e) { echo "<!--ERR: " . $e->getMessage() . " @ " . basename($e->getFile()) . ":" . $e->getLine() . " -->"; }
 `;
   const r = await php.run({ code });
   if (r.errors && /Fatal|Uncaught/.test(String(r.errors))) console.log('ERR', j.name, String(r.errors).slice(0, 260));
   const f = path.join(out, j.name + '.html');
-  if (fs.existsSync(f)) {
-    const s = fs.readFileSync(f, 'utf8');
-    const err = s.match(/<!--ERR: [^>]{0,200}/);
-    console.log(`OK ${j.name} ${s.length}${err ? '  ' + err[0] : ''}`);
-  } else console.log('MISS', j.name);
+  let html = String(r.text || '');
+  if (!html.trim() && fs.existsSync(f)) html = fs.readFileSync(f, 'utf8');   // fallback
+  if (html.trim()) {
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(f, html, 'utf8');
+    const err = html.match(/<!--ERR: [^>]{0,200}/);
+    console.log(`OK ${j.name} ${html.length}${err ? '  ' + err[0] : ''}`);
+  } else console.log('MISS', j.name, String(r.errors || '').slice(0, 160));
 }
 process.exit(0);

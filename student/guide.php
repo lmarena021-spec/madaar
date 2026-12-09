@@ -220,7 +220,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
       <a href="#sec-reviews" class="guide-toc-item"><span class="toc-num">۹</span> برنامه مرور</a>
       <a href="#sec-achievements" class="guide-toc-item"><span class="toc-num">۱۰</span> دستاوردها</a>
       <a href="#sec-profile" class="guide-toc-item"><span class="toc-num">۱۱</span> پروفایل من</a>
-      <a href="#sec-tips" class="guide-toc-item"><span class="toc-num"><?= icon('sparkles',16) ?></span> نکات طلایی</a>
+      <a href="#sec-tips" class="guide-toc-item"><span class="toc-num"><?= icon('book',16) ?></span> نکات طلایی</a>
     </div>
   </div>
 
@@ -263,7 +263,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
         <p>• <span class="guide-key"><?= icon('circle',12) ?></span> <b>ناقص</b> <?= icon('arrow-left',15) ?> بخشی از تسک انجام شده (۰.۵ امتیاز)</p>
         <p>• <span class="guide-key">×</span> <b>عدم اجرا</b> <?= icon('arrow-left',15) ?> تسک انجام نشده (بدون امتیاز)</p>
         <p>اگر تسک مقدار هدف دارد (مثلاً ۴۰ تست)، بعد از زدن دکمه وضعیت، تعداد انجام‌شده و درصد پوشش کورس را وارد کنید.</p>
-        <div class="tip"><?= icon('sparkles',16) ?> یادداشت: روی دکمه «<?= icon('edit',16) ?> افزودن یادداشت» کلیک کنید تا توضیح یا سؤال خود را برای مشاور بنویسید.</div>
+        <div class="tip"><?= icon('book',16) ?> یادداشت: روی دکمه «<?= icon('edit',16) ?> افزودن یادداشت» کلیک کنید تا توضیح یا سؤال خود را برای مشاور بنویسید.</div>
       </div>
     </div>
 
@@ -454,7 +454,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
       <div class="step-content">
         <h4>مشاهده تحلیل‌های قبلی</h4>
         <p>لیست تمام تحلیل‌ها: نام آزمون، نمره کل، درصد ارزیابی. مشاور تحلیل‌های شما را می‌بیند.</p>
-        <div class="tip"><?= icon('sparkles',16) ?> تحلیل دقیق آزمون = کلید پیشرفت! هر اشتباه یک فرصت یادگیری است.</div>
+        <div class="tip"><?= icon('book',16) ?> تحلیل دقیق آزمون = کلید پیشرفت! هر اشتباه یک فرصت یادگیری است.</div>
       </div>
     </div>
 
@@ -550,7 +550,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
       <div class="step-content">
         <h4>ثبت کیفیت مرور</h4>
         <p>بعد از انجام هر مرور، کیفیت را ثبت کنید: <b>سخت</b>، <b>خوب</b> یا <b>آسان</b>. سیستم بر اساس این اطلاعات، فواصل مرور بعدی را تنظیم می‌کند.</p>
-        <div class="tip"><?= icon('sparkles',16) ?> مرور فاصله‌دار = بهترین روش علمی برای تثبیت مطالب در حافظه بلندمدت!</div>
+        <div class="tip"><?= icon('book',16) ?> مرور فاصله‌دار = بهترین روش علمی برای تثبیت مطالب در حافظه بلندمدت!</div>
       </div>
     </div>
   </div>
@@ -579,7 +579,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
       <span class="step-num">۲</span>
       <div class="step-content">
         <h4>دستاوردهای دستی</h4>
-        <p>نشان <b>«منتخب مشاور <?= icon('sparkles',16) ?>»</b> فقط توسط مشاور و به‌صورت دستی اعطا می‌شود. وقتی مشاور این نشان را به شما بدهد، اعلان دریافت می‌کنید.</p>
+        <p>نشان <b>«منتخب مشاور <?= icon('book',16) ?>»</b> فقط توسط مشاور و به‌صورت دستی اعطا می‌شود. وقتی مشاور این نشان را به شما بدهد، اعلان دریافت می‌کنید.</p>
       </div>
     </div>
 
@@ -616,7 +616,7 @@ panel_start('راهنمای پنل دانش‌آموز', 'آموزش گام‌ب
 
   <!-- ===== نکات طلایی ===== -->
   <div class="guide-section" id="sec-tips" style="border-color: var(--gold);">
-    <h2><span class="sec-icon" style="background: var(--gold-glass); color: var(--gold-light);"><?= icon('sparkles', 20) ?></span> نکات طلایی و ترفندها</h2>
+    <h2><span class="sec-icon" style="background: var(--gold-glass); color: var(--gold-light);"><?= icon('book', 20) ?></span> نکات طلایی و ترفندها</h2>
     <p class="sec-subtitle">کلیدهای موفقیت در استفاده از مَدار</p>
 
     <div class="guide-step">

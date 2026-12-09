@@ -223,7 +223,7 @@ page_head('ورود', 'وارد حساب مَدار شو', ['auth.css']);
 
   <aside class="auth-art" aria-hidden="true">
     <div class="auth-art-inner">
-      <span class="auth-kicker"><?= icon('sparkles',15) ?> مَدار</span>
+      <span class="auth-kicker"><?= icon('leaf',15) ?> مَدار</span>
       <h2>هر روز،<br><em>یک قدم</em> نزدیک‌تر.</h2>
       <p>برنامهٔ هفتگی، گزارش‌های روزانه و مسیر مطالعه‌ات همه یک‌جا — بدون به‌هم‌ریختگی.</p>
       <div class="auth-art-list">

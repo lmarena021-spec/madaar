@@ -84,7 +84,7 @@ panel_start('مرورهای دانش‌آموز', $student['full_name'], 'admin'
         هنگامی که دانش‌آموز تسک‌های مطالعه‌ی جدیدی را به پایان برساند، زمان‌های بعدی مرور در این بخش زمان‌بندی خواهند شد.
       </p>
     <?php else: ?>
-      <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">دانش‌آموز هنوز هیچ آیتم مروری را به پایان نرسانده است <?= icon('sparkles',16) ?></h3>
+      <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">دانش‌آموز هنوز هیچ آیتم مروری را به پایان نرسانده است <?= icon('repeat',16) ?></h3>
       <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.95rem;line-height:1.6">
         آیتم‌هایی که دانش‌آموز از پنل خود مرور و تایید می‌کند، در این تب بایگانی می‌شوند تا بتوانی بر روند تثبیت مطالب نظارت داشته باشی.
       </p>
@@ -117,7 +117,7 @@ panel_start('مرورهای دانش‌آموز', $student['full_name'], 'admin'
       <div class="muted mt-auto" style="font-size:.88rem;line-height:1.7;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <?php if($r['profile_label']): ?>
           <span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-1);padding:4px 10px;border-radius:6px;font-weight:700">
-            <?= icon('sparkles',14) ?> <?= e($r['profile_label']) ?>
+            <?= icon('repeat',14) ?> <?= e($r['profile_label']) ?>
           </span>
         <?php endif; ?>
         

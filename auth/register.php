@@ -22,10 +22,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pass2 = (string)input('password2');
 
     // اعتبارسنجی سمت سرور (همان قواعدی که جاوااسکریپت هم چک می‌کند)
-    if (mb_strlen($old['full_name']) < 3) {
+    $bareName = preg_replace('/[\s.\-_=+*#@!?\/\\|<>()\[\]{}\'",;:]/u', '', $old['full_name']);
+    $nameOk = preg_match('/^[\x{0600}-\x{06FF}\x{FB50}-\x{FDFF}\x{FE70}-\x{FEFF}a-zA-Z\s.\-]+$/u', $old['full_name']);
+    $unameBare = preg_replace('/[._]/', '', $old['username']);
+
+    if (mb_strlen((string)$bareName) < 2 || !$nameOk) {
+        $err = 'نام و نام خانوادگی را با حروف واقعی بنویس (علامت‌هایی مثل = یا # مجاز نیست).';
+    } elseif (mb_strlen($old['full_name']) < 3) {
         $err = 'نام و نام خانوادگی را کامل وارد کن (حداقل ۳ حرف).';
     } elseif (!preg_match('/^[a-zA-Z0-9_.]{4,30}$/', $old['username'])) {
         $err = 'نام کاربری باید ۴ تا ۳۰ کاراکتر انگلیسی، عدد، نقطه یا زیرخط باشد.';
+    } elseif (strlen($unameBare) < 3) {
+        $err = 'نام کاربری باید حداقل ۳ حرف یا رقم داشته باشد، نه فقط نقطه و خط تیره.';
+    } elseif (preg_match('/^[._]|[._]$/', $old['username'])) {
+        $err = 'نام کاربری نباید با نقطه یا زیرخط شروع یا تمام شود.';
     } elseif ($old['phone'] !== '' && !preg_match('/^09\d{9}$/', $old['phone'])) {
         $err = 'شمارهٔ موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.';
     } elseif (mb_strlen($pass) < 8) {
@@ -175,7 +185,7 @@ page_head('ساخت حساب', 'ثبت‌نام دانش‌آموز در مَد�
 
   <aside class="auth-art" aria-hidden="true">
     <div class="auth-art-inner">
-      <span class="auth-kicker"><?= icon('sparkles',15) ?> شروع مسیر</span>
+      <span class="auth-kicker"><?= icon('leaf',15) ?> شروع مسیر</span>
       <h2>منظم شروع کن،<br><em>آرام</em> پیش برو.</h2>
       <p>پس از تأیید مشاور، برنامهٔ هفتگی اختصاصی‌ات آماده می‌شود.</p>
       <div class="auth-art-list">

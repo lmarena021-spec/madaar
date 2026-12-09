@@ -111,7 +111,7 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
   ?>
   <link rel="preload" href="<?= asset('fonts/Peyda-400.woff2') ?>" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="<?= asset('fonts/Peyda-800.woff2') ?>" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="<?= asset('css/fonts.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/fonts.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
   <?php foreach ($extraCss as $c): ?>
   <link rel="stylesheet" href="<?= asset('css/' . $c) ?>">
@@ -122,6 +122,7 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
     window.MADAR_BADGE='<?= asset('icons/favicon-64.png') ?>';
     window.MADAR_PUSH_PUBLIC_KEY='<?= defined('VAPID_PUBLIC_KEY') ? e((string)VAPID_PUBLIC_KEY) : '' ?>';
     window.MADAR_PUSH_SUB_URL='<?= url('api/push_subscription.php') ?>';
+    window.MADAR_CHECK_USERNAME='<?= url('api/check_username.php') ?>';
   </script>
 </head>
 <body><?php
@@ -130,8 +131,13 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
 function logo_svg(int $size = 38): string
 {
     // نسخهٔ سبک لوگو (۱۷KB به‌جای ۱.۲MB)؛ srcset برای نمایشگرهای پرچگالی
+    // فقط ۱۲۸ و ۲۵۶ می‌فرستیم: نسخهٔ ۵۱۲ (۱۹۸KB) برای لوگویی که حداکثر
+    // ۴۸px رندر می‌شود، اتلاف پهنای باند است.
     $src = asset('img/logo-128.png');
-    $srcset = asset('img/logo-128.png') . ' 128w, ' . asset('img/logo-512.png') . ' 512w';
+    $srcset = asset('img/logo-128.png') . ' 128w';
+    if (is_file(__DIR__ . '/../assets/img/logo-256.png')) {
+        $srcset .= ', ' . asset('img/logo-256.png') . ' 256w';
+    }
     $sizes = $size <= 40 ? '64px' : '128px';
     return '<img class="brand-logo-img" src="' . $src . '" srcset="' . $srcset . '" sizes="' . $sizes . '"'
         . ' alt="' . e(APP_NAME) . ' — سامانه هوشمند برنامه‌ریزی کنکور"'

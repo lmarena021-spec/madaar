@@ -178,7 +178,7 @@
       lastMsgCount = newCount;
 
       if (!items.length) {
-        bodyEl.innerHTML = '<div class="empty-state chat-empty"><div class="es-ico">' + MI('message',15) + '</div><p>هنوز پیامی رد و بدل نشده</p><p class="muted" style="font-size:.82rem">اولین پیام را تو بفرست ' + MI('sparkles',15) + '</p></div>';
+        bodyEl.innerHTML = '<div class="empty-state chat-empty"><div class="es-ico">' + MI('message',15) + '</div><p>هنوز پیامی رد و بدل نشده</p><p class="muted" style="font-size:.82rem">اولین پیام را تو بفرست ' + MI('message',15) + '</p></div>';
         return;
       }
       let lastDate = '';

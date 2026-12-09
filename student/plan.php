@@ -58,15 +58,81 @@ panel_start('برنامه من', $plan ? jalali_range($weekStart, date('Y-m-d', 
 <div data-day-panel="<?= $di ?>" class="<?= $di===$todayIdx?'':'hidden' ?>">
   <?php $dayTasks = $tasksByDay[$di] ?? []; if (!$dayTasks): ?>
     <div class="panel"><div class="empty-state" style="padding:36px"><div class="es-ico"><?= icon('inbox',28) ?></div>برای <?= e($dn) ?> تسکی نیست</div></div>
-  <?php else: ?>
+  <?php else:
+    $doneCount = 0; $totalMin = 0; $countTests = 0;
+    foreach ($dayTasks as $t) {
+      if (task_status($t) === 'done') $doneCount++;
+      $totalMin += (int)($t['duration_min'] ?? 0);
+      if (($t['target_unit'] ?? '') === 'تست') $countTests += (int)($t['target_count'] ?? 0);
+    }
+    $pct = (int)round($doneCount / max(1, count($dayTasks)) * 100);
+  ?>
   <div class="task-list">
     <?php foreach ($dayTasks as $t): ?>
       <?= student_task_card($t) ?>
     <?php endforeach; ?>
   </div>
+
+  <!-- جمع‌بندی روز: پایین صفحه را پر می‌کند و عددهای روز را یک‌جا نشان می‌دهد -->
+  <section class="plan-day-summary">
+    <div class="pds-seal" style="--p:<?= $pct ?>">
+      <div class="pds-ring"></div>
+      <div class="pds-seal-txt"><b><?= fa_num($pct) ?>٪</b><small>انجام شده</small></div>
+    </div>
+
+    <div class="pds-facts">
+      <div class="pds-fact">
+        <span class="pds-num"><?= fa_num($doneCount) ?><i>/<?= fa_num(count($dayTasks)) ?></i></span>
+        <span class="pds-lbl">تسک امروز</span>
+      </div>
+      <div class="pds-fact">
+        <span class="pds-num"><?= fa_num($totalMin) ?></span>
+        <span class="pds-lbl">دقیقهٔ برنامه</span>
+      </div>
+      <div class="pds-fact">
+        <span class="pds-num"><?= fa_num($countTests) ?></span>
+        <span class="pds-lbl">تست هدف</span>
+      </div>
+    </div>
+
+    <div class="pds-note">
+      <b>یادآوری</b>
+      <p>اگر تسکی امروز جا ماند، نگران نباش؛ فردا در برنامه جبرانش می‌بینی. تیک زدنِ هر تسک، پیشرفت هفته را مستقیم جابه‌جا می‌کند.</p>
+    </div>
+  </section>
+
   <?php endif; ?>
 </div>
 <?php endforeach; ?>
+<?php endif; ?>
+
+<?php $anyTasks = false; foreach (array_keys(DAY_NAMES) as $d) { if (!empty($tasksByDay[$d])) { $anyTasks = true; break; } } ?>
+<?php if ($anyTasks): ?>
+<section class="plan-week">
+  <div class="pw-head">
+    <h3>نگاهی به هفته</h3>
+    <span class="pw-sub">هفت روز پیشِ رو، با بارِ کاری هر روز</span>
+  </div>
+  <div class="pw-track">
+    <?php
+      $maxCnt = 1;
+      foreach (array_keys(DAY_NAMES) as $d) { $maxCnt = max($maxCnt, count($tasksByDay[$d] ?? [])); }
+      foreach (DAY_NAMES as $di => $dn):
+        $cnt  = count($tasksByDay[$di] ?? []);
+        $mins = 0;
+        foreach (($tasksByDay[$di] ?? []) as $t) { $mins += (int)($t['duration_min'] ?? 0); }
+        $isToday = $di === $todayIdx;
+        $h = $cnt ? max(26, (int)round($cnt / $maxCnt * 100)) : 8;
+    ?>
+    <div class="pw-day<?= $isToday ? ' is-today' : '' ?><?= $cnt ? '' : ' is-empty' ?>">
+      <span class="pw-bar"><i style="height:<?= $h ?>%"></i></span>
+      <b><?= $cnt ? fa_num($cnt) : '—' ?></b>
+      <span class="pw-name"><?= e($dn) ?></span>
+      <span class="pw-min"><?= $mins ? fa_num($mins).' دقیقه' : 'خالی' ?></span>
+    </div>
+    <?php endforeach; ?>
+  </div>
+</section>
 <?php endif; ?>
 
 <?php require __DIR__ . '/_modals.php'; ?>

@@ -14,6 +14,73 @@ if (is_logged_in()) {
 /* ============================================================
    موکاپ گوشی — نمای امروز دانش‌آموز (HTML/CSS خالص، بدون تصویر)
    ============================================================ */
+/* ============================================================
+   پنلِ «یک روز واقعی» — جایگزین موکاپ گوشی
+   یک کارتِ تخت با همان زبان بصری داشبورد؛ نه قاب گوشی، نه جعبهٔ شناور.
+   ============================================================ */
+function hero_day_panel(): string
+{
+    $tasks = [
+        ['زیست‌شناسی · فصل ۴', '۴۰ تست · ۶۰ دقیقه', 'تست', 'done', 4, 'زیست'],
+        ['شیمی · استوکیومتری', 'درسنامه + ۳۰ تست', 'مطالعه', 'done', 1, 'شیمی'],
+        ['ریاضی · تابع و مشتق', '۳۵ تست · ۵۰ دقیقه', 'تست', 'doing', 2, 'ریاضی'],
+        ['مرور فاصله‌دار · زیست ف۳', '۱۵ دقیقه', 'مرور', 'next', 3, 'زیست'],
+    ];
+    ob_start(); ?>
+    <div class="day-panel" role="img" aria-label="نمونهٔ برنامهٔ یک روز دانش‌آموز در مقدار">
+      <div class="dp-head">
+        <div class="dp-who">
+          <span class="dp-ava">آ</span>
+          <div>
+            <b>سلام، آرمان</b>
+            <small>شنبه ۲۴ خرداد</small>
+          </div>
+        </div>
+        <span class="dp-pill"><?= icon('calendar', 13) ?> امروز</span>
+      </div>
+
+      <div class="dp-progress">
+        <div class="dp-ring-wrap">
+          <div class="dp-ring" style="--p:75"></div>
+          <span class="dp-ring-txt">۷۵٪</span>
+        </div>
+        <div class="dp-prog-body">
+          <div class="dp-prog-top">
+            <b>۶ از ۸ تسک انجام شد</b>
+            <span>۱۲ روز پیوسته</span>
+          </div>
+          <div class="dp-bar"><i style="width:75%"></i></div>
+          <div class="dp-prog-foot">
+            <span><?= icon('check', 12) ?> ۶ کامل</span>
+            <span><?= icon('circle', 10) ?> ۱ ناقص</span>
+            <span><?= icon('circle', 10) ?> ۱ مانده</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-list">
+        <?php foreach ($tasks as [$title, $meta, $type, $state, $num, $subj]): ?>
+        <div class="dp-task is-<?= $state ?>">
+          <span class="dp-mark"><?= $state === 'done' ? icon('check', 12) : '' ?></span>
+          <div class="dp-task-body">
+            <div class="dp-task-title"><?= e($title) ?></div>
+            <div class="dp-task-meta"><?= e($meta) ?></div>
+          </div>
+          <span class="dp-type"><?= e($type) ?></span>
+        </div>
+        <?php endforeach; ?>
+      </div>
+
+      <div class="dp-foot">
+        <span><?= icon('target', 13) ?> ۷۶٪ اجرای این هفته</span>
+        <span class="dp-foot-sep"></span>
+        <span><?= icon('chart', 13) ?> گزارش شفاف مشاور</span>
+      </div>
+    </div>
+    <?php
+    return (string)ob_get_clean();
+}
+
 function mock_phone(): string
 {
     ob_start(); ?>
@@ -164,45 +231,76 @@ page_head('', '', ['landing.css']);
   <div class="hero-halo h1"></div>
   <div class="hero-halo h2"></div>
   <div class="container hero-grid">
+
     <div class="hero-copy">
-      <span class="badge badge-gold hero-badge">
-        <?= icon('sparkles', 13) ?> زیر نظر <?= e(APP_OWNER) ?>
-      </span>
-      <h1 class="display">
+      <span class="hero-badge"><?= icon('leaf', 14) ?> زیر نظر <?= e(APP_OWNER) ?></span>
+
+      <h1 class="hero-title">
         هر روز بدانی<br>
-        <span class="gradient-text">دقیقاً چه بخوانی.</span>
+        <em>دقیقاً چه بخوانی.</em>
       </h1>
-      <p class="lead">
-        مَدار فاصله‌ی «برنامه‌ی روی کاغذ» و «کاری که واقعاً انجام می‌شود» را برمی‌دارد.
-        مشاورت هفته‌ات را می‌چیند، تو فقط تسک امروز را می‌بینی و انجام می‌دهی —
-        و هر شب دقیقاً می‌دانی کجای مسیر ایستاده‌ای.
+
+      <p class="hero-lead">
+        مَدار فاصلهٔ «برنامه‌ی روی کاغذ» و «کاری که واقعاً انجام می‌شود» را برمی‌دارد.
+        مشاورت هفته‌ات را می‌چیند، تو فقط تسک امروز را می‌بینی — و هر شب
+        دقیقاً می‌دانی کجای مسیر ایستاده‌ای.
       </p>
+
       <div class="hero-cta">
-        <a href="<?= url('auth/register.php') ?>" class="btn btn-gold btn-lg">
-          <?= icon('rocket', 17) ?> حساب من را بساز
+        <a href="<?= url('auth/register.php') ?>" class="btn btn-gold btn-lg hero-btn-main">
+          <?= icon('arrow-left', 17) ?> حساب من را بساز
         </a>
-        <a href="#how" class="btn btn-ghost btn-lg">
-          <?= icon('play', 15) ?> مَدار چطور کار می‌کند؟
+        <a href="#how" class="btn hero-btn-ghost">
+          مَدار چطور کار می‌کند؟
+          <span class="hero-btn-arrow"><?= icon('chevron-down', 15) ?></span>
         </a>
       </div>
-      <div class="hero-trust">
-        <span><?= icon('check-circle', 15) ?> برنامه‌ی اختصاصی، نه قالب آماده</span>
-        <span><?= icon('check-circle', 15) ?> روی گوشی هم مثل اپ کار می‌کند</span>
-        <span><?= icon('check-circle', 15) ?> گزارش پیشرفت هر شب آماده است</span>
-      </div>
+
+      <ul class="hero-proof">
+        <li><?= icon('check', 15) ?> برنامهٔ اختصاصی، نه قالب آماده</li>
+        <li><?= icon('check', 15) ?> روی گوشی مثل یک اپ</li>
+        <li><?= icon('check', 15) ?> گزارش پیشرفت هر شب</li>
+      </ul>
     </div>
 
     <div class="hero-visual">
       <div class="hero-stage">
-        <?= mock_phone() ?>
-        <div class="float-card fc1">
-          <span class="icon-tile sage sm"><?= icon('fire', 15) ?></span>
-          <span>۱۲ روز پیوسته</span>
+        <div class="hero-stage-glow"></div>
+        <?= hero_day_panel() ?>
+      </div>
+
+      <div class="hero-cards">
+        <div class="mini-stat">
+          <b>۱۲</b>
+          <span>روز پیوسته</span>
         </div>
-        <div class="float-card fc2">
-          <span class="icon-tile sm"><?= icon('message', 15) ?></span>
-          <span>بازخورد مشاور رسید</span>
+        <div class="mini-stat">
+          <b>۷۶٪</b>
+          <span>اجرای این هفته</span>
         </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- نوار اعتماد: پرکنندهٔ فضای پایین هیرو بدون شلوغی -->
+  <div class="container">
+    <div class="hero-strip">
+      <div class="hs-item">
+        <span class="hs-ico"><?= icon('calendar', 18) ?></span>
+        <div><b>برنامهٔ هفتگی</b><span>چیده‌شده توسط مشاور</span></div>
+      </div>
+      <div class="hs-item">
+        <span class="hs-ico"><?= icon('check-circle', 18) ?></span>
+        <div><b>ثبت روزانه</b><span>سه دکمه، پنج ثانیه</span></div>
+      </div>
+      <div class="hs-item">
+        <span class="hs-ico"><?= icon('chart', 18) ?></span>
+        <div><b>گزارش شفاف</b><span>داده، نه حدس</span></div>
+      </div>
+      <div class="hs-item">
+        <span class="hs-ico"><?= icon('message', 18) ?></span>
+        <div><b>ارتباط با مشاور</b><span>همیشه در دسترس</span></div>
       </div>
     </div>
   </div>
@@ -220,6 +318,22 @@ page_head('', '', ['landing.css']);
           عقب‌اند یا جلو. مَدار همین‌جا وارد می‌شود: کارها را به قدم‌های روزانهٔ کوچک
           می‌شکند، انجام‌شدنشان را می‌بیند و نتیجه را به مشاورت نشان می‌دهد.
         </p>
+
+        <!-- سه عدد که ادعا را زمینی می‌کند؛ ستون متن را هم‌قد کارت‌های کنارش می‌کند -->
+        <div class="pb-stats">
+          <div class="pb-stat">
+            <b>۸۰٪</b>
+            <span>تسک‌های هفته که به انجام می‌رسد</span>
+          </div>
+          <div class="pb-stat">
+            <b>۳</b>
+            <span>قدم تا اولین تسک</span>
+          </div>
+          <div class="pb-stat">
+            <b>۱</b>
+            <span>برنامهٔ مشترک با مشاور</span>
+          </div>
+        </div>
       </div>
       <div class="pb-list">
         <div class="pb-item">
@@ -286,6 +400,11 @@ page_head('', '', ['landing.css']);
             هفت روز، چند واحد مطالعاتی در هر روز، هر خانه با درس و مقدار مشخص.
             مشاور می‌چیند، تو می‌بینی — و هر تغییری همان لحظه روی گوشی‌ات می‌نشیند.
           </p>
+          <ul class="ic-points">
+            <li><?= icon('check', 13) ?> هر خانه: نام درس، نوع کار و مقدار</li>
+            <li><?= icon('check', 13) ?> مشاور ساختار را می‌سازد، تو فقط اجرا می‌کنی</li>
+            <li><?= icon('check', 13) ?> تغییر برنامه، بدون گم شدن بین کاغذها</li>
+          </ul>
         </div>
       </article>
 
@@ -451,7 +570,7 @@ foreach ($faq as [$q, $a]) {
 <section class="section section-cta">
   <div class="container">
     <div class="cta-band">
-      <span class="badge badge-gold"><?= icon('sparkles', 13) ?> چند دقیقه تا شروع</span>
+      <span class="badge badge-gold"><?= icon('leaf', 13) ?> چند دقیقه تا شروع</span>
       <h2>همین امروز، قدم اول را بردار.</h2>
       <p class="lead">حسابت را بساز؛ بعد از تأیید مشاور، برنامه‌ی همین هفته‌ات آماده است.</p>
       <div class="cta-actions">

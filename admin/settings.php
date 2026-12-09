@@ -282,7 +282,7 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
 
     <!-- بخش ب: فرماندهی ماژول‌های هوشمند و گیمیفیکیشن -->
     <h4 style="font-size:1.15rem;font-weight:900;color:var(--sage);margin-bottom:16px;display:flex;align-items:center;gap:8px">
-      <?= icon('sparkles',20) ?> ب) فرماندهی ماژول‌های هوشمند، ماتریس آزمون‌ها و گیمیفیکیشن (Enterprise Modules)
+      <?= icon('settings',20) ?> ب) فرماندهی ماژول‌های هوشمند، ماتریس آزمون‌ها و گیمیفیکیشن (Enterprise Modules)
     </h4>
 
     <div class="enterprise-modules-grid grid gap-3 mb-4" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr))">

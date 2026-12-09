@@ -55,7 +55,7 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
 
 <form method="post" class="panel mock-form" id="internalAnalysisForm">
   <?= csrf_field() ?>
-  <h3><?= icon('sparkles',18) ?> رفتار آزمونی و خودارزیابی</h3>
+  <h3><?= icon('chart',18) ?> رفتار آزمونی و خودارزیابی</h3>
   <div class="grid gap-3" style="grid-template-columns:repeat(4,1fr)">
     <div class="field"><label>خواب شب قبل</label><input class="input" name="sleep_hours" value="<?= e((string)($beh['sleep_hours']??'')) ?>" placeholder="مثلاً ۶.۵"></div>
     <div class="field"><label>استرس ۱ تا ۱۰</label><input class="input" name="stress_score" value="<?= e((string)($beh['stress_score']??'')) ?>"></div>

@@ -531,7 +531,7 @@
         custom_keys: st.custom_keys
       }});
       qsDirty = false;
-      toast(`آزمون ساخته شد — ${faNum(d.q_count)} سوال فعال، ${faNum((d.inserted||0) - (d.q_count||0))} خط‌خورده ${MI('sparkles',15)}`,'success', 2600);
+      toast(`آزمون ساخته شد — ${faNum(d.q_count)} سوال فعال، ${faNum((d.inserted||0) - (d.q_count||0))} خط‌خورده ${MI('clipboard',15)}`,'success', 2600);
       setTimeout(()=>{ location.href = location.pathname+'?id='+examId+'&step=2&mode=quick_sheet&saved=1'; }, 750);
     }catch(err){
       console.error('[quick_sheet_generate]', err);

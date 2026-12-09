@@ -168,7 +168,7 @@
     const b = e.target.closest('.mood-btn'); if(!b) return;
     document.querySelectorAll('.mood-btn').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
-    try { await api(window.API_MOOD,{method:'POST',body:{mood:b.dataset.mood}}); toast('حالت ثبت شد ' + MI('sparkles',15),'success',1400); }
+    try { await api(window.API_MOOD,{method:'POST',body:{mood:b.dataset.mood}}); toast('حالت ثبت شد ' + MI('leaf',15),'success',1400); }
     catch(e){}
   });
 
@@ -184,7 +184,7 @@
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);display:grid;place-items:center;animation:fadeIn .3s ease';
     overlay.innerHTML = `
       <div style="background:linear-gradient(145deg,#1a2f25,#0c1512);border:2px solid var(--gold,#cbac80);border-radius:24px;padding:32px 28px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:slideUp .4s ease">
-        <div style="font-size:3rem;margin-bottom:12px">${MI('sparkles',15)}</div>
+        <div style="font-size:3rem;margin-bottom:12px">${MI('leaf',15)}</div>
         <h3 style="font-size:1.25rem;font-weight:900;color:#e0c595;margin-bottom:8px">آفرین! همه تسک‌های امروز رو زدی!</h3>
         <p style="font-size:.9rem;color:#8aa791;margin-bottom:24px;line-height:1.7">حالا وقتشه گزارش روزانه‌ات رو پر کنی تا مشاورت عملکردت رو ببینه و بهت بازخورد بده.</p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">

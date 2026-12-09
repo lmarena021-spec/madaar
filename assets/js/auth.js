@@ -44,15 +44,30 @@
       .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
   }
 
+  // فرم ورود فقط «پر بودن» را چک می‌کند؛ سنجش قوت رمز یا قواعد نام کاربری
+  // اینجا معنا ندارد چون کاربر از قبل حساب دارد.
+  var FORM_MODE = null;
+
   function validate(el) {
     var name = el.name;
     var v = (el.value || '').trim();
     var hasValue = v.length > 0;
 
+    if (FORM_MODE === 'login') {
+      if (!hasValue) return ['idle'];
+      return ['ok', ''];
+    }
+
     if (name === 'full_name') {
       if (!hasValue) return ['idle'];
+      var bare = v.replace(/[\s.\-_=+*#@!?/\\|<>()[\]{}'",;:]/g, '');
+      if (bare.length < 2) return ['bad', 'اینجا نام واقعی‌ات را بنویس، نه علامت.'];
       if (v.length < 3) return ['bad', 'نام و نام خانوادگی باید حداقل ۳ حرف باشد.'];
-      if (!/\s/.test(v)) return ['bad', 'نام و نام خانوادگی را کامل بنویس (نام + نام خانوادگی).'];
+      // فقط حروف فارسی/عربی/لاتین و فاصله مجاز است
+      if (!/^[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFFa-zA-Z\s.\-]+$/.test(v)) {
+        return ['bad', 'نام را با حروف بنویس؛ علامت‌هایی مثل = یا # مجاز نیست.'];
+      }
+      if (!/\s/.test(v.trim())) return ['bad', 'نام و نام خانوادگی را کامل بنویس (نام + نام خانوادگی).'];
       return ['ok', 'خوب است.'];
     }
 
@@ -61,8 +76,22 @@
       if (/[^a-zA-Z0-9_.]/.test(v)) return ['bad', 'فقط حروف انگلیسی، عدد، نقطه و زیرخط مجاز است.'];
       if (v.length < 4) return ['bad', 'حداقل ۴ کاراکتر لازم است.'];
       if (v.length > 30) return ['bad', 'حداکثر ۳۰ کاراکتر مجاز است.'];
-      if (!EMAIL_LIKE.test(v)) return ['bad', 'نام کاربری معتبر نیست.'];
-      return ['ok', 'این نام کاربری قابل استفاده است.'];
+      // نام کاربری باید حداقل دو حرف یا رقم واقعی داشته باشد؛
+      // «....» یا «----» یا «____» پذیرفته نمی‌شود.
+      var lettersDigits = v.replace(/[._]/g, '');
+      if (lettersDigits.length < 3) {
+        return ['bad', 'نام کاربری باید حداقل ۳ حرف یا رقم داشته باشد، نه فقط نقطه و خط تیره.'];
+      }
+      if (!/[a-zA-Z]/.test(v) && !/\d/.test(v)) return ['bad', 'نام کاربری معتبر نیست.'];
+      if (/^[._]|[._]$/.test(v)) return ['bad', 'نام کاربری نباید با نقطه یا زیرخط شروع/تمام شود.'];
+      if (FORM_MODE === 'register') {
+        clearTimeout(window.__unameTimer);
+        window.__unameCheck = window.__unameCheck || {};
+        checkUsernameAvailability(v);
+      }
+      return ['ok', window.__unameCheck && window.__unameCheck[v] === false
+        ? 'این نام کاربری قبلاً گرفته شده.'
+        : 'این نام کاربری آزاد است.'];
     }
 
     if (name === 'phone') {
@@ -204,9 +233,34 @@
     tick();
   }
 
+  /* ---------- بررسی زندهٔ آزاد بودن نام کاربری ---------- */
+  var UNAME_URL = window.MADAR_CHECK_USERNAME || '';
+
+  window.__unameCheck = {};
+  function checkUsernameAvailability(v) {
+    if (!UNAME_URL || !v) return;
+    if (window.__unameCheck[v] !== undefined) return;
+    clearTimeout(window.__unameTimer);
+    window.__unameTimer = setTimeout(function () {
+      fetch(UNAME_URL + '?u=' + encodeURIComponent(v), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) return;
+          window.__unameCheck[v] = !!d.available;
+          var el = document.getElementById('username');
+          if (el && el.value.trim() === v) check(el, true);
+        })
+        .catch(function () {});
+    }, 420);
+  }
+
   /* ---------- راه‌اندازی ---------- */
-  bind(document.getElementById('loginForm'));
-  bind(document.getElementById('regForm'));
+  var loginForm = document.getElementById('loginForm');
+  var regForm   = document.getElementById('regForm');
+  FORM_MODE = loginForm ? 'login' : (regForm ? 'register' : null);
+
+  bind(loginForm);
+  bind(regForm);
 
   // اگر سرور خطا برگرداند، اولین فیلد مشکل‌دار را نشان بده
   var alertBox = document.querySelector('.auth-alert');

@@ -19,7 +19,7 @@ function avatar_letters(string $name): string
 function panel_start(string $title, string $subtitle, string $role, string $active, array $extraCss = []): void
 {
     $u = current_user();
-    page_head($title, '', array_merge(['panel.css'], $extraCss, ['panel-polish.css']));
+    page_head($title, '', array_merge(['panel.css'], $extraCss));
 
     $items = $role === 'admin' ? [
         'main' => array_filter([

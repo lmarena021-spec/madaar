@@ -9,6 +9,11 @@ $u = current_user();
 $week = student_week_stats((int)$u['id']);
 $chart = student_week_chart((int)$u['id']);
 $subjects = student_subject_progress((int)$u['id']);
+// بهترین و ضعیف‌ترین درس (فقط آن‌هایی که پیشرفت دارند)
+$withPct = array_values(array_filter($subjects, fn($x) => (int)$x['pct'] > 0));
+usort($withPct, fn($a, $b) => (int)$b['pct'] <=> (int)$a['pct']);
+$topSubject  = $withPct[0] ?? null;
+$weakSubject = count($withPct) > 1 ? end($withPct) : null;
 $maxBar = max(1, max(array_map(fn($c)=>max((float)$c['total'], (float)$c['done']),$chart))); 
 
 // آمار کلی همه‌ی هفته‌ها
@@ -62,25 +67,54 @@ $area = $path . 'L'.round($pts[count($pts)-1][0],1).' '.($h-$pad).' L'.$pad.' '.
     <div class="panel-head"><h3><?= icon('pie',20) ?> پیشرفت هر درس</h3></div>
     <?php if (!$subjects): ?>
       <div class="empty-state" style="padding:30px">هنوز داده‌ای نیست</div>
-    <?php else: foreach ($subjects as $s): ?>
+    <?php else:
+      $shown = array_values(array_filter($subjects, fn($x) => (int)$x['pct'] > 0));
+      if (!$shown): ?>
+        <div class="empty-state" style="padding:26px">هنوز درسی پیشرفت ثبت‌شده ندارد</div>
+      <?php else: foreach ($shown as $s): ?>
     <div style="margin-bottom:14px">
       <div class="between" style="font-size:.85rem;margin-bottom:5px"><span class="flex gap-2" style="align-items:center"><span class="subj-dot" style="background:<?= e($s['color']) ?>"></span><?= e($s['name']) ?></span><span class="fw-700"><?= fa_num($s['pct']) ?>٪</span></div>
       <div class="progress"><span data-w="<?= $s['pct'] ?>" style="width:0;background:<?= e($s['color']) ?>"></span></div>
     </div>
-    <?php endforeach; endif; ?>
+    <?php endforeach; endif; endif; ?>
+
+    <div class="subj-summary">
+      <div class="ss-row">
+        <span>درسی که بیشترین پیشرفت دارد</span>
+        <b><?= e($topSubject['name'] ?? '—') ?></b>
+      </div>
+      <div class="ss-row">
+        <span>درسی که عقب‌تر است</span>
+        <b><?= e($weakSubject['name'] ?? '—') ?></b>
+      </div>
+      <p class="ss-hint">فقط درس‌هایی نمایش داده می‌شوند که پیشرفت ثبت‌شده دارند.</p>
+    </div>
   </div>
 </div>
 
 <!-- weekly bars -->
 <div class="panel reveal mt-6" data-d="3">
-  <div class="panel-head"><h3><?= icon('bar',20) ?> تسک‌های انجام‌شده در هفته</h3></div>
-  <div class="barchart">
+  <div class="panel-head"><h3><?= icon('bar',20) ?> تسک‌های انجام‌شده در هفته</h3>
+    <span class="muted" style="font-size:.78rem">هر ستون: تسک انجام‌شده از کل آن روز</span></div>
+  <?php
+    $pk = 0;
+    foreach ($chart as $c) { $pk = max($pk, round($c['done'] / $maxBar * 100)); }
+    $th = max(56, (int)round($pk * 0.94));
+  ?>
+  <div class="barchart" style="--track-h:<?= $th ?>px">
     <?php foreach ($chart as $c): $hh=round($c['done']/$maxBar*100); ?>
     <div class="bcol">
-      <div class="bar" data-h="<?= $hh ?>" style="height:0" data-tip="<?= fa_num($c['done_display']) ?> از <?= fa_num($c['total']) ?>"></div>
+      <span class="bval"><?= fa_num($c['done_display']) ?></span>
+      <div class="btrack">
+        <div class="bar" data-h="<?= $hh ?>" style="height:0" data-tip="<?= fa_num($c['done_display']) ?> از <?= fa_num($c['total']) ?>"></div>
+      </div>
       <span class="blbl"><?= mb_substr($c['day'],0,3) ?></span>
     </div>
     <?php endforeach; ?>
+  </div>
+  <div class="bchart-legend">
+    <span class="lg lg--done">انجام شده</span>
+    <span class="lg lg--rest">باقی‌مانده</span>
   </div>
 </div>
 <?php panel_end(); ?>

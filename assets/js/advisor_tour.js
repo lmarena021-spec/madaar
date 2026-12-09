@@ -408,7 +408,7 @@
         box-shadow: 0 20px 60px rgba(0,0,0,0.6);
         animation: tourPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       ">
-        <div style="font-size: 3rem; margin-bottom: 16px;">${MI('graduation',15)}${MI('sparkles',15)}</div>
+        <div style="font-size: 3rem; margin-bottom: 16px;">${MI('graduation',15)}${MI('compass',15)}</div>
         <h3 style="color: var(--gold-light, #d4c496); font-size: 1.3rem; margin-bottom: 12px;">تبریک!</h3>
         <p style="color: var(--text-2, #b0b0b0); font-size: 0.9rem; line-height: 1.7; margin-bottom: 24px;">
           آموزش تعاملی پنل مشاور مَدار با موفقیت به پایان رسید. حالا شما یک مشاور حرفه‌ای مَدار هستید!

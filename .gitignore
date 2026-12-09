@@ -20,3 +20,9 @@ Thumbs.db
 
 # local render/screenshot harness (not part of the app)
 .devtools/
+
+# render harness artifacts (never commit generated pages/shots)
+harness/out/
+harness/shots/
+harness/__pycache__/
+harness/node_modules/

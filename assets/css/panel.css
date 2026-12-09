@@ -108,19 +108,28 @@
 .sc-dropdown form { margin:0; }
 
 /* ---- bars chart (css) ---- */
-.barchart { display:flex; align-items:flex-end; gap:10px; height:140px; padding-top:10px; }
-.barchart .bcol {
-  flex:1; display:flex; flex-direction:column; align-items:center; gap:7px;
-  height:100%; justify-content:flex-end;
-  /* ستون، مرجع موقعیت میله‌ها است؛ بدون این خط میلهٔ absolute به کل صفحه می‌چسبد */
-  position:relative; min-width:0;
-}
-.barchart .bar { width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background: var(--grad-sage); transition: height 1s var(--ease); min-height:4px; }
-.barchart .bar.gold { background: var(--grad-gold); }
-.barchart .blbl { font-size:.72rem; color:var(--text-3); }
 
 /* line chart svg */
-.linechart svg { width:100%; height:auto; }
+.linechart svg {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  display: block;
+  flex: 1 1 auto;
+}
+/* نمودار خطی با preserveAspectRatio=none کش می‌آید؛
+   خط باید بتواند کل ارتفاع کارت را پر کند نه اینکه در وسط شنا کند. */
+.linechart {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.panel-grid.cols-2 .panel:has(.linechart) {
+  display: flex;
+  flex-direction: column;
+}
+.panel-grid.cols-2 .panel:has(.linechart) .linechart { flex: 1 1 auto; }
 
 @media (max-width: 1080px) { .stat-cards { grid-template-columns: repeat(2,1fr); } .cols-2,.cols-3 { grid-template-columns:1fr; } }
 @media (max-width: 860px) {
@@ -409,4 +418,416 @@
 }
 @media (max-width: 1080px) {
   .adv-table-card .col-pages { display: none; }
+}
+
+/* ------------------------------------------------------------------
+   منوی کناری: انتقال نرم بین تب‌ها
+   نشانگر طلایی با یک عنصر متحرک جابه‌جا می‌شود تا پرش نداشته باشد،
+   و آیتم فعال با یک محو کوتاه روشن می‌شود.
+   ------------------------------------------------------------------ */
+.side-link {
+  transition: background .22s var(--ease), color .22s var(--ease),
+              padding-inline-start .22s var(--ease);
+}
+.side-link.active {
+  animation: sideIn .3s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes sideIn {
+  from { opacity: .55; transform: translateX(-4px); }
+  to   { opacity: 1;   transform: none; }
+}
+.side-link svg {
+  transition: color .22s var(--ease), transform .22s var(--ease);
+}
+.side-link:hover svg { transform: scale(1.06); }
+
+/* اسکرول سایدبار بدون پرش و با نوار باریک */
+.sidebar {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.12) transparent;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 99px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+
+/* محتوای صفحه هنگام ورود: بدون پرش ارتفاع */
+.content { will-change: opacity, transform; }
+
+/* ==========================================================================
+   لایهٔ تنظیم دقیق (قبلاً panel-polish.css بود؛ برای حذف یک درخواست و یک
+   بار parse کامل، اینجا ادغام شد)
+   ========================================================================== */
+/* ---------------------------------------------------------------
+   1) Sidebar — item rhythm & user block
+   --------------------------------------------------------------- */
+.sidebar { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+.side-nav { gap: 3px; }
+.side-link { min-height: 42px; line-height: 1.35; }
+.side-link > span:not(.badge-count) {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.side-link--muted { margin-top: 6px; font-size: .84rem; color: var(--text-3); }
+.side-link--muted:hover { color: var(--text-2); }
+.side-link--danger { margin-top: 2px; color: var(--danger); }
+.side-link--danger:hover { background: rgba(217,116,116,.10); color: var(--danger); }
+
+.side-user { align-items: center; }
+.side-user .su-body { flex: 1; min-width: 0; }
+.side-user .nm {
+  font-weight: 700; font-size: .88rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.side-user .rl {
+  font-size: .74rem; color: var(--text-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------
+   2) Topbar — pill action + streak chip (no emoji, real SVG)
+   --------------------------------------------------------------- */
+.topbar { gap: 16px; }
+.topbar .tb-title h1 { letter-spacing: 0; }
+
+.tb-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 38px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--text-2);
+  font-size: .85rem; font-weight: 600; white-space: nowrap;
+  transition: border-color .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
+}
+.tb-pill:hover { color: var(--gold-light); border-color: rgba(203,172,128,.42); background: var(--gold-glass); }
+.tb-pill svg { opacity: .9; }
+
+.tb-streak { gap: 6px; padding: 8px 12px; line-height: 1; }
+.tb-streak svg { color: var(--gold); }
+.tb-streak-lbl { color: var(--text-3); font-weight: 500; font-size: .78rem; }
+
+@media (max-width: 1080px) { .tb-streak-lbl { display: none; } }
+@media (max-width: 860px) {
+  .tb-pill span { display: none; }
+  .tb-pill { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 12px; }
+}
+
+/* ---------------------------------------------------------------
+   3) Notice — single replacement for the old gradient alert bars
+   One border accent on the inline-start side; no glow, no gradient.
+   --------------------------------------------------------------- */
+.notice {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 15px 18px; border-radius: var(--r-lg);
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-inline-start: 3px solid var(--sage);
+  margin-bottom: 18px;
+}
+.notice-ico {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--sage-glass); color: var(--sage-light);
+}
+.notice-body { flex: 1 1 260px; min-width: 0; }
+.notice-body b { display: block; font-size: .95rem; font-weight: 700; color: var(--text); }
+.notice-sub {
+  display: block; margin-top: 3px;
+  font-size: .83rem; font-weight: 400; color: var(--text-3); line-height: 1.7;
+}
+.notice .btn { flex: 0 0 auto; }
+
+.notice--gold { border-inline-start-color: var(--gold); }
+.notice--gold .notice-ico { background: var(--gold-glass); color: var(--gold-light); }
+.notice--warn { border-inline-start-color: var(--danger); }
+.notice--warn .notice-ico { background: rgba(217,116,116,.13); color: var(--danger); }
+.notice--today { background: linear-gradient(0deg, var(--gold-glass), var(--gold-glass)), var(--card); }
+
+/* ---------------------------------------------------------------
+   4) Student hero — quiet surface, one accent, readable numerals
+   --------------------------------------------------------------- */
+.hero-greet {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 15px;
+  padding: 20px 24px; margin-bottom: 20px;
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(520px 180px at 100% 0%, rgba(107,136,114,.16), transparent 72%),
+    var(--card);
+  border: 1px solid var(--border-soft);
+}
+.hero-greet::after {
+  content: ''; position: absolute; inset-inline-start: -60px; bottom: -110px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(203,172,128,.07), transparent 68%);
+  pointer-events: none;
+}
+.hg-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.hg-greet { display: block; font-size: .82rem; font-weight: 500; color: var(--text-3); }
+.hg-name { font-size: 1.45rem; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.5; }
+.hg-streak {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 7px 12px; border-radius: var(--r-pill);
+  background: var(--gold-glass); border: 1px solid rgba(203,172,128,.26);
+  color: var(--gold-light); font-size: .78rem; font-weight: 700; white-space: nowrap;
+}
+.hg-streak svg { color: var(--gold); }
+.hg-streak span { color: var(--text-3); font-weight: 500; }
+
+.hg-progress { min-width: 0; }
+.hg-progress-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.hg-progress-lbl { font-size: .82rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.hg-progress-val { font-size: 1.1rem; font-weight: 800; color: var(--gold-light); line-height: 1.3; min-width: 3.2em; text-align: left; }
+.hg-bar { width: 100%; min-width: 60px; height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.hg-bar > span { background: var(--grad-gold); }
+.hg-progress-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
+  margin-top: 11px; padding-inline-start: 2px; font-size: .78rem; color: var(--text-3);
+}
+.hg-progress-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.hg-progress-legend .lg b { font-weight: 700; color: var(--text-2); }
+.hg-progress-legend .lg--full svg { color: var(--success); }
+.hg-progress-legend .lg--partial svg { color: var(--gold); }
+.hg-progress-legend .lg--rest::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid var(--text-faint); display: inline-block;
+}
+
+.hg-mood {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding-top: 14px; margin-top: 2px; border-top: 1px solid var(--border-soft);
+}
+.hg-mood-label { font-size: .82rem; font-weight: 600; color: var(--text-3); }
+.mood-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.mood-btn {
+  position: relative;
+  width: 42px; height: 42px; padding: 0;
+  border-radius: 12px; border: 1px solid var(--border-soft);
+  background: var(--surface-2); color: var(--text-2);
+  display: grid; place-items: center;
+  transition: transform .16s var(--ease), border-color .16s var(--ease),
+              background .16s var(--ease), color .16s var(--ease);
+}
+.mood-btn:hover { border-color: var(--border); background: var(--surface-3); color: var(--text); transform: translateY(-2px); }
+.mood-btn.active { background: var(--gold-glass); border-color: rgba(203,172,128,.45); color: var(--gold-light); }
+.mood-btn:active { transform: translateY(0) scale(.97); }
+.mood-btn svg { display: block; }
+.mood-tip {
+  position: absolute; inset-inline: 50%; bottom: calc(100% + 6px);
+  transform: translateX(50%) translateY(2px);
+  padding: 3px 8px; border-radius: 7px;
+  background: var(--surface-3); color: var(--text-2);
+  font-size: .68rem; font-weight: 500; white-space: nowrap;
+  border: 1px solid var(--border-soft);
+  opacity: 0; pointer-events: none;
+  transition: opacity .14s var(--ease), transform .14s var(--ease);
+}
+.mood-btn:hover .mood-tip, .mood-btn:focus-visible .mood-tip { opacity: 1; transform: translateX(50%) translateY(0); }
+
+@media (max-width: 700px) {
+  .hero-greet { padding: 18px; }
+  .hg-mood { flex-direction: column; align-items: stretch; gap: 10px; }
+  .hg-name { font-size: 1.25rem; }
+  .mood-row { justify-content: space-between; }
+}
+
+/* ---------------------------------------------------------------
+   5) Student cards — status never collides with the name
+   --------------------------------------------------------------- */
+.student-card { gap: 16px; }
+.sc-top { align-items: flex-start; }
+.sc-top > div { min-width: 0; }
+.sc-top .u-ava { flex: 0 0 auto; }
+.sc-top .badge { flex: 0 0 auto; align-self: flex-start; }
+.sc-meta .badge { font-weight: 500; }
+.sc-meta .badge svg { vertical-align: -2px; }
+
+.student-card { padding: 18px 18px 16px; }
+.student-card > * { margin: 0; }
+.sc-prog { display: grid; gap: 7px; }
+.sc-prog .progress { height: 7px; background: var(--surface-3); }
+.sc-prog .progress > span { background: var(--gold); }
+.sc-prog-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  font-size: .78rem; color: var(--text-3);
+}
+.sc-prog-head .fw-700 { color: var(--text-2); font-size: .8rem; }
+.sc-meta { gap: 6px; }
+.sc-meta .badge { font-size: .72rem; padding: 3px 8px; background: var(--surface-3); border-color: transparent; }
+.sc-actions { margin-top: auto; gap: 8px; padding-top: 2px; }
+.sc-meta { min-height: 26px; align-content: flex-start; }
+.student-card > .sc-actions { margin-top: auto; }
+.sc-actions .btn { min-height: 38px; }
+
+/* ---------- dashboard: approvals card ----------
+   ستون چارت و ستون تأییدها هم‌ارتفاع می‌شوند و هر درخواست یک ردیفِ
+   کارتی مستقل است تا کارت هرگز «خالی و کوچک» به نظر نرسد. */
+.dash-pending { display: flex; flex-direction: column; }
+.ap-stat {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px;
+}
+.ap-stat-cell {
+  display: grid; gap: 1px; padding: 9px 12px; border-radius: 13px;
+  background: rgba(217,178,95,.075); border: 1px solid rgba(217,178,95,.18);
+}
+.ap-stat-cell b { font-size: 1.22rem; font-weight: 900; color: var(--warn); line-height: 1.25; }
+.ap-stat-cell span { font-size: .715rem; font-weight: 700; color: var(--text-3); }
+.ap-stat-cell--ok { background: rgba(95,174,123,.075); border-color: rgba(95,174,123,.2); }
+.ap-stat-cell--ok b { color: var(--success); }
+.ap-list { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.ap-row {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  gap: 11px; padding: 10px 11px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,255,255,.028), var(--surface-2));
+  border: 1px solid var(--border-soft);
+  transition: border-color .18s ease, background .18s ease;
+}
+.ap-row:hover { border-color: rgba(107,136,114,.34); }
+.ap-row .u-ava { width: 38px; height: 38px; }
+.ap-info { min-width: 0; display: grid; gap: 2px; }
+.ap-info b { font-size: .88rem; font-weight: 800; color: var(--text-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-info span { font-size: .74rem; color: var(--text-3); font-weight: 600; }
+.ap-row form { margin: 0; }
+.ap-row .btn { min-height: 34px; padding-inline: 12px; }
+.ap-more {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 3px; padding: 10px; border-radius: 12px;
+  font-size: .78rem; font-weight: 800; color: var(--text-2);
+  background: var(--surface-2); border: 1px dashed var(--border);
+  transition: color .18s ease, border-color .18s ease;
+}
+.ap-more:hover { color: var(--gold-light); border-color: rgba(203,172,128,.45); }
+
+.ap-empty {
+  display: flex; align-items: center; gap: 12px;
+  padding: 22px 4px; color: var(--text-3);
+}
+.ap-empty--fill { flex: 1; justify-content: center; padding: 30px 10px; }
+.ap-empty span b { display: block; color: var(--text-2); font-size: .9rem; font-weight: 800; }
+.ap-empty-ico {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: rgba(95,174,123,.10); color: var(--success);
+}
+.ap-empty b { display: block; color: var(--text-2); font-size: .9rem; font-weight: 700; }
+.ap-empty span { font-size: .78rem; }
+
+/* dashboard row: chart shouldn't tower over the approval list */
+/* دو ستون داشبورد هم‌ارتفاع می‌مانند؛ کارت تأییدها نباید کوتاه‌تر از چارت بنشیند */
+.panel-grid.cols-2 { align-items: stretch; }
+.panel-grid.cols-2 .panel { padding: 18px 20px; }
+.panel-grid.cols-2 .panel-head { margin-bottom: 12px; }
+
+/* barchart — ستون‌هایی با تراکِ ثابت؛ عدد بالای میله، برچسب روز زیرش.
+   ارتفاع پنل از محتوا می‌آید، پس هیچ فضای مرده‌ای بالای نمودار نمی‌ماند. */
+.barchart {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 0;
+}
+.barchart .bcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: flex-end;   /* همه‌چیز از پایین چیده شود */
+}
+.barchart .bval {
+  font-size: .72rem;
+  font-weight: 800;
+  color: var(--text-2);
+  line-height: 1;
+}
+.barchart .bcol:has(.bar.gold) .bval { color: var(--gold-light); }
+/* تراک: ارتفاع از بلندترین میله می‌آید، نه یک عدد ثابت.
+   میله جهت مقیاس‌دهی، ارتفاعش را از data-h می‌گیرد. */
+.barchart .btrack {
+  /* ارتفاع از بلندترین ستون می‌آید؛ هیچ سقف ثابتی وجود ندارد
+     که فضای خالی بسازد. */
+  height: var(--track-h, 52px);
+  width: 100%;
+  max-width: 34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.barchart .bar {
+  width: 100%;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--grad-sage);
+  transition: height .9s var(--ease);
+  min-height: 5px;
+}
+.barchart .bar.gold { background: var(--grad-gold); }
+.barchart .blbl {
+  font-size: .72rem;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.bchart-legend {
+  display: flex; gap: 16px; margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--border-soft); font-size: .74rem; color: var(--text-3);
+}
+.bchart-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.bchart-legend .lg::before { content: ''; width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.bchart-legend .lg--done::before { background: var(--gold); }
+.bchart-legend .lg--rest::before { background: var(--surface-3); }
+
+/* ---------------------------------------------------------------
+   6) Tables — numeric cells stay LTR, headers read RTL
+   --------------------------------------------------------------- */
+.tbl td bdi, .tbl td[dir="ltr"] { unicode-bidi: isolate; }
+.tbl th { white-space: nowrap; }
+
+/* ---------------------------------------------------------------
+   7) Touch targets — never below 40px on touch devices
+   --------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .side-link { min-height: 46px; }
+  .tb-btn { width: 44px; height: 44px; }
+  .btn-sm { min-height: 40px; }
+  .mood-btn { width: 48px; height: 48px; }
+}
+
+/* ---------------------------------------------------------------
+   8) Print — panels should not carry chrome into PDF
+   --------------------------------------------------------------- */
+@media print {
+  .sidebar, .topbar, .bottom-nav, .sidebar-overlay { display: none !important; }
+  .app-shell { display: block; }
+  .content { padding: 0; max-width: none; }
+}
+
+/* خلاصهٔ درس‌ها در کارت «پیشرفت هر درس» — پایین کارت را پر می‌کند */
+.subj-summary {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ss-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .8rem;
+}
+.ss-row span { color: var(--text-3); }
+.ss-row b { font-weight: 800; color: var(--text-1); }
+.ss-hint {
+  margin: 4px 0 0;
+  font-size: .72rem;
+  line-height: 1.75;
+  color: var(--text-faint);
 }

@@ -258,7 +258,7 @@ function render_result(array $rep, bool $showAnswers = true): void
         <div class="diagnostic-box mt-3 panel flex" style="flex-direction:column;gap:14px;background:var(--surface-2);border:2px solid <?= $dReason?'var(--info)':'var(--border)' ?>;padding:20px;border-radius:16px">
           <div class="between wrap gap-2" style="align-items:center;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:12px">
             <b style="color:var(--info);font-size:.95rem;display:flex;align-items:center;gap:8px">
-              <?= icon('sparkles',18) ?> ریشه‌یابی و آسیب‌شناسی (چرا این تست <?= $st==='wrong'?'اشتباه زده شد':'نزده ماند' ?>؟)
+              <?= icon('chart',18) ?> ریشه‌یابی و آسیب‌شناسی (چرا این تست <?= $st==='wrong'?'اشتباه زده شد':'نزده ماند' ?>؟)
             </b>
             <span class="save-diag-status badge <?= $dReason?'badge-sage':'' ?>" style="font-size:.8rem;padding:4px 10px;font-weight:900">
               <?= $dReason ? icon('check',15) . ' علت ثبت شده' : 'انتخاب نشده' ?>
@@ -280,7 +280,7 @@ function render_result(array $rep, bool $showAnswers = true): void
           </div>
 
           <div class="flex wrap gap-2 mt-2 pt-2 between" style="border-top:1px solid rgba(255,255,255,0.05);align-items:center">
-            <span class="muted" style="font-size:.85rem;font-weight:700"><?= icon('sparkles',16) ?> نکته‌ی طلایی:</span>
+            <span class="muted" style="font-size:.85rem;font-weight:700"><?= icon('chart',16) ?> نکته‌ی طلایی:</span>
             <input class="input diag-takeaway-input" value="<?= $dTakeaway ?>" placeholder="قاعده کنکوری یا نکته‌ای که از این سوال یاد گرفتی را بنویس..." style="flex:1;min-width:240px;height:40px;background:var(--surface-1);border-radius:8px;margin:0;font-size:.9rem;font-weight:bold">
             <button type="button" class="btn text-c save-diagnostic-btn" style="background:var(--info);color:#fff;height:40px;font-weight:900;padding:0 20px;font-size:.9rem">
               <?= icon('check',15) ?> ثبت تحلیل
@@ -292,7 +292,7 @@ function render_result(array $rep, bool $showAnswers = true): void
       <?php if(!empty($q['explanation'])): ?>
         <details class="ans-exp-details mt-4 panel" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:12px 18px;border-radius:12px">
           <summary style="font-weight:900;cursor:pointer;color:var(--sage-light);font-size:.9rem;display:flex;align-items:center;gap:8px">
-            <?= icon('sparkles',18) ?> پاسخ تشریحی و نکات آموزشی طراح
+            <?= icon('chart',18) ?> پاسخ تشریحی و نکات آموزشی طراح
           </summary>
           <div class="mt-3 pt-3" style="border-top:1px solid var(--border-soft);font-size:.9rem;color:var(--text-1);line-height:1.8">
             <?= nl2br(e($q['explanation'])) ?>

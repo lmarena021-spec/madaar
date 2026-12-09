@@ -10,7 +10,7 @@ $achs = all_achievements();
 $counts = achievement_award_counts();
 $students = advisor_students((int)$u['id'], 'active');
 $totalStudents = count($students);
-$ICON_OPTS = ['trophy','star','fire','target','rocket','zap','heart','book','check-circle','sparkles','flag','graduation'];
+$ICON_OPTS = ['trophy','star','fire','target','rocket','zap','heart','book','check-circle','trophy','flag','graduation'];
 $CT = ['tasks_done'=>'تعداد تسک انجام‌شده','streak'=>'استریک (روز پیاپی)','manual'=>'دستی (اعطای مشاور)'];
 
 panel_start('دستاوردها', 'تعریف و مدیریت نشان‌ها', 'admin', 'achievements', ['student.css']);

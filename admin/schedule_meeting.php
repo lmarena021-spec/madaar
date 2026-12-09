@@ -270,7 +270,7 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
   <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <span class="icon-tile" style="width:56px;height:56px;font-size:1.5rem;border-radius:16px;background:var(--gold-glass);color:var(--gold-light)"><?= icon('calendar',28) ?></span>
     <div style="flex:1;min-width:0">
-      <span class="badge badge-gold" style="font-weight:900"><?= icon('sparkles',13) ?> سیستم پیش‌نویس هوشمند</span>
+      <span class="badge badge-gold" style="font-weight:900"><?= icon('calendar',13) ?> سیستم پیش‌نویس هوشمند</span>
       <h2>جلسات مشاوره و کلاس‌های درسی</h2>
       <p>با سیستم پیش‌نویس، آزادی کامل دارید: ابتدا ذخیره کنید، ویرایش یا حذف کنید، در نهایت با یک کلیک تأیید کنید تا پیامک رسمی ارسال شود. هیچ پیامکی قبل از تأیید نهایی شما ارسال نمی‌شود.</p>
     </div>

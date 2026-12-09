@@ -161,13 +161,26 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 <div class="panel reveal" data-d="3">
   <div class="panel-head"><h3><?= icon('bar',20) ?> نمودار هفته</h3>
     <a href="<?= url('student/progress.php') ?>" class="btn btn-ghost btn-sm">گزارش <?= icon('arrow-left',15) ?></a></div>
-  <div class="barchart">
+  <?php
+    $peak = 0;
+    foreach ($chart as $c) { $peak = max($peak, round($c['done']/$maxBar*100)); }
+    // ارتفاع تراک متناسب با بلندترین میله: هیچ فضای خالی بالای نمودار نمی‌ماند
+    $trackH = max(52, (int)round($peak * 0.92));
+  ?>
+  <div class="barchart" style="--track-h:<?= $trackH ?>px">
     <?php foreach ($chart as $i=>$c): $h = round($c['done']/$maxBar*100); ?>
     <div class="bcol">
-      <div class="bar <?= $i===$todayIdx?'gold':'' ?>" data-h="<?= $h ?>" style="height:0" data-tip="<?= fa_num($c['done_display']) ?>/<?= fa_num($c['total']) ?>"></div>
+      <span class="bval"><?= fa_num($c['done_display']) ?></span>
+      <div class="btrack">
+        <div class="bar <?= $i===$todayIdx?'gold':'' ?>" data-h="<?= $h ?>" style="height:0" data-tip="<?= fa_num($c['done_display']) ?>/<?= fa_num($c['total']) ?>"></div>
+      </div>
       <span class="blbl"><?= mb_substr($c['day'],0,3) ?></span>
     </div>
     <?php endforeach; ?>
+  </div>
+  <div class="bchart-legend">
+    <span class="lg lg--done">اجرا شده</span>
+    <span class="lg lg--rest">باقی‌مانده</span>
   </div>
 </div>
 
@@ -251,8 +264,11 @@ function student_task_card(array $t): string {
     } elseif ($t['duration_min']) {
         $meta[] = '<span class="st-prog">'.fa_num($t['duration_min']).' دقیقه</span>';
     }
-    if (isset($t['course_percent']) && $t['course_percent'] !== null) $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'٪ کورس</span>';
-    else $meta[] = '<span class="st-prog st-course"></span>';
+    // فقط وقتی درصد کورس واقعاً وجود دارد نشان داده می‌شود؛
+    // قبلاً یک span خالی همیشه اضافه می‌شد و در RTL ستون مرده می‌ساخت.
+    if (isset($t['course_percent']) && $t['course_percent'] !== null) {
+        $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'٪ کورس</span>';
+    }
     $typeLabel = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
     $subjTag = $t['subj_name'] ? '<span class="st-subj" style="background:'.e($color).'22;color:'.e($color).'">'.e($t['subj_name']).'</span>' : '';
     $feel = feeling_info($t['student_feeling'] ?? null);

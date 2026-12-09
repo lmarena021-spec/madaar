@@ -605,7 +605,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </header>
 
     <div class="section-title">
-      <span><?= icon('sparkles',16) ?> سنجه‌های زیستی-رفتاری و مدیریت زمان</span>
+      <span><?= icon('chart',16) ?> سنجه‌های زیستی-رفتاری و مدیریت زمان</span>
       <span class="badge" style="background:var(--info); color:#fff; font-size:12px;">ثبت تایم‌شیت</span>
     </div>
 
@@ -639,7 +639,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
         'best_win'         => icon('star',16) . ' بهترین برد / نقطه قوت در این بازه',
         'main_challenge'   => icon('alert-circle',16) . ' چالش اصلی و مانع مطالعاتی',
         'challenge_reason' => icon('search',16) . ' علت احتمالی بروز چالش',
-        'solution'         => icon('sparkles',16) . ' راهکار پیشنهادی خودِ دانش‌آموز',
+        'solution'         => icon('chart',16) . ' راهکار پیشنهادی خودِ دانش‌آموز',
         'next_priority'    => icon('target',16) . ' اولویت اصلی برای بازه بعدی',
         'advisor_question' => icon('info',16) . ' سؤال یا درخواست تخصصی از مشاور'
       ] as $k => $lbl): if (!empty($a[$k])): ?>
