@@ -1,7 +1,7 @@
 # مَدار ۲.۴.۰ — یادداشت انتشار
 
-**دانلود:** https://drive.google.com/uc?id=1uSVJPaAJQNwgjze2WewZ-qrmZiSx1fDC&export=download
-**حجم:** ۶,۱۵۱,۲۷۲ بایت · ۲۱۶ فایل (بدون `harness/`)
+**دانلود:** https://drive.google.com/uc?id=174q2UWEHahBiZ-iYSAlG_qI5Kuy7dv-U&export=download
+**حجم:** ۶,۱۵۳,۳۷۴ بایت · ۲۱۶ فایل (بدون `harness/`)
 
 ---
 
