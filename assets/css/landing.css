@@ -899,13 +899,18 @@
   transition: width .5s cubic-bezier(.22,.61,.36,1);
 }
 .td-hint {
-  font-size: .73rem; color: var(--text-faint);
+  font-size: .73rem; color: var(--text-3);
   white-space: nowrap;
+  /* کنار عدد و نوار بماند، نه چسبیده به لبهٔ مقابل */
+  order: 2; margin-inline-start: 2px;
 }
+.td-pct { order: 1; }
+.td-bar { order: 3; }
 .try-demo.done .td-hint { color: var(--sage-light); }
 
 /* روی موبایل، دمو تمام‌عرض و جادار */
 @media (max-width: 560px) {
   .td-progress { flex-wrap: wrap; gap: 8px; }
   .td-bar { order: 3; flex-basis: 100%; }
+  .td-hint { white-space: normal; text-align: start; }
 }
