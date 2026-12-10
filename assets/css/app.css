@@ -240,11 +240,15 @@ h1,h2,h3,h4 { line-height: 1.3; font-weight: 800; letter-spacing: -.01em; }
 .ring-wrap{ position:relative; display:inline-grid; place-items:center;}
 
 /* =================== utility surfaces =================== */
+/* آیکون‌ها رنگ خودشان را از tone می‌گیرند؛ پس کاشی فقط قاب و پس‌زمینه است
+   و رنگش را به آیکون تحمیل نمی‌کند — مگر آیکون با tone='inherit' آمده باشد. */
 .icon-tile {
   width: 48px; height: 48px; border-radius: 14px; display:grid; place-items:center;
   background: var(--gold-glass); color: var(--gold-light); flex-shrink:0;
 }
 .icon-tile.sage { background: var(--sage-glass); color: var(--sage-light); }
+/* اگر آیکون داخل کاشی رنگ ثابت داشت، کاشی فقط پس‌زمینه بدهد */
+.icon-tile > svg.ic { color: inherit; }
 .divider { height:1px; background:var(--border-soft); margin: 18px 0; }
 
 /* =================== animations =================== */

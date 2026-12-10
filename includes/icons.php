@@ -24,32 +24,17 @@ if (!function_exists('icon_tones')) {
     function icon_tones(): array
     {
         return [
-            'gold'    => '#cbac80',
-            'sage'    => '#8aa791',
-            'success' => '#5fae7b',
-            'danger'  => '#d97474',
-            'warn'    => '#d9b25f',
-            'info'    => '#6f9bc0',
-            'muted'   => '#7f8d86',
-            'blue'    => '#6f9bc0',
-            'violet'  => '#9b8ac4',
-            'rose'    => '#c98a9b',
-            'teal'    => '#6bb5ac',
-            'lime'    => '#9dbd6b',
-
-/* ═══════════════ نصب و برند ═══════════════ */
-'x' => [
-  'fill'   => null,
-  'stroke' => '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-],
-'wifi-off' => [
-  'fill'   => null,
-  'stroke' => '<path d="M2.6 8.4a15 15 0 0 1 4.2-2.5"/><path d="M11.6 5.8a15 15 0 0 1 10 2.6"/><path d="M6.2 12a10 10 0 0 1 2.8-1.5"/><path d="M15.4 10.6a10 10 0 0 1 2.6 1.4"/><path d="M9.4 15.4a5 5 0 0 1 5.4 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/>',
-],
-'pwa' => [
-  'fill'   => '<path d="M3.4 6.2A2.6 2.6 0 0 1 6 3.6h12a2.6 2.6 0 0 1 2.6 2.6v8.4a2.6 2.6 0 0 1-2.6 2.6H6a2.6 2.6 0 0 1-2.6-2.6z"/>',
-  'stroke' => '<rect x="3.4" y="3.6" width="17.2" height="13.6" rx="2.6"/><path d="M8.6 20.4h6.8M12 17.2v3.2"/><path d="M7.8 12.2V9M12 12.2V7.6M16.2 12.2V9"/>',
-],
+            // رنگ پیش‌فرض آیکون‌ها — همان رنگ متن رابط
+            'text'    => '#d2ccbe',
+            // رنگ‌های معنادار — فقط برای وضعیت و احساس
+            'gold'    => '#cbac80',   // تأکید و برند
+            'success' => '#5fae7b',   // انجام شد
+            'warn'    => '#d9b25f',   // نیمه‌کاره / توجه
+            'danger'  => '#d97474',   // انجام نشد / خطر
+            'info'    => '#8fa3b0',   // خسته — خاکستری آبی ملایم
+            'rose'    => '#c98a9b',   // قلب
+            'sage'    => '#8aa791',   // سبز خنثی
+            'muted'   => '#7f8d86',   // کم‌رنگ
         ];
     }
 }
@@ -602,6 +587,18 @@ if (!function_exists('icon_map')) {
   'fill'   => '<path d="M12 21.2c3.7 0 6.3-2.5 6.3-5.9 0-4.3-4-6.6-4.6-11.3-2.2 1.9-3.4 4.3-3.4 6.3 0 1.2-.6 2-1.6 2s-1.4-.8-1.5-1.9C6.3 12.2 5.7 14 5.7 15.3c0 3.4 2.6 5.9 6.3 5.9z"/>',
   'stroke' => '<path d="M12 21.2c3.7 0 6.3-2.5 6.3-5.9 0-4.3-4-6.6-4.6-11.3-2.2 1.9-3.4 4.3-3.4 6.3 0 1.2-.6 2-1.6 2s-1.4-.8-1.5-1.9C6.3 12.2 5.7 14 5.7 15.3c0 3.4 2.6 5.9 6.3 5.9z"/>',
 ],
+'pwa' => [
+  'fill'   => '<path d="M3.4 6.2A2.6 2.6 0 0 1 6 3.6h12a2.6 2.6 0 0 1 2.6 2.6v8.4a2.6 2.6 0 0 1-2.6 2.6H6a2.6 2.6 0 0 1-2.6-2.6z"/>',
+  'stroke' => '<rect x="3.4" y="3.6" width="17.2" height="13.6" rx="2.6"/><path d="M8.6 20.4h6.8M12 17.2v3.2"/><path d="M7.8 12.2V9M12 12.2V7.6M16.2 12.2V9"/>',
+],
+'wifi-off' => [
+  'fill'   => null,
+  'stroke' => '<path d="M2.6 8.4a15 15 0 0 1 4.2-2.5"/><path d="M11.6 5.8a15 15 0 0 1 10 2.6"/><path d="M6.2 12a10 10 0 0 1 2.8-1.5"/><path d="M15.4 10.6a10 10 0 0 1 2.6 1.4"/><path d="M9.4 15.4a5 5 0 0 1 5.4 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/>',
+],
+'x' => [
+  'fill'   => null,
+  'stroke' => '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+],
         ];
     }
 }
@@ -610,55 +607,51 @@ if (!function_exists('icon_tint')) {
     /** تن پیش‌فرض هر آیکون — رنگ پایه حتی وقتی tone پاس داده نشود */
     function icon_tint(string $name): string
     {
+        /*
+         * قاعدهٔ رنگ: سایت باید یکدست بماند، نه رنگ‌وارنگ.
+         * پیش‌فرضِ همه‌چیز «text» است؛ یعنی همان رنگ متن رابط.
+         * فقط دو گروه رنگ واقعی می‌گیرند:
+         *   ۱) وضعیت‌ها → سبز / کهربایی / قرمز
+         *   ۲) حال و احوال → همان سه + یک آبی خاکستری ملایم
+         * و بس. ناوبری، داده، ابزار، امنیت و دستاورد همه یکدست می‌مانند.
+         */
         static $m = [
-            // طلایی — دستاورد، اعتبار، امنیت، محتوای اصلی
-            'trophy' => 'gold', 'medal' => 'gold', 'medal-star' => 'gold', 'crown' => 'gold',
-            'star' => 'gold', 'sparkles' => 'gold', 'sparkle' => 'gold', 'key' => 'gold',
-            'bank' => 'gold', 'lock' => 'gold', 'unlock' => 'gold', 'shield' => 'gold',
-            'shield-check' => 'gold', 'bell' => 'gold', 'megaphone' => 'gold', 'flag' => 'gold',
-            'graduation' => 'gold', 'clipboard' => 'gold', 'note' => 'gold', 'notebook' => 'gold',
-            'book' => 'gold', 'book-open' => 'gold', 'edit' => 'gold', 'pin' => 'gold',
-            'hash' => 'gold', 'calendar' => 'gold', 'briefcase' => 'gold', 'building' => 'gold',
-            // نارنجی گرم — انرژی، هدف، اقدام
-            'fire' => 'warn', 'streak' => 'warn', 'zap' => 'warn', 'sunrise' => 'warn',
-            'rocket' => 'warn', 'target' => 'warn', 'send' => 'warn', 'play' => 'warn',
-            'trend-up' => 'success', 'progress' => 'warn', 'route' => 'warn',
-            'plan' => 'warn', 'tasks' => 'warn', 'filter' => 'warn', 'gauge' => 'warn',
-            'percent' => 'warn', 'hourglass' => 'warn',
-            // سبز — رشد، افراد، زمان
-            'home' => 'sage', 'leaf' => 'sage', 'seedling' => 'sage', 'review' => 'sage',
-            'refresh' => 'sage', 'repeat' => 'sage', 'inbox' => 'sage', 'users' => 'sage',
-            'users-2' => 'sage', 'user' => 'sage', 'user-2' => 'sage', 'user-plus' => 'sage',
-            'user-check' => 'sage', 'wave' => 'sage', 'signal' => 'sage', 'history' => 'sage',
-            'clock' => 'sage', 'timer' => 'sage', 'desktop' => 'sage', 'smartphone' => 'sage',
-            'glasses' => 'sage', 'moon' => 'sage',
-            // سبز تأیید
-            'check' => 'success', 'check-circle' => 'success', 'status-full' => 'success',
-            'status-partial' => 'warn', 'status-missed' => 'danger',
-            // قرمز — خطر، حذف، نبود
-            'x-circle' => 'danger', 'ban' => 'danger', 'trash' => 'danger',
-            'alert-circle' => 'danger', 'alert-triangle' => 'danger', 'close' => 'danger',
-            'x' => 'danger', 'phone-off' => 'danger',
-            // آبی — داده، جست‌وجو، فهرست
-            'chart' => 'info', 'bar' => 'info', 'pie' => 'info', 'database' => 'info',
-            'search' => 'info', 'list' => 'info', 'grid' => 'info', 'dots' => 'info',
-            'image' => 'info', 'globe' => 'info', 'video' => 'info', 'mic' => 'info',
-            'eye' => 'info', 'settings' => 'info', 'message' => 'info', 'phone' => 'info',
-            'paperclip' => 'info', 'copy' => 'info', 'external' => 'info', 'info' => 'info',
-            'menu' => 'muted', 'minus' => 'muted', 'plus' => 'muted',
-            'minus-circle' => 'muted', 'plus-circle' => 'muted', 'circle' => 'muted',
-            'circle-dashed' => 'muted', 'status-pending' => 'muted', 'dot' => 'muted',
-            'login' => 'sage', 'logout' => 'muted',
-            'arrow-left' => 'muted', 'arrow-right' => 'muted', 'arrow-up' => 'muted',
-            'arrow-down' => 'muted', 'chevron-left' => 'muted', 'chevron-right' => 'muted',
-            'chevron-up' => 'muted', 'chevron-down' => 'muted', 'stop' => 'muted',
-            // حال و احساس
-            'smile' => 'gold', 'mood' => 'gold', 'feel-great' => 'success',
-            'feel-good' => 'success', 'feel-hard' => 'warn', 'feel-tired' => 'info',
-            'feel-bad' => 'danger', 'heart' => 'danger',
-            'pwa' => 'gold',
+            // ── سبز: تأیید و انجام شدن ──────────────────────────
+            'check'        => 'success',
+            'check-circle' => 'success',
+            'status-full'  => 'success',
+            'feel-great'   => 'success',
+            'feel-good'    => 'success',
+
+            // ── کهربایی: نیمه‌کاره، توجه، انرژی ──────────────────
+            'status-partial' => 'warn',
+            'feel-hard'      => 'warn',
+            'fire'           => 'warn',
+            'streak'         => 'warn',
+            'zap'            => 'warn',
+            'target'         => 'warn',
+
+            // ── قرمز: انجام نشد، خطر، حذف ───────────────────────
+            'status-missed'  => 'danger',
+            'feel-bad'       => 'danger',
+            'x-circle'       => 'danger',
+            'ban'            => 'danger',
+            'trash'          => 'danger',
+            'alert-circle'   => 'danger',
+            'alert-triangle' => 'danger',
+            'phone-off'      => 'danger',
+
+            // ── لحن احساسی ملایم ────────────────────────────────
+            'feel-tired' => 'info',
+            'heart'      => 'danger',
+            // داخل دکمه‌ها: رنگ خودِ دکمه را بگیرند
+            'send'       => 'inherit',
+            'stop'       => 'inherit',
+            'smile'      => 'gold',
+            'mood'       => 'gold',
         ];
-        return $m[$name] ?? 'sage';
+        // پیش‌فرض: رنگ متن رابط — یکدست و آرام
+        return $m[$name] ?? 'text';
     }
 }
 
