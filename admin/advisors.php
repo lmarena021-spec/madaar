@@ -425,7 +425,7 @@ panel_start('مدیریت حرفه‌ای مشاوران', 'نظارت کلان 
         <?php if (empty($advisors)): ?>
           <tr>
             <td colspan="8" class="text-c muted" style="padding: 64px 24px;">
-              <div class="center mb-4"><?= icon('users', 56, 'muted opacity-50') ?></div>
+              <div class="center mb-4"><?= icon('users', 56, 'muted opacity-50', 'inherit') ?></div>
               <p style="font-size: 1.1rem; font-weight: bold;">هیچ مشاوری در سیستم ثبت نشده است.</p>
               <p class="muted mt-1" style="font-size: .9rem;">با استفاده از دکمه‌ی «ثبت مشاور جدید» اولین مشاور را به سامانه اضافه کنید.</p>
             </td>

@@ -45,7 +45,7 @@ panel_start('گزارش حرفه‌ای', $student['full_name'].' · '.report_ty
 
 <div class="between wrap gap-3 mb-6" style="background:var(--surface-1); padding:16px 24px; border-radius:var(--r-md); border:1px solid var(--border);">
   <div class="flex items-center gap-3">
-    <?= icon('chart', 20, 'text-gold') ?>
+    <?= icon('chart', 20, 'text-gold', 'inherit') ?>
     <b style="font-size: 1.05rem; color: var(--text);">خروجی‌های چاپی و مدیریتی این پرونده:</b>
   </div>
   <div class="flex items-center gap-3 wrap">

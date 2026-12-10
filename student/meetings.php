@@ -29,9 +29,6 @@ panel_start('جلسات مشاوره من', 'برنامه جلسات همفکر�
     <div>
       <div class="gc-sub">اتاق جلسات مشاوره <?= icon('calendar',16) ?></div>
       <h2 style="margin-top: 4px; color: var(--gold-light);">جلسات مشاوره پیش‌رو و هماهنگ‌شده</h2>
-      <p class="muted" style="font-size: 13.5px; margin-top: 6px; line-height: 1.6; max-width: 650px;">
-        برنامه‌ی جلسات مشاوره تلفنی، تصویری یا حضوری خود با مشاور محترم را از این صفحه دنبال کنید. سر زمان جلسه با شما تماس گرفته خواهد شد یا از بستر اعلام‌شده استفاده کنید.
-      </p>
     </div>
   </div>
 </div>

@@ -164,7 +164,8 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
   <?php else: ?>
     <?php $todayMissed = count(array_filter($todayTasks, fn($t)=>task_status($t)==='missed')); ?>
     <?php if (($todayDone + $todayPartial + $todayMissed) < $todayTotal): ?>
-    <div class="hint-bar"><?= icon('info',16) ?><span>از سه دکمه‌ی <b>کامل</b>، <b>ناقص</b> یا <b>عدم اجرا</b> استفاده کن. <?= fa_num($todayTotal-$todayDone-$todayPartial-$todayMissed) ?> تسک مونده!</span></div>
+    <?php $rem = $todayTotal - $todayDone - $todayPartial - $todayMissed; ?>
+    <div class="hint-bar"><?= icon('clock',16,'','warn') ?><span><?= fa_num($rem) ?> تسک برای امروز باقی مانده</span></div>
     <?php else: ?>
     <div class="hint-bar done"><?= icon('check-circle',16) ?><span>عالیه! همه‌ی تسک‌های امروز رو زدی</span></div>
     <?php endif; ?>

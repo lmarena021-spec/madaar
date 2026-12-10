@@ -26,3 +26,10 @@ local/node_modules/
 # تنظیمات محلی به‌روزرسان (توکن — هرگز کامیت نشود)
 local-update.json
 _backup/
+
+# برگه‌های QA آیکون (تولیدشده، جزو اپ نیست)
+_icons.png
+_icons_admin.png
+_iconsheet.html
+_card.png
+_modal.png

@@ -147,18 +147,32 @@
 .task-actions { display:flex; flex-direction:column; gap:7px; flex-shrink:0; }
 .task-action { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; border:1px solid var(--border-soft); background:var(--surface-2); color:var(--text-2); font-size:1.15rem; font-weight:900; cursor:pointer; transition:.18s var(--ease); line-height:1; }
 .task-action:hover { transform:translateY(-1px); border-color:var(--border); }
-.task-action.full { color:#5fae7b; }
-.task-action.partial { color:var(--text-2); background:transparent; }
-.task-action.missed { color:#d97474; }
+/* رنگ خودِ آیکون داخل SVG است (tone)، پس دکمه فقط قاب و پس‌زمینه می‌دهد */
 .task-action svg { display:block; pointer-events:none; }
-.task-action.partial.active svg path:first-child { opacity:.45; }
-.task-action.full.active { background:#5fae7b; color:#07120b; border-color:#5fae7b; box-shadow:0 8px 22px rgba(95,174,123,.22); }
-.task-action.partial.active { background:#050505; color:#fff; border-color:#050505; box-shadow:0 8px 22px rgba(0,0,0,.28); }
-.task-action.partial.active svg path:first-child { opacity:1; }
-.task-action.missed.active { background:#d97474; color:#160505; border-color:#d97474; box-shadow:0 8px 22px rgba(217,116,116,.22); }
+.task-action.full   { background:rgba(95,174,123,.10);  border-color:rgba(95,174,123,.26); }
+.task-action.partial{ background:rgba(217,178,95,.10);  border-color:rgba(217,178,95,.26); }
+.task-action.missed { background:rgba(217,116,116,.10); border-color:rgba(217,116,116,.26); }
+
+.task-action.full:hover   { background:rgba(95,174,123,.18);  border-color:rgba(95,174,123,.5); }
+.task-action.partial:hover{ background:rgba(217,178,95,.18);  border-color:rgba(217,178,95,.5); }
+.task-action.missed:hover { background:rgba(217,116,116,.18); border-color:rgba(217,116,116,.5); }
+
+/* حالت فعال: قاب رنگی پررنگ + درخشش ملایم — هیچ‌وقت سیاه نمی‌شود */
+.task-action.full.active {
+    background:rgba(95,174,123,.22); border-color:#5fae7b;
+    box-shadow:0 0 0 3px rgba(95,174,123,.14), 0 8px 20px rgba(95,174,123,.20);
+  }
+.task-action.partial.active {
+    background:rgba(217,178,95,.22); border-color:#d9b25f;
+    box-shadow:0 0 0 3px rgba(217,178,95,.14), 0 8px 20px rgba(217,178,95,.20);
+  }
+.task-action.missed.active {
+    background:rgba(217,116,116,.22); border-color:#d97474;
+    box-shadow:0 0 0 3px rgba(217,116,116,.14), 0 8px 20px rgba(217,116,116,.20);
+  }
 .st-status-text { font-size:.68rem; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-3); font-weight:900; }
 .s-task.done .st-status-text { background:rgba(95,174,123,.14); color:#85d89f; }
-.s-task.partial .st-status-text { background:#050505; color:#fff; }
+.s-task.partial .st-status-text { background:rgba(217,178,95,.16); color:#e0c595; }
 .s-task.missed .st-status-text { background:rgba(217,116,116,.16); color:#ff9a9a; }
 .st-feel { font-size:.76rem; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-2); }
 /* ==========================================================================
@@ -456,7 +470,7 @@
 .mini-status.missed { background:rgba(217,116,116,.15); color:#ff9a9a; }
 .task-status-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:.68rem; font-weight:900; background:var(--surface-2); color:var(--text-3); }
 .task-status-badge.ts-full { background:rgba(95,174,123,.14); color:#85d89f; }
-.task-status-badge.ts-partial { background:#050505; color:#fff; }
+.task-status-badge.ts-partial { background:rgba(217,178,95,.16); color:#e0c595; }
 .task-status-badge.ts-missed { background:rgba(217,116,116,.16); color:#ff9a9a; }
 .compact-task-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:9px; }
 .compact-task { padding:10px 12px; border-radius:13px; border:1px solid var(--border-soft); background:var(--surface-2); display:flex; flex-direction:column; gap:2px; }

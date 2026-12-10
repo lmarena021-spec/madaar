@@ -151,7 +151,7 @@ panel_start('تحلیل آزمون‌ها', 'میز کار هوشمند ریشه
               <span style="font-size: 11px; color: var(--text-3); display: block;">درصد کل</span>
               <b style="font-size: 16px; color: var(--text-1);"><?= fa_num(round($it['score'], 1)) ?>٪</b>
             </div>
-            <?= icon('chevron-left', 16, 'text-muted') ?>
+            <?= icon('chevron-left', 16, 'text-muted', 'inherit') ?>
           </div>
         </a>
       <?php endforeach; ?>

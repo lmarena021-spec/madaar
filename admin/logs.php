@@ -211,7 +211,7 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
         <?php if (empty($logs)): ?>
           <tr>
             <td colspan="5" class="text-c muted" style="padding: 64px 24px;">
-              <div class="center mb-4"><?= icon('list', 56, 'muted opacity-40') ?></div>
+              <div class="center mb-4"><?= icon('list', 56, 'muted opacity-40', 'inherit') ?></div>
               <p style="font-size: 1.1rem; font-weight: bold;">هیچ رخدادی با فیلترهای انتخابی یافت نشد.</p>
             </td>
           </tr>

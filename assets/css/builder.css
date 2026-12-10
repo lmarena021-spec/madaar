@@ -485,11 +485,11 @@ body.copy-mode .cell { cursor:copy; }
 
 /* ============ Advisor panel visual harmony + task status ============ */
 .task-pill.status-full { border-right-color:#5fae7b !important; background:linear-gradient(135deg, rgba(95,174,123,.13), var(--surface-2)); }
-.task-pill.status-partial { border-right-color:#050505 !important; background:linear-gradient(135deg, rgba(0,0,0,.22), var(--surface-2)); }
+.task-pill.status-partial { border-right-color:#d9b25f !important; background:linear-gradient(135deg, rgba(217,178,95,.14), var(--surface-2)); }
 .task-pill.status-missed { border-right-color:#d97474 !important; background:linear-gradient(135deg, rgba(217,116,116,.16), var(--surface-2)); }
 .task-pill.status-pending { opacity:.96; }
 .task-pill.status-full .tp-type { background:rgba(95,174,123,.13); color:#85d89f; }
-.task-pill.status-partial .tp-type { background:#050505; color:#fff; }
+.task-pill.status-partial .tp-type { background:rgba(217,178,95,.18); color:#e0c595; }
 .task-pill.status-missed .tp-type { background:rgba(217,116,116,.16); color:#ff9a9a; }
 .red-tasks-mini { border-color:rgba(217,116,116,.26); background:linear-gradient(135deg, rgba(217,116,116,.10), rgba(107,136,114,.04)); }
 .red-chip-wrap { display:flex; flex-wrap:wrap; gap:7px; max-width:760px; }
