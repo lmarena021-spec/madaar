@@ -50,8 +50,8 @@
 .sidebar-overlay { display:none; }
 
 /* ---- stat cards ---- */
-.stat-cards { display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:24px; }
-.stat { display:flex; align-items:center; gap:14px; }
+.stat-cards { display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:24px; align-items:stretch; }
+.stat { display:flex; align-items:center; gap:14px; height:100%; }
 .stat .icon-tile { width:52px; height:52px; border-radius:15px; }
 .stat .v { font-size:1.7rem; font-weight:800; line-height:1.1; }
 .stat .k { font-size:.84rem; color:var(--text-3); }
@@ -59,7 +59,8 @@
 .trend.up { color: var(--success); } .trend.down { color: var(--danger); }
 
 /* ---- panel grid ---- */
-.panel-grid { display:grid; gap:18px; }
+.panel-grid { display:grid; gap:18px; align-items:stretch; }
+.panel-grid > * { height:100%; }
 .cols-2 { grid-template-columns: 1.6fr 1fr; }
 .cols-3 { grid-template-columns: repeat(3,1fr); }
 
@@ -78,7 +79,8 @@
 .u-ava.gold { background: var(--grad-gold); }
 
 /* ---- student list (cards) ---- */
-.student-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+.student-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap:16px; align-items:stretch; }
+.student-grid > * { height:100%; }
 .student-card { display:flex; flex-direction:column; gap:14px; position:relative; overflow:visible; }
 .sc-top { display:flex; align-items:center; gap:12px; }
 .sc-meta { display:flex; gap:8px; flex-wrap:wrap; }
