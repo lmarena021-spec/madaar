@@ -1,0 +1,6 @@
+node_modules/
+out/
+shots/
+__pycache__/
+*.db
+*.db-journal

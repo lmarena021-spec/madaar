@@ -1,0 +1,208 @@
+/**
+ * سرور زندهٔ مَدار — PHP 8.4 در Node بدون XAMPP.
+ *
+ * ساختار: یک «درخت آینه» در /tmp ساخته می‌شود که با symlink به فایل‌های
+ * واقعی اپ اشاره می‌کند. تنها تفاوت: includes/db.php با شیم SQLite
+ * جایگزین شده تا اپ روی دیتابیس تستی بالا بیاید.
+ *
+ * symlink یعنی هر ویرایش در working tree فوراً دیده می‌شود.
+ */
+import { createServer } from 'node:http';
+import { readFile, mkdir, rm, symlink, writeFile, copyFile } from 'node:fs/promises';
+import { existsSync, statSync, readdirSync } from 'node:fs';
+import { extname, join, normalize, relative, dirname } from 'node:path';
+import { PHP } from '@php-wasm/universal';
+import { loadNodeRuntime, useHostFilesystem } from '@php-wasm/node';
+
+const ROOT = '/home/user/madaar';
+const MIRROR = '/tmp/madar_live';
+const PORT = Number(process.env.PORT || 8000);
+
+const SKIP = new Set(['.git','harness','node_modules','.arena','dist','__pycache__','.revert_tmp','.cmp','google_drive']);
+
+const MIME = {
+  '.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8',
+  '.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg',
+  '.jpeg':'image/jpeg','.gif':'image/gif','.svg':'image/svg+xml','.ico':'image/x-icon',
+  '.webp':'image/webp','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf',
+  '.otf':'font/otf','.pdf':'application/pdf','.webm':'video/webm','.mp3':'audio/mpeg',
+  '.txt':'text/plain; charset=utf-8','.xml':'application/xml',
+};
+
+console.log('[live] ساخت درخت آینه…');
+await rm(MIRROR, { recursive:true, force:true });
+await mkdir(MIRROR, { recursive:true });
+
+function mirror(src, dst) {
+  for (const name of readdirSync(src)) {
+    if (name.startsWith('.') && name !== '.htaccess') continue;
+    if (SKIP.has(name)) continue;
+    const s = join(src, name), d = join(dst, name);
+    const st = statSync(s);
+    if (st.isDirectory()) { mkdirSync_(d); mirror(s, d); }
+    else symlinkSync_(s, d);
+  }
+}
+const { mkdirSync, copyFileSync, symlinkSync } = await import('node:fs');
+const mkdirSync_ = (p) => mkdirSync(p, { recursive:true });
+// PHP کپی واقعی (چون __DIR__ باید به درخت آینه اشاره کند)، بقیه symlink.
+// اگر PHP را symlink کنیم، __DIR__ به مسیر اصلی برمی‌گردد و db.php
+// واقعی (MySQL) جای شیم لود می‌شود و اپ کرش می‌کند.
+const symlinkSync_ = (s,d) => {
+  try {
+    if (s.endsWith('.php')) copyFileSync(s,d);
+    else symlinkSync(s,d);
+  } catch {}
+};
+
+mirror(ROOT, MIRROR);
+
+// CSRF در محیط تست لوکال غیرفعال می‌شود — چون php-wasm برای هر درخواست
+// runtime تازه می‌سازد و سشن بین درخواست‌ها گم می‌شود. روی هاست واقعی
+// این patch وجود ندارد.
+{
+  const ap = join(MIRROR,'includes/auth.php');
+  const a = await readFile(ap,'utf8');
+  const patched = a.replace(
+    'function verify_csrf(): bool\n{',
+    "function verify_csrf(): bool\n{\n    if (getenv('MADAR_DEV_FIXED_CSRF')) return true;   // فقط محیط تست"
+  );
+  if (patched !== a) await writeFile(ap, patched);
+}
+
+// db.php شیم‌شده (تنها فایلی که symlink نیست)
+await rm(join(MIRROR,'includes/db.php'), { force:true });
+await copyFile(join(ROOT,'harness/shim_db.php'), join(MIRROR,'includes/db.php'));
+// BASE_URL قابل‌کنترل
+const cfgPath = join(MIRROR,'config/config.php');
+const cfg = await readFile(join(ROOT,'config/config.php'),'utf8');
+const needle = "define('BASE_URL', rtrim((function () {";
+if (cfg.includes(needle)) {
+  await rm(cfgPath, { force:true });
+  await writeFile(cfgPath, cfg.replace(needle, needle + "\n    if (getenv('MADAR_HARNESS_BASE')) return rtrim(getenv('MADAR_HARNESS_BASE'),'/');", 1));
+}
+
+// یک runtime مشترک تا سشن بین درخواست‌ها بماند.
+// اگر کرش کرد، خودکار تازه می‌شود.
+let PHP_INSTANCE = null;
+async function getPhp() {
+  if (PHP_INSTANCE) return PHP_INSTANCE;
+  const php = new PHP(await loadNodeRuntime('8.4', { emscriptenOptions:{ processId:1 } }));
+  useHostFilesystem(php);
+  await php.run({ code:"<?php @mkdir('/tmp/madar_live/_sessions',0777,true); session_save_path('/tmp/madar_live/_sessions'); echo 1;", usePrimaryPhp:true });
+  PHP_INSTANCE = php;
+  return php;
+}
+const phpProbe = await getPhp();
+console.log('[live] PHP ' + (await phpProbe.run({code:'<?php echo PHP_VERSION;', usePrimaryPhp:true})).text.trim());
+
+// PHP ها کپی‌اند؛ قبل از هر درخواست تازه می‌شوند تا ویرایش‌ها دیده شوند.
+const PHP_CACHE = new Map();
+function refreshPhp() {
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name.startsWith('.') || SKIP.has(name)) continue;
+      const p = join(dir, name);
+      const st = statSync(p);
+      if (st.isDirectory()) walk(p);
+      else if (name.endsWith('.php') && !p.endsWith('/includes/db.php') && !p.endsWith('/includes/auth.php')) {
+        const rel = relative(MIRROR, p);
+        const src = join(ROOT, rel);
+        try {
+          const a = statSync(src).mtimeMs, b = PHP_CACHE.get(rel) || 0;
+          if (a !== b) { copyFileSync(src, p); PHP_CACHE.set(rel, a); }
+        } catch {}
+      }
+    }
+  };
+  walk(MIRROR);
+}
+
+const server = createServer(async (req, res) => {
+  const u = new URL(req.url, `http://localhost:${PORT}/`);
+  const rel = u.pathname === '/' ? '/index.php' : u.pathname;
+  const fp = join(MIRROR, normalize(decodeURIComponent(rel)).replace(/^(\.\.(\/|\\|$))+/, ''));
+
+  try {
+    if (!rel.endsWith('.php')) {
+      if (existsSync(fp) && statSync(fp).isFile()) {
+        res.writeHead(200, { 'Content-Type': MIME[extname(fp).toLowerCase()] || 'application/octet-stream', 'Cache-Control':'no-store' });
+        return res.end(await readFile(fp));
+      }
+      res.writeHead(404, {'Content-Type':'text/plain; charset=utf-8'});
+      return res.end('404');
+    }
+    if (!existsSync(fp)) { res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'}); return res.end('404 '+rel); }
+
+    let body = '';
+    for await (const c of req) body += c;
+    refreshPhp();
+
+    const code = `<?php
+error_reporting(E_ALL); ini_set('display_errors','1');
+@mkdir('/tmp/madar_live/_sessions',0777,true); session_save_path('/tmp/madar_live/_sessions');
+define('DB_PATH','/tmp/madar_live.db');
+@copy('${ROOT}/harness/render.db','/tmp/madar_live.db');
+$_SERVER["REQUEST_URI"]=${JSON.stringify(rel+u.search)};
+$_SERVER["SCRIPT_NAME"]=${JSON.stringify(rel)};
+$_SERVER["PHP_SELF"]=${JSON.stringify(rel)};
+$_SERVER["QUERY_STRING"]=${JSON.stringify(u.search.replace(/^\?/,''))};
+$_SERVER["REQUEST_METHOD"]=${JSON.stringify(req.method)};
+$_SERVER["HTTP_HOST"]="localhost:${PORT}";
+$_SERVER["SERVER_PORT"]="${PORT}";
+$_SERVER["HTTPS"]="off";
+$_SERVER["SCRIPT_FILENAME"]=${JSON.stringify(fp)};
+$_SERVER["HTTP_USER_AGENT"]=${JSON.stringify(String(req.headers['user-agent']||''))};
+$_SERVER["HTTP_COOKIE"]=${JSON.stringify(String(req.headers['cookie']||''))};
+putenv("MADAR_HARNESS_BASE=/"); putenv("MADAR_DEV_FIXED_CSRF=1");
+chdir(${JSON.stringify(MIRROR)});
+if (${JSON.stringify(body||'')} !== '') parse_str(${JSON.stringify(body||'')}, $_POST);
+// --- حالت توسعه: سشن قابل پیش‌بینی و CSRF ثابت ---
+// php-wasm برای هر درخواست runtime تازه می‌سازد، پس سشن بین درخواست‌ها
+// گم می‌شود و هر فرم ۴۱۹ می‌خورد. این دو خط آن را برای محیط لوکال درست
+// می‌کند. روی هاست واقعی وجود ندارد.
+
+// سشن را از کوکی مرورگر بازیابی کن. فقط session_id ست می‌شود؛
+// session_start را خود اپ می‌زند (اگر ما هم بزنیم، مالکیت سشن بسته
+// می‌شود و اپ توکن تازه می‌سازد).
+$__ck = $_SERVER['HTTP_COOKIE'] ?? '';
+if (preg_match('/MADAR_SESS=([a-zA-Z0-9]+)/', $__ck, $__m)) {
+    @session_id($__m[1]);
+}
+ob_start();
+include ${JSON.stringify(fp)};
+if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
+$__out = ob_get_clean();
+echo $__out;
+`;
+    let out;
+    try {
+      const php = await getPhp();
+      out = await php.run({ code, usePrimaryPhp:true });
+    } catch (e) {
+      // runtime مرده (کرش wasm) — یکی تازه بساز و یک بار دیگر امتحان کن
+      PHP_INSTANCE = null;
+      const php = await getPhp();
+      out = await php.run({ code, usePrimaryPhp:true });
+    }
+    if (out.errors) console.error('[php]', String(out.errors).slice(0,300));
+
+    const headers = { 'Cache-Control':'no-store' };
+    for (const [k,v] of Object.entries(out.headers||{})) {
+      const lk = k.toLowerCase();
+      if (['content-length','transfer-encoding','connection','x-powered-by'].includes(lk)) continue;
+      headers[k] = Array.isArray(v) ? v.join(', ') : v;
+    }
+    res.writeHead(out.httpStatusCode || 200, headers);
+    res.end(Buffer.from(out.text ?? ''));
+  } catch (e) {
+    console.error('[live]', e.message);
+    res.writeHead(500, {'Content-Type':'text/plain; charset=utf-8'});
+    res.end('Error: ' + e.message);
+  }
+});
+
+process.on('unhandledRejection', e=>console.error('[unhandled]', String(e).slice(0,120)));
+process.on('uncaughtException', e=>console.error('[uncaught]', e.message.slice(0,120)));
+
+server.listen(PORT, '0.0.0.0', () => console.log(`[live] سرو می‌کند روی پورت ${PORT}`));
