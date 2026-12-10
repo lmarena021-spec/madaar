@@ -150,7 +150,7 @@ const server = createServer(async (req, res) => {
 error_reporting(E_ALL); ini_set('display_errors','1');
 @mkdir('/tmp/madar_live/_sessions',0777,true); session_save_path('/tmp/madar_live/_sessions');
 define('DB_PATH','/tmp/madar_live.db');
-@copy('${ROOT}/harness/render.db','/tmp/madar_live.db');
+if (!file_exists('/tmp/madar_live.db')) { @copy('${ROOT}/harness/render.db','/tmp/madar_live.db'); }
 $_SERVER["REQUEST_URI"]=${JSON.stringify(rel+u.search)};
 $_SERVER["SCRIPT_NAME"]=${JSON.stringify(rel)};
 $_SERVER["PHP_SELF"]=${JSON.stringify(rel)};
@@ -195,7 +195,7 @@ echo $__out;
     }
     if (out.errors) console.error('[php]', String(out.errors).slice(0,300));
 
-    const headers = { 'Cache-Control':'no-store' };
+    const headers = { 'Cache-Control':'no-store', 'X-Frame-Options':'ALLOWALL' };
     for (const [k,v] of Object.entries(out.headers||{})) {
       const lk = k.toLowerCase();
       if (['content-length','transfer-encoding','connection','x-powered-by'].includes(lk)) continue;
