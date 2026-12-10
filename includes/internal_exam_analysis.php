@@ -145,7 +145,7 @@ function internal_analysis_save(int $studentId, int $attemptId, array $in): int 
       ->execute([$attemptId,(int)$exam['id'],$studentId,$advisorId,json_encode($behavior,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),json_encode($analysis,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),json_encode($cleaned_issues,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),mock_txt($in['student_note']??'',1500)?:null]);
       
     $id = (int)db()->query('SELECT id FROM internal_exam_analyses WHERE attempt_id='.(int)$attemptId)->fetchColumn();
-    if ($advisorId) notify($advisorId, 'تحلیل آزمون داخلی ثبت شد ' . icon('chart',16), ($student['full_name'] ?? 'دانش‌آموز').' تحلیل آزمون «'.$exam['title'].'» را تکمیل کرد.', 'chart', 'admin/internal_exam_reports.php');
+    if ($advisorId) notify($advisorId, 'تحلیل آزمون داخلی ثبت شد 🧠', ($student['full_name'] ?? 'دانش‌آموز').' تحلیل آزمون «'.$exam['title'].'» را تکمیل کرد.', 'chart', 'admin/internal_exam_reports.php');
     return $id;
 }
 

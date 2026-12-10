@@ -55,9 +55,9 @@ panel_start('دانش‌آموزان', fa_num(count($students)) . ' دانش‌�
       <span class="badge" style="border-color:<?= e($m['color']) ?>55"><?= $m['emoji'] ?> <?= e($m['label']) ?></span>
       <?php endif; ?>
     </div>
-    <div class="sc-prog">
-      <div class="sc-prog-head"><span>پیشرفت کل</span><span class="fw-700"><?php if ((int)$s['total_tasks'] === 0): ?><span class="muted">بدون تسک</span><?php else: ?><bdi><?= fa_num($pct) ?>٪</bdi> · <bdi><?= fa_num(score_display((float)$s['done_tasks'])) ?>/<?= fa_num($s['total_tasks']) ?></bdi><?php endif; ?></span></div>
-      <div class="progress sc-prog-bar"><span data-w="<?= $pct ?>" style="width:0"></span></div>
+    <div>
+      <div class="between" style="font-size:.78rem;margin-bottom:6px"><span class="muted">پیشرفت کل</span><span class="fw-700"><?= fa_num($pct) ?>٪ · <?= fa_num(score_display((float)$s['done_tasks'])) ?>/<?= fa_num($s['total_tasks']) ?></span></div>
+      <div class="progress"><span data-w="<?= $pct ?>" style="width:0"></span></div>
     </div>
     <div class="sc-actions">
       <?php if ($s['status']==='pending'): ?>

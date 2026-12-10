@@ -3,10 +3,10 @@
  * مَدار · Madar Study OS — Production Installer
  * ----------------------------------------------------------------
  * یک‌بار اجرا = کل سیستم آماده می‌شود.
- *   ساخت/بروزرسانی دیتابیس، جداول، ستون‌ها
- *   درس‌ها، فصل‌ها، دستاوردهای پیش‌فرض
- *   حساب مشاور اصلی (اگر نباشد)
- *   همه‌چیز idempotent: اجرای چندباره هیچ داده‌ای را تکرار نمی‌کند
+ *  ✅ ساخت/بروزرسانی دیتابیس، جداول، ستون‌ها
+ *  ✅ درس‌ها، فصل‌ها، دستاوردهای پیش‌فرض
+ *  ✅ حساب مشاور اصلی (اگر نباشد)
+ *  ✅ همه‌چیز idempotent: اجرای چندباره هیچ داده‌ای را تکرار نمی‌کند
  *
  *  اطلاعات ورود مشاور اصلی (پس از نصب):
  *      نام‌کاربری: sajjad_sayyadi
@@ -223,7 +223,7 @@ function apply_upgrades(PDO $pdo, array &$messages): void {
         $path = __DIR__ . '/' . $file;
         if (!is_file($path)) continue;
         $r = execute_sql_file($pdo, $path);
-        $messages[] = $label . ' ' . icon('arrow-left',15) . ' ' . fa_num($r['ok']) . ' دستور موفق';
+        $messages[] = $label . ' → ' . fa_num($r['ok']) . ' دستور موفق';
     }
 }
 
@@ -315,12 +315,12 @@ if ($run) {
         $subjCount = (int)$pdo->query('SELECT COUNT(*) FROM subjects WHERE advisor_id IS NULL')->fetchColumn();
         $chapCount = (int)$pdo->query('SELECT COUNT(*) FROM chapters WHERE is_system=1')->fetchColumn();
 
-        $messages[] = icon('check-circle',16) . ' نصب کامل شد. آمار: '
+        $messages[] = '✅ نصب کامل شد. آمار: '
             . fa_num($userCount) . ' کاربر · '
             . fa_num($subjCount) . ' درس سیستمی · '
             . fa_num($chapCount) . ' فصل سیستمی';
 
-        $messages[] = icon('user',16) . ' ورود مشاور ' . icon('arrow-left',15) . '  نام‌کاربری: <b>' . ROOT_ADVISOR_USERNAME . '</b>  ·  گذرواژه: <b>' . ROOT_ADVISOR_PASSWORD . '</b>';
+        $messages[] = '👤 ورود مشاور →  نام‌کاربری: <b>' . ROOT_ADVISOR_USERNAME . '</b>  ·  گذرواژه: <b>' . ROOT_ADVISOR_PASSWORD . '</b>';
 
     } catch (Throwable $e) {
         $err = $e->getMessage();
@@ -350,7 +350,7 @@ page_head('نصب و به‌روزرسانی مَدار');
 .install-step .step-text{flex:1}
 .install-step .step-tag{font-size:.7rem;background:rgba(203,172,128,.18);color:var(--gold-light);padding:2px 8px;border-radius:99px;font-weight:900}
 .install-cred{margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(95,174,123,.14),rgba(107,136,114,.06));border:1px solid rgba(95,174,123,.30)}
-.install-cred b{color:#85d89f;font-family:'Peyda',monospace}
+.install-cred b{color:#85d89f;font-family:'Vazirmatn',monospace}
 </style>
 <div class="install-shell">
   <div class="install-card">
@@ -366,14 +366,14 @@ page_head('نصب و به‌روزرسانی مَدار');
       <div class="install-steps">
         <?php foreach ($messages as $m): ?>
           <div class="install-step">
-            <span class="dot"><?= icon('check',15) ?></span>
+            <span class="dot">✓</span>
             <div class="step-text"><?= $m ?></div>
           </div>
         <?php endforeach; ?>
       </div>
       <div class="install-cred">
         <div style="font-size:.86rem;color:var(--text-2);line-height:1.7">
-           اطلاعات ورود مشاور اصلی:
+          🔐 اطلاعات ورود مشاور اصلی:
           <br>نام‌کاربری: <b><?= e(ROOT_ADVISOR_USERNAME) ?></b>
           <br>گذرواژه: <b><?= e(ROOT_ADVISOR_PASSWORD) ?></b>
         </div>
@@ -390,7 +390,7 @@ page_head('نصب و به‌روزرسانی مَدار');
       </div>
       <div class="install-cred" style="background:linear-gradient(135deg,rgba(111,155,192,.12),rgba(107,136,114,.05));border-color:rgba(111,155,192,.30)">
         <div style="font-size:.86rem;color:var(--text-2);line-height:1.7">
-          ℹ پس از نصب، مشاور اصلی با این اطلاعات وارد می‌شود:
+          ℹ️ پس از نصب، مشاور اصلی با این اطلاعات وارد می‌شود:
           <br>نام‌کاربری: <b style="color:#a0d2eb"><?= e(ROOT_ADVISOR_USERNAME) ?></b>
           <br>گذرواژه: <b style="color:#a0d2eb"><?= e(ROOT_ADVISOR_PASSWORD) ?></b>
         </div>

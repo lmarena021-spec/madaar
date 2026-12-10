@@ -2,7 +2,7 @@
 /**
  * مَدار · Madar Study OS — Professional Guaranteed Advanced Progress Report PDF Export
  * -------------------------------------------------------------------------------------
- * خروجی PDF گزارش پیشرفته تحصیلی (Advanced Report)
+ * خروجی PDF گزارش پیشرفته تحصیلی و تحلیل هوشمند مَدار (Advanced Report & AI Insight Suite)
  * ارائه حجم عظیمی از اطلاعات مستند (روندها، آزمون‌ها، رخدادها و درس‌ها) با چیدمان چندصفحه‌ای بی‌نقص
  */
 require_once __DIR__ . '/../includes/auth.php';
@@ -63,6 +63,16 @@ if (!is_array($a)) $a = [];
 
 $s += ['progress_percent'=>0,'full'=>0,'partial'=>0,'missed'=>0,'study_hours'=>0,'tests_done'=>0,'target_tests'=>0,'extra_tests'=>0,'by_subject'=>[]];
 
+// 2. ساخت تحلیل هوشمند مَدار
+$showInsight = advisor_feature_enabled((int)($student['advisor_id'] ?? 0), 'insight_enabled');
+$analysis = $showInsight ? report_build_analysis($studentId, $type, (string)$r['period_start'], (string)$r['period_end'], $s, $a) : null;
+if ($analysis) {
+    // نسخه چاپی باید خوانا و بدون سرریز باشد؛ مهم‌ترین موارد را نگه می‌داریم.
+    $analysis['alerts'] = array_slice($analysis['alerts'] ?? [], 0, 4);
+    $analysis['recommendations'] = array_slice($analysis['recommendations'] ?? [], 0, 5);
+    $analysis['action_plan'] = array_slice($analysis['action_plan'] ?? [], 0, 3);
+}
+
 // 3. دریافت گزارش‌های دوره‌های گذشته جهت مقایسه و تحلیل روند رشد
 $stmtLt = db()->prepare("SELECT * FROM student_reports WHERE student_id = ? AND report_type = ? AND period_start <= ? ORDER BY period_start DESC LIMIT 4");
 $stmtLt->execute([$studentId, $type, $r['period_start']]);
@@ -100,8 +110,8 @@ try {
     $periodAchs = [];
 }
 
-$template = local_image_data_uri('assets/img/plan-pdf-template.jpg');
-$pdfLogo  = local_image_data_uri('assets/img/logo-320.jpg');
+$template = local_image_data_uri('assets/img/plan-pdf-template.png');
+$pdfLogo  = local_image_data_uri('assets/img/logo.png');
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -109,9 +119,10 @@ $pdfLogo  = local_image_data_uri('assets/img/logo-320.jpg');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>گزارش پیشرفته تحصیلی · <?= e($student['full_name']) ?></title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
-@font-face{font-family:Peyda;src:local('Peyda'),url('../assets/fonts/Peyda-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:MadarPDF;src:url('../assets/fonts/Peyda-400.woff2') format('woff2'),url('../assets/fonts/DejaVuSans.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Vazirmatn;src:local('Vazirmatn'),url('../assets/fonts/Vazirmatn.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:MadarPDF;src:url('../assets/fonts/Vazirmatn.woff2') format('woff2'),url('../assets/fonts/DejaVuSans.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:MadarFallback;src:url('../assets/fonts/DejaVuSans.ttf') format('truetype');font-weight:400}
 @font-face{font-family:MadarFallback;src:url('../assets/fonts/DejaVuSans-Bold.ttf') format('truetype');font-weight:800}
 
@@ -123,7 +134,7 @@ $pdfLogo  = local_image_data_uri('assets/img/logo-320.jpg');
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: #101c17; color: var(--ink);
-  font-family: Peyda, MadarPDF, Tahoma, sans-serif;
+  font-family: Vazirmatn, MadarPDF, Tahoma, sans-serif;
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 
@@ -135,7 +146,7 @@ body {
 }
 .btn {
   border: none; border-radius: 999px; padding: 11px 22px;
-  font: 900 14px Peyda, Tahoma;
+  font: 900 14px Vazirmatn, Tahoma;
   background: linear-gradient(135deg, #e0c595, #b2945f);
   color: #142018; text-decoration: none; cursor: pointer;
   box-shadow: 0 8px 24px rgba(203,172,128,0.25); transition: all .2s;
@@ -156,7 +167,7 @@ body {
 .tpl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity:.22; pointer-events:none; }
 .page::after {
   content: 'مَدار'; position: absolute; left: 14mm; bottom: 21mm; z-index: 1;
-  color: rgba(32,48,40,0.04); font-size: 34mm; font-weight:900;
+  color: rgba(32,48,40,0.04); font-size: 34mm; font-weight: 1000;
   transform: rotate(-18deg); letter-spacing: -.08em; pointer-events: none;
 }
 .inner { position: relative; z-index: 2; padding: 16mm 14mm 12mm; min-height: 100%; display: flex; flex-direction: column; }
@@ -184,7 +195,7 @@ body {
 
 .score-card { background: linear-gradient(135deg, #112a1e 0%, #1f4230 100%); border: 2px solid #5fae7b; color: #fff; text-align: center; display: flex; flex-direction: column; justify-content: center; }
 .score-card .k { display: block; color: #a3c9b1; font-weight: 900; font-size: 11px; text-transform: uppercase; }
-.score-card .v { display: block; font-weight:900; font-size: 36px; color: #8ae6ab; margin: 2px 0; font-family: monospace; line-height: 1; }
+.score-card .v { display: block; font-weight: 1000; font-size: 36px; color: #8ae6ab; margin: 2px 0; font-family: monospace; line-height: 1; }
 .score-card .sub { display: block; font-size: 10px; color: #dfe7df; font-weight: bold; }
 
 /* باک جدید و شیک جهت جایگزینی استایل بدِ قبلی */
@@ -209,13 +220,13 @@ body {
 .stats-matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 8mm; }
 .stat-box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
 .stat-box .k { display: block; color: var(--muted); font-size: 11px; font-weight: 900; }
-.stat-box .v { display: block; font-size: 26px; font-weight:900; font-family: monospace; margin: 2px 0; }
+.stat-box .v { display: block; font-size: 26px; font-weight: 1000; font-family: monospace; margin: 2px 0; }
 .stat-box .v.green { color: var(--success); }
 .stat-box .v.red { color: var(--danger); }
 .stat-box .v.slate { color: var(--dark); }
 .stat-box .v.gold { color: var(--gold); }
 
-/* استایل‌های قدیمی تحلیل (بدون استفاده) */
+/* تحلیل هوشمند مَدار */
 .insight-vip-suite {
   background: linear-gradient(140deg, #fffcf5 0%, #fffbc8 100%);
   border: 2px solid var(--gold); border-radius: 20px; padding: 22px 24px;
@@ -229,7 +240,7 @@ body {
 .insight-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(203,172,128,0.3); padding-bottom: 14px; margin-bottom: 14px; }
 .insight-score-badge {
   width: 60px; height: 60px; border-radius: 50%; background: var(--dark);
-  color: var(--gold-light); font-weight:900; font-size: 22px; font-family: monospace;
+  color: var(--gold-light); font-weight: 1000; font-size: 22px; font-family: monospace;
   display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
 }
 .status-pill { background: var(--gold); color: #000; font-size: 13.5px; font-weight: 900; padding: 5px 16px; border-radius: 999px; }
@@ -250,7 +261,7 @@ body {
 .trend-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 6mm; }
 .trend-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 3px 12px rgba(0,0,0,0.015); }
 .trend-card .t-date { font-size: 11px; color: var(--muted); font-weight: 900; display: block; margin-bottom: 4px; }
-.trend-card .t-pct { font-size: 24px; font-weight:900; color: var(--sage); font-family: monospace; display: block; margin: 4px 0; }
+.trend-card .t-pct { font-size: 24px; font-weight: 1000; color: var(--sage); font-family: monospace; display: block; margin: 4px 0; }
 .trend-card .t-meta { font-size: 11px; color: var(--ink); font-weight: bold; display: block; }
 
 .table-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 8mm; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
@@ -283,7 +294,7 @@ body {
   html, body {
     margin: 0 !important; padding: 0 !important; width: 210mm !important;
     background: #fff !important; color: #172a21 !important; overflow: visible !important;
-    font-family: Peyda, MadarPDF, MadarFallback, Tahoma, sans-serif !important;
+    font-family: Vazirmatn, MadarPDF, MadarFallback, Tahoma, sans-serif !important;
     font-feature-settings: "ss01" 1;
   }
   .screen-actions { display: none !important; }
@@ -413,7 +424,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 
 <div class="screen-actions">
   <button class="btn flex items-center gap-2" onclick="printReport()">
-    <span><?= icon('pdf',16) ?> چاپ / ذخیره PDF گزارش پیشرفته و تحلیل مَدار</span>
+    <span>🖨️ چاپ / ذخیره PDF گزارش پیشرفته و تحلیل مَدار</span>
   </button>
   <a class="btn ghost" href="<?= url($u['role']==='student' ? ('student/reports.php?type=' . $type) : ('admin/reports.php?student=' . $studentId)) ?>">بازگشت به گزارش‌ها</a>
   <span class="hint">قالب چاپی هوشمند مَدار · معماری چندصفحه‌ای و ضدتداخل چاپی</span>
@@ -455,13 +466,13 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     <!-- باکس شیک و جدید جهت جایگزینی استایل بدِ درخواستی -->
     <div class="report-meta-box">
       <div class="meta-item">
-        <span><?= icon('calendar',16) ?> بازه ارزیابی:</span>
+        <span>📅 بازه ارزیابی:</span>
         <b style="color: #e0c595; font-family: monospace; font-size: 14.5px;"><?= jalali_date($r['period_start']) ?><?= $r['period_start'] !== $r['period_end'] ? ' تا ' . jalali_date($r['period_end']) : '' ?></b>
       </div>
       <div class="meta-item">
-        <span> وضعیت نهایی:</span>
+        <span>🛡️ وضعیت نهایی:</span>
         <span class="status-badge <?= $r['status'] === 'submitted' ? 'submitted' : 'draft' ?>">
-          <?= $r['status'] === 'submitted' ? icon('check',15) . ' تایید نهایی (ارسال‌شده)' : icon('edit',14) . ' پیش‌نویس (نیازمند تکمیل)' ?>
+          <?= $r['status'] === 'submitted' ? '✓ تایید نهایی (ارسال‌شده)' : '✎ پیش‌نویس (نیازمند تکمیل)' ?>
         </span>
       </div>
     </div>
@@ -469,15 +480,15 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     <!-- ماتریس عملکرد خام -->
     <div class="stats-matrix">
       <div class="stat-box">
-        <span class="k">تسک کامل <?= icon('check',15) ?></span>
+        <span class="k">تسک کامل ✓</span>
         <b class="v green"><?= fa_num($s['full']) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">تسک ناقص <?= icon('circle',12) ?></span>
+        <span class="k">تسک ناقص ●</span>
         <b class="v gold"><?= fa_num($s['partial']) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">تسک انجام‌نشده <?= icon('x',15) ?></span>
+        <span class="k">تسک انجام‌نشده ✗</span>
         <b class="v red"><?= fa_num($s['missed']) ?></b>
       </div>
       <div class="stat-box">
@@ -487,7 +498,69 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </div>
 
     <!-- ================= MADAR AI INSIGHT Suite ================= -->
-    
+    <?php if ($analysis): ?>
+    <div class="insight-vip-suite">
+      <div class="insight-header">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div class="insight-score-badge"><?= fa_num($analysis['overall']) ?>٪</div>
+          <div>
+            <div style="font-size: 11px; color: var(--gold); font-weight: 900;">شاخص بازدهی و کیفیت مطالعاتی</div>
+            <h3 style="font-size: 19px; font-weight: 900; color: var(--dark); margin: 0;">تحلیل هوشمند مَدار (Madar AI Insight) · بتا</h3>
+          </div>
+        </div>
+        <span class="status-pill"><?= e($analysis['overall_label']) ?></span>
+      </div>
+
+      <p class="insight-summary"><?= e($analysis['summary']) ?></p>
+
+      <!-- Sub scores grid -->
+      <div class="sub-scores-grid">
+        <?php foreach (['execution'=>'اجرای برنامه','consistency'=>'ثبات عملکرد','tests'=>'کیفیت تست‌زنی','study_quality'=>'کیفیت مطالعه','recovery'=>'خواب و ریکاوری','subject_balance'=>'تعادل درس‌ها'] as $k => $lbl): $v = (int)($analysis['scores'][$k] ?? 0); ?>
+          <div class="sub-score-cell">
+            <span><?= e($lbl) ?></span>
+            <b style="color: <?= $v >= 75 ? 'var(--success)' : ($v >= 50 ? 'var(--dark)' : 'var(--danger)') ?>;"><?= fa_num($v) ?>٪</b>
+          </div>
+        <?php endforeach; ?>
+      </div>
+
+      <!-- Alerts -->
+      <?php if (!empty($analysis['alerts'])): ?>
+        <div class="alerts-box">
+          <b>⚠️ هشدارهای حیاتی سیستم:</b>
+          <ul style="list-style: circle; margin-right: 20px; font-size: 13px; color: var(--dark); font-weight: bold;">
+            <?php foreach ($analysis['alerts'] as $al): ?>
+              <li><?= e($al['title']) ?>: <span style="font-weight: normal; color: var(--muted);"><?= e($al['text']) ?></span></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
+
+      <!-- Practical Recommendations -->
+      <?php if (!empty($analysis['recommendations'])): ?>
+        <div style="margin-top: 12px;">
+          <b style="font-size: 13.5px; color: var(--dark); display: block; margin-bottom: 4px;">💡 پیشنهادهای عملی و استراتژیک:</b>
+          <ul class="recs-list">
+            <?php foreach ($analysis['recommendations'] as $rec): ?>
+              <li><?= e($rec) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
+
+      <!-- Action Plan -->
+      <?php if (!empty($analysis['action_plan'])): ?>
+        <div style="margin-top: 12px; border-top: 1px solid rgba(203,172,128,0.3); pt-2.5">
+          <b style="font-size: 13.5px; color: var(--gold-dark); display: block; margin-bottom: 4px;">🚀 نقشه اقدام کوتاه (Action Plan):</b>
+          <ul class="recs-list">
+            <?php foreach ($analysis['action_plan'] as $rec): ?>
+              <li><?= e($rec) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
   </div>
 </section>
 
@@ -506,7 +579,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </header>
 
     <div class="section-title">
-      <span><?= icon('chart',16) ?> مقایسه با دوره‌های گذشته (روند رشد تحصیلی)</span>
+      <span>📈 مقایسه با دوره‌های گذشته (روند رشد تحصیلی)</span>
       <span class="badge" style="background:var(--sage); color:#fff; font-size:12px;">۴ دوره اخیر</span>
     </div>
 
@@ -533,7 +606,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     <?php endif; ?>
 
     <div class="section-title" style="margin-top: 10mm;">
-      <span><?= icon('trophy',16) ?> نتایج و کارنامه‌های آزمون در این بازه</span>
+      <span>🏆 نتایج و کارنامه‌های آزمون در این بازه</span>
       <span class="badge" style="background:var(--gold); color:#000; font-size:12px;">آزمون‌های آنلاین</span>
     </div>
 
@@ -561,8 +634,8 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
               <td><b><?= e($pex['title']) ?></b></td>
               <td style="text-align: center;"><span class="badge" style="padding:2px 8px; font-size:11px; background:var(--surface-3);"><?= $pex['exam_type']==='comprehensive'?'جامع':'تکی' ?></span></td>
               <td style="text-align: center; font-family: monospace; font-size: 13px;"><?= jalali_date($pex['submitted_at'], true) ?></td>
-              <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--success); font-weight:900;"><?= fa_num($pScore) ?>٪</td>
-              <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--gold); font-weight:900;"><?= fa_num($pTaraz) ?></td>
+              <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--success); font-weight: 1000;"><?= fa_num($pScore) ?>٪</td>
+              <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--gold); font-weight: 1000;"><?= fa_num($pTaraz) ?></td>
             </tr>
             <?php endforeach; ?>
           </tbody>
@@ -573,7 +646,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     <!-- بخش دستاوردها -->
     <?php if (!empty($periodAchs)): ?>
       <div class="section-title">
-        <span> نشان‌ها و دستاوردهای کسب‌شده</span>
+        <span>🎖️ نشان‌ها و دستاوردهای کسب‌شده</span>
         <span class="badge" style="background:var(--dark); color:#gold; font-size:12px;">گیمیفیکیشن</span>
       </div>
       <div class="ach-grid">
@@ -605,7 +678,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </header>
 
     <div class="section-title">
-      <span><?= icon('chart',16) ?> سنجه‌های زیستی-رفتاری و مدیریت زمان</span>
+      <span>🧠 سنجه‌های زیستی-رفتاری و مدیریت زمان</span>
       <span class="badge" style="background:var(--info); color:#fff; font-size:12px;">ثبت تایم‌شیت</span>
     </div>
 
@@ -630,18 +703,18 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </div>
 
     <div class="section-title">
-      <span><?= icon('edit',16) ?> یادداشت‌ها و جمع‌بندی کیفی داوطلب</span>
+      <span>📝 یادداشت‌ها و جمع‌بندی کیفی داوطلب</span>
       <span class="badge" style="background:var(--sage); color:#fff; font-size:12px;">خودارزیابی</span>
     </div>
 
     <div class="reflections-grid">
       <?php foreach ([
-        'best_win'         => icon('star',16) . ' بهترین برد / نقطه قوت در این بازه',
-        'main_challenge'   => icon('alert-circle',16) . ' چالش اصلی و مانع مطالعاتی',
-        'challenge_reason' => icon('search',16) . ' علت احتمالی بروز چالش',
-        'solution'         => icon('chart',16) . ' راهکار پیشنهادی خودِ دانش‌آموز',
-        'next_priority'    => icon('target',16) . ' اولویت اصلی برای بازه بعدی',
-        'advisor_question' => icon('info',16) . ' سؤال یا درخواست تخصصی از مشاور'
+        'best_win'         => '🌟 بهترین برد / نقطه قوت در این بازه',
+        'main_challenge'   => '⚠️ چالش اصلی و مانع مطالعاتی',
+        'challenge_reason' => '🔍 علت احتمالی بروز چالش',
+        'solution'         => '💡 راهکار پیشنهادی خودِ دانش‌آموز',
+        'next_priority'    => '🎯 اولویت اصلی برای بازه بعدی',
+        'advisor_question' => '❓ سؤال یا درخواست تخصصی از مشاور'
       ] as $k => $lbl): if (!empty($a[$k])): ?>
         <div class="ref-card">
           <h5><?= e($lbl) ?></h5>
@@ -668,7 +741,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </header>
 
     <div class="section-title">
-      <span><?= icon('book',16) ?> ریز عملکرد مطالعاتی و تستی درس‌ها</span>
+      <span>📚 ریز عملکرد مطالعاتی و تستی درس‌ها</span>
       <span class="badge" style="background:var(--dark); color:#fff; font-size:12px;">تایم‌شیت هفتگی</span>
     </div>
 
@@ -697,8 +770,8 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
             <tr>
               <td><b style="font-size: 14px;"><?= e($sname) ?></b></td>
               <td style="text-align: center; font-family: monospace; font-size: 14px;"><?= fa_num($hrs) ?> ساعت</td>
-              <td style="text-align: center; font-family: monospace; font-size: 14px;"><span style="color: var(--sage); font-weight:900;"><?= fa_num($tst) ?> تست</span></td>
-              <td style="text-align: center; font-family: monospace; font-size: 14px;"><span style="color: <?= $msd > 0 ? 'var(--danger)' : 'var(--muted)' ?>; font-weight:900;"><?= fa_num($msd) ?> مورد</span></td>
+              <td style="text-align: center; font-family: monospace; font-size: 14px;"><span style="color: var(--sage); font-weight:1000;"><?= fa_num($tst) ?> تست</span></td>
+              <td style="text-align: center; font-family: monospace; font-size: 14px;"><span style="color: <?= $msd > 0 ? 'var(--danger)' : 'var(--muted)' ?>; font-weight:1000;"><?= fa_num($msd) ?> مورد</span></td>
               <td style="text-align: center;">
                 <div style="display: flex; align-items: center; gap: 10px; justify-content: center;">
                   <b style="font-family: monospace; font-size: 13px; width: 36px;"><?= fa_num($pct) ?>٪</b>
@@ -747,7 +820,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     </header>
 
     <div class="section-title mb-4">
-      <span><?= icon('search',16) ?> جدول رخدادها و ریزفعالیت‌های ثبت‌شده در این بازه</span>
+      <span>🔎 جدول رخدادها و ریزفعالیت‌های ثبت‌شده در این بازه</span>
       <span class="badge" style="background:var(--dark); color:#fff; font-size:12px;"><?= fa_num(count($periodLogs)) ?> رخداد اخیر</span>
     </div>
 

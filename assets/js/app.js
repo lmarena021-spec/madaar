@@ -18,57 +18,33 @@
     error:   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
     info:    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 16v-5M12 8h.01"/></svg>'
   };
-  window.toast = (msg, type = 'success', ms = 3200, action = null) => {
+  window.toast = (msg, type = 'success', ms = 3200) => {
     const wrap = document.getElementById('toast-wrap');
     if (!wrap) return;
     const el = document.createElement('div');
-    el.className = `toast ${type}${action ? ' has-action' : ''}`;
-    el.innerHTML = `<span class="t-ico">${ICONS[type] || ICONS.info}</span><span class="t-msg">${msg}</span>`;
-    let timer = null;
-    const close = () => {
-      clearTimeout(timer);
-      el.style.transition = '.22s'; el.style.opacity = '0'; el.style.transform = 'translateY(10px)';
-      setTimeout(() => el.remove(), 240);
-    };
-    if (action) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 't-act';
-      btn.textContent = action.label;
-      btn.addEventListener('click', () => { close(); action.run(); });
-      el.appendChild(btn);
-      ms = Math.max(ms, 7000);
-    }
+    el.className = `toast ${type}`;
+    el.innerHTML = `<span class="t-ico">${ICONS[type] || ICONS.info}</span><span>${msg}</span>`;
     wrap.appendChild(el);
-    timer = setTimeout(close, ms);
-    return el;
+    setTimeout(() => {
+      el.style.transition = '.3s'; el.style.opacity = '0'; el.style.transform = 'translateY(10px)';
+      setTimeout(() => el.remove(), 300);
+    }, ms);
   };
 
-  /* ---------- Non-blocking confirm (replaces window.confirm) ---------- */
-  window.askConfirm = (message, okLabel = 'تأیید', { danger = true } = {}) => new Promise((resolve) => {
-    const wrap = document.getElementById('toast-wrap');
-    let done = false;
-    const finish = (v) => { if (done) return; done = true; el.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
-    const el = document.createElement('div');
-    el.className = 'confirm-card';
-    el.innerHTML = `<div class="cc-msg">${message}</div>
-      <div class="cc-row"><button type="button" class="btn btn-ghost btn-sm cc-no">انصراف</button>
-      <button type="button" class="btn btn-sm cc-yes ${danger ? 'btn-danger' : 'btn-gold'}">${okLabel}</button></div>`;
-    const onKey = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
-      else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); finish(true); }
-    };
-    el.querySelector('.cc-yes').addEventListener('click', () => finish(true));
-    el.querySelector('.cc-no').addEventListener('click', () => finish(false));
-    document.addEventListener('keydown', onKey, true);
-    (wrap || document.body).appendChild(el);
-    setTimeout(() => el.querySelector('.cc-yes')?.focus(), 30);
-  });
-
-  /* ---------- Reveal ----------
-     حذف شد: کلاس .reveal در CSS دیگر opacity:0 ندارد، پس محتوا
-     از همان فریم اول دیده می‌شود. (قبلاً هر ناوبری یک fade-up 0.7s +
-     تأخیر پله‌ای داشت که محتوا را لحظه‌ای نامرئی می‌کرد.) */
+  /* ---------- Reveal on scroll ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  if (revealEls.length) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      revealEls.forEach(el => io.observe(el));
+      // ایمنی: اگر تا ۱.۵ ثانیه چیزی نمایان نشد، همه را نمایش بده (جلوگیری از محتوای نامرئی)
+      setTimeout(() => { revealEls.forEach(el => el.classList.add('in')); }, 1500);
+    } else {
+      revealEls.forEach(el => el.classList.add('in'));
+    }
+  }
 
   /* ---------- Sticky nav ---------- */
   const nav = document.querySelector('.site-nav');
@@ -101,56 +77,15 @@
     counters.forEach(c => cio.observe(c));
   }
 
-  /* ---------- Modal (with focus trap + focus restore) ---------- */
-  let lastFocus = null;
-  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])';
-
+  /* ---------- Modal ---------- */
   window.openModal = (id) => {
     const m = document.getElementById(id);
-    if (!m) return;
-    lastFocus = document.activeElement;
-    m.classList.add('open');
-    m.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    // فوکوس باید بعد از پایان transition انجام شود: تا وقتی
-    // visibility از hidden به visible نرسیده، focus() بی‌اثر است و
-    // مشاور مجبور می‌شد خودش روی فیلد کلیک کند.
-    const target = () => m.querySelector('[data-autofocus]') || m.querySelector(FOCUSABLE);
-    const grab = () => {
-      const t = target();
-      if (t && document.activeElement !== t) { try { t.focus({ preventScroll: true }); } catch (_) { t.focus(); } }
-      if (t && t.select && t.tagName === 'INPUT' && !t.value) { /* caret at start, like a fresh form */ }
-    };
-    // فوکوس را هرچه زودتر بچسبان و تا وقتی نگرفته، در هر فریم دوباره تلاش کن
-    const t0 = performance.now();
-    const attempt = () => {
-      grab();
-      if (document.activeElement !== target() && performance.now() - t0 < 700) requestAnimationFrame(attempt);
-    };
-    requestAnimationFrame(grab);
-    requestAnimationFrame(attempt);
+    if (m) { m.classList.add('open'); document.body.style.overflow = 'hidden'; }
   };
   window.closeModal = (el) => {
     const m = el?.closest ? el.closest('.modal-backdrop') : document.getElementById(el);
-    if (!m) return;
-    m.classList.remove('open');
-    m.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus(); } catch (_) {} }
-    lastFocus = null;
+    if (m) { m.classList.remove('open'); document.body.style.overflow = ''; }
   };
-
-  // Tab / Shift+Tab cycle inside the open dialog
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab') return;
-    const open = document.querySelector('.modal-backdrop.open');
-    if (!open) return;
-    const items = [...open.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null);
-    if (!items.length) return;
-    const first = items[0], last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
   document.addEventListener('click', (e) => {
     if (e.target.classList?.contains('modal-backdrop')) closeModal(e.target);
     const opener = e.target.closest('[data-modal]');
@@ -259,7 +194,7 @@
     }
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
-      toast('اعلان‌های وب‌اپ فعال شد ' + MI('bell',15), 'success');
+      toast('اعلان‌های وب‌اپ فعال شد 🔔', 'success');
       document.querySelectorAll('[data-notif-enable]').forEach(b => b.closest('.notif-permission')?.remove());
       // بلافاصله یک‌بار چک کن
       pollNotifications();
@@ -334,34 +269,4 @@
     return choice?.outcome === 'accepted';
   };
   document.addEventListener('click', e=>{ if(e.target.closest('[data-pwa-install]')) window.installMadarPWA(); });
-})();
-
-/* ------------------------------------------------------------------
-   محو شدن نرم هنگام رفتن به صفحهٔ بعد
-   فقط برای لینک‌های داخلی و وقتی کاربر حرکت کمتر نخواسته است.
-   ------------------------------------------------------------------ */
-(function smoothLeave(){
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  document.addEventListener('click', function (e) {
-    const a = e.target.closest('a');
-    if (!a) return;
-
-    const href = a.getAttribute('href') || '';
-    // لینک‌های خارجی، لنگر، دانلود و تب جدید را دست نزن
-    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-    if (a.target && a.target !== '_self') return;
-    if (a.hasAttribute('download') || a.dataset.noTransition) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
-
-    document.body.classList.add('is-leaving');
-  });
-
-  // اگر از حافظهٔ مرورگر برگشتیم، کلاس را پاک کن
-  window.addEventListener('pageshow', function () {
-    document.body.classList.remove('is-leaving');
-  });
 })();

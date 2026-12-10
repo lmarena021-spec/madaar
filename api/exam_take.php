@@ -141,7 +141,7 @@ case 'submit': {
     }
     $res = grade_attempt($attemptId);
     $exam = get_exam((int)$a['exam_id']);
-    notify((int)$exam['advisor_id'],'آزمون ثبت شد ' . icon('check-circle',16), $u['full_name'].' آزمون «'.$exam['title'].'» را داد ('.fa_num(round($res['total'])).'٪)', 'clipboard', 'admin/exam_results.php?id='.$a['exam_id']);
+    notify((int)$exam['advisor_id'],'آزمون ثبت شد ✅', $u['full_name'].' آزمون «'.$exam['title'].'» را داد ('.fa_num(round($res['total'])).'٪)', 'clipboard', 'admin/exam_results.php?id='.$a['exam_id']);
     json_out(['ok'=>true,'redirect'=>url('student/exam_result.php?attempt='.$attemptId)]);
 }
 

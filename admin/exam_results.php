@@ -28,7 +28,7 @@ if ($viewAttempt) {
           <?= icon('star', 16) ?> <span>PDF کارنامه و پاسخنامه</span>
         </a>
         <button type="button" class="btn btn-gold btn-sm flex gap-1 reset-attempt-btn" data-att="<?= (int)$viewAttempt ?>" data-exam="<?= (int)$examId ?>" style="align-items:center;font-weight:900 shadow-md">
-          <?= icon('refresh',16) ?> صدور مجوز شرکت مجدد (حذف کارنامه فعلی)
+          🔄 صدور مجوز شرکت مجدد (حذف کارنامه فعلی)
         </button>
       </div>
     </div>
@@ -43,11 +43,11 @@ if ($viewAttempt) {
         btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:14px;height:14px"></span> در حال حذف…';
         try {
           await api('<?= url('api/exam_builder.php') ?>', { method: 'POST', body: { action: 'reset_attempt', exam_id: btn.dataset.exam, attempt_id: btn.dataset.att } });
-          toast('مجوز شرکت مجدد صادر شد. پاسخ‌برگ قبلی پاک گردید <?= icon('refresh',16) ?>', 'success');
+          toast('مجوز شرکت مجدد صادر شد. پاسخ‌برگ قبلی پاک گردید 🔄', 'success');
           setTimeout(() => location.href = '<?= url('admin/exam_results.php?id='.$examId) ?>', 700);
         } catch(err) {
           toast(err.error || 'خطا در صدور مجوز', 'error');
-          btn.disabled = false; btn.innerHTML = '<?= icon('refresh',16) ?> صدور مجوز شرکت مجدد';
+          btn.disabled = false; btn.innerHTML = '🔄 صدور مجوز شرکت مجدد';
         }
       });
     </script>
@@ -91,7 +91,7 @@ panel_start('نتایج و رتبه‌بندی آزمون', $exam['title'], 'adm
     <a href="<?= url('admin/exams.php') ?>" class="btn btn-ghost btn-sm flex gap-1" style="align-items:center"><?= icon('arrow-right',16) ?> آزمون‌ها</a>
     <a href="<?= url('admin/exam_builder.php?id='.$examId) ?>" class="btn btn-ghost btn-sm flex gap-1" style="align-items:center"><?= icon('edit',15) ?> ویرایش آزمون</a>
   </div>
-  <span class="badge badge-sage" style="padding:6px 14px;font-weight:900;display:inline-flex;align-items:center"><?= icon('check',15) ?> امکان صدور مجوز شرکت مجدد فعال است</span>
+  <span class="badge badge-sage" style="padding:6px 14px;font-weight:900;display:inline-flex;align-items:center">✓ امکان صدور مجوز شرکت مجدد فعال است</span>
 </div>
 
 <div class="stat-cards mb-4">
@@ -124,7 +124,7 @@ panel_start('نتایج و رتبه‌بندی آزمون', $exam['title'], 'adm
         <td><?= $cr['total_score']!==null?fa_num(round((float)$cr['total_score'])).'٪':'—' ?></td>
         <td>
           <?php if($cr['attempt_id']): ?>
-            <button type="button" class="btn btn-gold btn-sm reset-att-list-btn" data-att="<?= (int)$cr['attempt_id'] ?>" data-exam="<?= (int)$examId ?>"><?= icon('refresh',16) ?> اجازه شرکت مجدد</button>
+            <button type="button" class="btn btn-gold btn-sm reset-att-list-btn" data-att="<?= (int)$cr['attempt_id'] ?>" data-exam="<?= (int)$examId ?>">🔄 اجازه شرکت مجدد</button>
           <?php else: ?>
             <span class="muted" style="font-size:.82rem">نیازی به ریست نیست</span>
           <?php endif; ?>
@@ -146,9 +146,9 @@ panel_start('نتایج و رتبه‌بندی آزمون', $exam['title'], 'adm
       <tr style="border-bottom:2px solid var(--surface-2);color:var(--text-2);font-size:.9rem">
         <th style="padding:12px 8px">رتبه</th>
         <th style="padding:12px 8px">دانش‌آموز</th>
-        <th style="padding:12px 8px text-c">درست <?= icon('check',15) ?></th>
-        <th style="padding:12px 8px text-c">غلط <?= icon('x',13) ?></th>
-        <th style="padding:12px 8px text-c">نزده <?= icon('circle',13) ?></th>
+        <th style="padding:12px 8px text-c">درست ✓</th>
+        <th style="padding:12px 8px text-c">غلط ×</th>
+        <th style="padding:12px 8px text-c">نزده ⚪</th>
         <th style="padding:12px 8px text-c">درصد کنکور</th>
         <th style="padding:12px 8px text-c">عملیات کارنامه</th>
         <th style="padding:12px 8px text-c">شرکت مجدد</th>
@@ -166,7 +166,7 @@ panel_start('نتایج و رتبه‌بندی آزمون', $exam['title'], 'adm
         <td style="padding:14px 8px text-c"><a href="?id=<?= $examId ?>&attempt=<?= (int)$r['id'] ?>" class="btn btn-ghost btn-sm flex gap-1" style="display:inline-flex;align-items:center;font-weight:800"><?= icon('eye',16) ?> مشاهده</a></td>
         <td style="padding:14px 8px text-c">
           <button type="button" class="btn btn-ghost btn-sm reset-att-list-btn" data-att="<?= (int)$r['id'] ?>" data-exam="<?= (int)$examId ?>" title="پاک‌کردن نمره و بازکردن آزمون برای این دانش‌آموز" style="color:var(--gold);border:1px solid var(--gold-glass);padding:4px 10px;font-weight:800">
-            <?= icon('refresh',16) ?> تکرار آزمون
+            🔄 تکرار آزمون
           </button>
         </td>
       </tr>
@@ -185,12 +185,12 @@ panel_start('نتایج و رتبه‌بندی آزمون', $exam['title'], 'adm
       el.disabled = true; el.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span>';
       try {
         await api('<?= url('api/exam_builder.php') ?>', { method: 'POST', body: { action: 'reset_attempt', exam_id: el.dataset.exam, attempt_id: el.dataset.att } });
-        toast('پاسخ‌برگ دانش‌آموز پاک شد. آزمون مجدداً برایش باز است <?= icon('refresh',16) ?>', 'success');
+        toast('پاسخ‌برگ دانش‌آموز پاک شد. آزمون مجدداً برایش باز است 🔄', 'success');
         el.closest('tr').style.opacity = '0';
         setTimeout(() => location.reload(), 500);
       } catch(err) {
         toast(err.error || 'خطا در عملیات', 'error');
-        el.disabled = false; el.innerHTML = '<?= icon('refresh',16) ?> تکرار';
+        el.disabled = false; el.innerHTML = '🔄 تکرار';
       }
     });
   });

@@ -33,7 +33,7 @@ panel_start('کارنامه آزمون', $rep['exam']['title'], 'student', 'exam
       <h3 style="margin-bottom:6px;color:var(--gold-light)"><?= icon('chart',18) ?> تحلیل آزمون داخلی مَدار</h3>
       <p class="muted">کارنامه آماده است؛ حالا ۲ دقیقه وقت بگذار و تحلیل رفتاری آزمونت را پر کن تا برنامه اقدام و گزارش کامل برای مشاور ارسال شود.</p>
     </div>
-    <a class="btn btn-gold" href="<?= url('student/internal_exam_analysis.php?attempt='.$attemptId) ?>"><?= icon('chart',16) ?> تکمیل تحلیل آزمون</a>
+    <a class="btn btn-gold" href="<?= url('student/internal_exam_analysis.php?attempt='.$attemptId) ?>"><?= icon('sparkles',16) ?> تکمیل تحلیل آزمون</a>
   </div>
 </div>
 <?php render_result($rep, $showAnswers); ?>

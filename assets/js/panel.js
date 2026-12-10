@@ -109,85 +109,24 @@
     await loadNotifications(true);
   });
 
-  // Global live heartbeat.
-  // قبلاً هر ۲ ثانیه یک درخواست کامل PHP می‌زد که حتی وقتی چیزی تغییر نمی‌کرد
-  // CPU و session را درگیر می‌کرد. اکنون:
-  //   • در تب مخفی کاملاً متوقف است (visibilitychange)
-  //   • به‌صورت نمایی عقب می‌کشد: ۳s → ۶s → ۱۲s → ۲۰s (سقف) اگر تغییری نبود
-  //   • بعد از هر تغییر واقعی یا هر تعامل کاربر، فوراً به ۳ ثانیه برمی‌گردد
+  // Global live heartbeat — every 2 seconds, paused while tab is hidden.
   let liveBusy = false;
   let liveTimer = null;
-  let liveDelay = 3000;
-  const LIVE_MIN = 3000, LIVE_MAX = 20000;
-  let lastSig = '';
-
   async function liveTick() {
     if (liveBusy || document.hidden || !window.PANEL_LIVE_URL) return;
     liveBusy = true;
     try {
       const d = await api(window.PANEL_LIVE_URL);
-      if (d && d.ok) {
-        const sig = JSON.stringify(d.counts ?? d) ;
-        updateLiveBadges(d);
-        if (sig !== lastSig) { lastSig = sig; liveDelay = LIVE_MIN; }       // something changed
-        else { liveDelay = Math.min(LIVE_MAX, Math.round(liveDelay * 1.8)); } // idle: back off
-        if (document.getElementById('notifModal')?.classList.contains('open')) loadNotifications(false);
-      }
-    } catch(_) {
-      liveDelay = Math.min(LIVE_MAX, Math.round(liveDelay * 2));
-    } finally {
-      liveBusy = false;
-      scheduleLive();
-    }
+      if (d && d.ok) updateLiveBadges(d);
+      if (document.getElementById('notifModal')?.classList.contains('open')) loadNotifications(false);
+    } catch(_) {}
+    finally { liveBusy = false; }
   }
-  function scheduleLive() {
-    clearTimeout(liveTimer);
-    if (document.hidden) return;
-    liveTimer = setTimeout(liveTick, liveDelay);
-  }
-  function wakeLive() {
-    liveDelay = LIVE_MIN;
-    clearTimeout(liveTimer);
+  function startLive() {
+    clearInterval(liveTimer);
     liveTick();
+    liveTimer = setInterval(liveTick, 2000);
   }
-
-  scheduleLive();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearTimeout(liveTimer);
-    else wakeLive();
-  });
-  // any real interaction proves the advisor is working: poll fresh again
-  ['click','keydown','input'].forEach(evt =>
-    document.addEventListener(evt, () => { if (liveDelay > LIVE_MIN) { liveDelay = LIVE_MIN; } }, { passive: true }));
-})();
-
-/* ------------------------------------------------------------------
-   سایدبار: آیتم فعال همیشه در دید باشد
-   وقتی منو بلندتر از ارتفاع صفحه است، لینک صفحهٔ باز شده ممکن است
-   بیرون از قاب باشد. اینجا نرم به وسط قاب آورده می‌شود.
-   ------------------------------------------------------------------ */
-(function sidebarAutoScroll(){
-  const side = document.getElementById('sidebar');
-  const active = side ? side.querySelector('.side-link.active') : null;
-  if (!side || !active) return;
-
-  const doScroll = (smooth) => {
-    const sr = side.getBoundingClientRect();
-    const ar = active.getBoundingClientRect();
-    // اگر آیتم فعال بیرون از دید است، اسکرول کن
-    if (ar.top < sr.top + 40 || ar.bottom > sr.bottom - 40) {
-      side.scrollTo({
-        top: side.scrollTop + (ar.top - sr.top) - (sr.height / 2) + (ar.height / 2),
-        behavior: smooth ? 'smooth' : 'auto'
-      });
-    }
-  };
-
-  // بعد از لود کامل (فونت‌ها ممکن است ارتفاع را تغییر دهند)
-  requestAnimationFrame(() => doScroll(false));
-  window.addEventListener('load', () => doScroll(true));
-
-  // با تغییر اندازه هم دوباره تنظیم شود
-  let t;
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => doScroll(true), 150); });
+  startLive();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) liveTick(); });
 })();

@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             save_planner_settings((int)$u['id'], $_POST);
             log_activity((int)$u['id'], 'settings_updated', 'system', null, ['عملیات' => 'ذخیره تنظیمات کلان برنامه‌ریز', 'مدت پیش‌فرض' => $_POST['default_duration'] ?? '60']);
             $saved = advisor_settings((int)$u['id']);
-            flash('success','تنظیمات کلان مَدار با موفقیت ذخیره و به‌روزرسانی شد');
+            flash('success','تنظیمات کلان مَدار با موفقیت ذخیره و به‌روزرسانی شد 🚀');
         }
     } elseif ($act==='sms_settings') {
         if (!settings_table_ready()) {
@@ -59,7 +59,7 @@ $subjects = all_subjects();
 $pset = advisor_settings((int)$u['id']);
 $durOptions = [30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه (۱ ساعت)',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه (۲ ساعت)',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه (۳ ساعت)'];
 
-panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکربندی جامع حساب، درس‌ها، ماتریس برنامه‌ریز و ماژول‌های هوشمند', 'admin', 'settings', ['student.css','form-bits.css']);
+panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکربندی جامع حساب، درس‌ها، ماتریس برنامه‌ریز و ماژول‌های هوشمند', 'admin', 'settings', ['student.css','builder.css']);
 ?>
 
 <!-- ===== PANEL 1: Account Profile & Subjects ===== -->
@@ -115,7 +115,7 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
 
       <div class="flex gap-2 wrap mt-3">
         <?php foreach($subjects as $s): ?>
-          <span class="badge flex gap-2" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:8px 14px;font-size:.95rem;font-weight:800;align-items:center;border-radius:10px">
+          <span class="badge flex gap-2" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:8px 14px;font-size:.9۵rem;font-weight:800;align-items:center;border-radius:10px">
             <span class="subj-dot" style="background:<?= e($s['color']) ?>;width:12px;height:12px;border-radius:50%;box-shadow:0 0 8px <?= e($s['color']) ?>"></span>
             <?= e($s['name']) ?>
             <form method="post" style="display:inline"><?= csrf_field() ?><input type="hidden" name="s_action" value="del_subject"><input type="hidden" name="id" value="<?= (int)$s['id'] ?>"><button type="submit" style="background:none;border:none;color:var(--danger);cursor:pointer;padding:0;margin-right:8px;font-weight:bold" onclick="return confirm('آیا از حذف این درس مطمئنی؟')">×</button></form>
@@ -213,8 +213,8 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
     <div class="grid gap-3 mb-4" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr))">
       
       <div class="field panel" style="background:var(--surface-1);padding:16px;border-radius:12px;margin:0">
-        <label for="d_dur" style="font-size:.95rem;font-weight:800;color:var(--text-1)"><?= icon('clock',16) ?> مدت پیش‌فرض هر تسک</label>
-        <select class="select mt-2" id="d_dur" name="default_duration" style="font-weight:bold;font-size:.95rem">
+        <label for="d_dur" style="font-size:.9۵rem;font-weight:800;color:var(--text-1)"><?= icon('clock',16) ?> مدت پیش‌فرض هر تسک</label>
+        <select class="select mt-2" id="d_dur" name="default_duration" style="font-weight:bold;font-size:.9۵rem">
           <?php foreach ($durOptions as $m=>$lbl): ?>
             <option value="<?= $m ?>" <?= (int)$pset['default_duration']===$m?'selected':'' ?>><?= e($lbl) ?></option>
           <?php endforeach; ?>
@@ -223,14 +223,14 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
       </div>
 
       <div class="field panel" style="background:var(--surface-1);padding:16px;border-radius:12px;margin:0">
-        <label for="d_test" style="font-size:.95rem;font-weight:800;color:var(--text-1)"><?= icon('check',16) ?> تعداد تست پیش‌فرض</label>
+        <label for="d_test" style="font-size:.9۵rem;font-weight:800;color:var(--text-1)"><?= icon('check',16) ?> تعداد تست پیش‌فرض</label>
         <input class="input mt-2" id="d_test" name="default_test_count" type="number" min="0" max="600" inputmode="numeric" value="<?= e($pset['default_test_count']) ?>" style="font-weight:bold;font-size:1.05rem">
         <span class="hint mt-2 muted" style="font-size:.78rem">هنگام گزینش نوع «تست»، این تعداد تست خودکار پیشنهاد می‌گردد.</span>
       </div>
 
       <div class="field panel" style="background:var(--surface-1);padding:16px;border-radius:12px;margin:0">
-        <label for="d_grid" style="font-size:.95rem;font-weight:800;color:var(--text-1)"><?= icon('grid',16) ?> چیدمان و تراکم جدول برنامه‌ریز</label>
-        <select class="select mt-2" id="d_grid" name="grid_density" style="font-weight:bold;font-size:.95rem">
+        <label for="d_grid" style="font-size:.9۵rem;font-weight:800;color:var(--text-1)"><?= icon('grid',16) ?> چیدمان و تراکم جدول برنامه‌ریز</label>
+        <select class="select mt-2" id="d_grid" name="grid_density" style="font-weight:bold;font-size:.9۵rem">
           <option value="comfortable" <?= $pset['grid_density']==='comfortable'?'selected':'' ?>>راحت و مرتب (استاندارد کنکور)</option>
           <option value="compact"     <?= $pset['grid_density']==='compact'?'selected':'' ?>>فشرده (نمایش حداکثری کارت‌ها در دید)</option>
         </select>
@@ -243,7 +243,7 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
     <div class="grid gap-3 mb-4" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr))">
       
       <div class="panel" style="background:var(--surface-1);padding:16px;border-radius:12px">
-        <b style="font-size:.95rem;font-weight:800;color:var(--text-1);display:flex;align-items:center;gap:6px;margin-bottom:8px">
+        <b style="font-size:.9۵rem;font-weight:800;color:var(--text-1);display:flex;align-items:center;gap:6px;margin-bottom:8px">
           <?= icon('glasses',16) ?> مقادیر پیش‌فرض واحد ویژه‌ی روزانه
         </b>
         <div class="grid gap-2 mt-3" style="grid-template-columns:1fr 1fr">
@@ -253,20 +253,20 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
       </div>
 
       <div class="panel" style="background:var(--surface-1);padding:16px;border-radius:12px">
-        <b style="font-size:.95rem;font-weight:800;color:var(--text-1);display:flex;align-items:center;gap:6px;margin-bottom:12px">
+        <b style="font-size:.9۵rem;font-weight:800;color:var(--text-1);display:flex;align-items:center;gap:6px;margin-bottom:12px">
           <?= icon('copy',16) ?> رفتار کپی و پرکردن خودکار تسک‌ها
         </b>
         
         <div class="paste-mode-options flex gap-3 my-2 wrap">
           <label class="panel mode-opt <?= $pset['paste_mode']==='single'?'active':'' ?>" style="flex:1;cursor:pointer;border:2px solid <?= $pset['paste_mode']==='single'?'var(--gold)':'var(--border-soft)' ?>;background:<?= $pset['paste_mode']==='single'?'var(--gold-glass)':'var(--surface-2)' ?>;padding:10px 14px;border-radius:10px;text-align:center;min-width:130px;transition:all 0.2s">
             <input type="radio" name="paste_mode" value="single" <?= $pset['paste_mode']==='single'?'checked':'' ?> style="margin-left:6px">
-            <b style="color:var(--text-1);font-size:.95rem"><?= icon('check',15) ?> یک‌بار پیست</b>
+            <b style="color:var(--text-1);font-size:.9۵rem">✓ یک‌بار پیست</b>
             <div class="muted mt-1" style="font-size:.78rem">پیست می‌شود و پایان می‌یابد</div>
           </label>
           
           <label class="panel mode-opt <?= $pset['paste_mode']==='sticky'?'active':'' ?>" style="flex:1;cursor:pointer;border:2px solid <?= $pset['paste_mode']==='sticky'?'var(--sage)':'var(--border-soft)' ?>;background:<?= $pset['paste_mode']==='sticky'?'var(--sage-glass)':'var(--surface-2)' ?>;padding:10px 14px;border-radius:10px;text-align:center;min-width:130px;transition:all 0.2s">
             <input type="radio" name="paste_mode" value="sticky" <?= $pset['paste_mode']==='sticky'?'checked':'' ?> style="margin-left:6px">
-            <b style="color:var(--text-1);font-size:.95rem"><?= icon('repeat',16) ?> پیست چسبان</b>
+            <b style="color:var(--text-1);font-size:.9۵rem">🔁 پیست چسبان</b>
             <div class="muted mt-1" style="font-size:.78rem">چندین خانه پیست پشت‌سرهم</div>
           </label>
         </div>
@@ -282,11 +282,28 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
 
     <!-- بخش ب: فرماندهی ماژول‌های هوشمند و گیمیفیکیشن -->
     <h4 style="font-size:1.15rem;font-weight:900;color:var(--sage);margin-bottom:16px;display:flex;align-items:center;gap:8px">
-      <?= icon('settings',20) ?> ب) فرماندهی ماژول‌های هوشمند، ماتریس آزمون‌ها و گیمیفیکیشن (Enterprise Modules)
+      <?= icon('sparkles',20) ?> ب) فرماندهی ماژول‌های هوشمند، ماتریس آزمون‌ها و گیمیفیکیشن (Enterprise Modules)
     </h4>
+
+    <div class="panel mb-4" style="background:linear-gradient(135deg,rgba(203,172,128,.10),rgba(107,136,114,.06));border:1px solid rgba(203,172,128,.26);padding:18px;border-radius:16px">
+      <h4 style="color:var(--gold-light);font-weight:1000;margin-bottom:12px"><?= icon('sparkles',18) ?> تحلیل‌های هوشمند مَدار <span class="badge badge-gold">Beta</span></h4>
+      <div class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <label class="panel between flex" style="align-items:center;background:var(--surface-1);border:1px solid var(--border-soft);padding:14px;border-radius:12px"><span><b>تحلیل گزارش پیشرفته <span class="badge badge-gold">بتا</span></b><br><small class="muted">تحلیل عملکرد روزانه/هفتگی/ماهانه</small></span><span class="switch"><input type="checkbox" name="insight_enabled" value="1" <?= ($pset['insight_enabled']??'1')==='1'?'checked':'' ?>><span class="slider"></span></span></label>
+        <label class="panel between flex" style="align-items:center;background:var(--surface-1);border:1px solid var(--border-soft);padding:14px;border-radius:12px"><span><b>تحلیل آزمون آزمایشی/کنکور <span class="badge badge-gold">بتا</span></b><br><small class="muted">تحلیل آزمون‌های قلمچی، سنجش، ماز و...</small></span><span class="switch"><input type="checkbox" name="mock_analysis_enabled" value="1" <?= ($pset['mock_analysis_enabled']??'1')==='1'?'checked':'' ?>><span class="slider"></span></span></label>
+      </div>
+    </div>
 
     <div class="enterprise-modules-grid grid gap-3 mb-4" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr))">
       
+      <!-- تحلیل هوشمند -->
+      <div class="panel between flex" style="align-items:center;background:var(--surface-1);border:1px solid var(--border-soft);padding:16px;border-radius:12px">
+        <div>
+          <b style="font-size:1rem;font-weight:900;color:var(--text-1);display:flex;align-items:center;gap:8px"><?= icon('sparkles',18) ?> موتور تحلیل هوشمند مَدار</b>
+          <span class="muted mt-1" style="font-size:.8rem;line-height:1.5">ارزیابی خودکار پارت‌ها، ثبات و نقشه اقدام در گزارش‌ها</span>
+        </div>
+        <span class="badge badge-gold">از بخش تحلیل‌های هوشمند کنترل می‌شود</span>
+      </div>
+
       <!-- مرور فاصله‌دار -->
       <div class="panel between flex" style="align-items:center;background:var(--surface-1);border:1px solid var(--border-soft);padding:16px;border-radius:12px">
         <div>
@@ -426,12 +443,12 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
 
 <!-- Chapter Add/Edit Modal -->
 <div class="modal-backdrop" id="chapterModal">
-  <div class="modal modal-structured" style="max-width:520px">
-    <div class="modal-head modal-sticky-head">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
       <h3 id="chapterModalTitle">افزودن فصل جدید</h3>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
     </div>
-    <form id="chapterForm" class="modal-body grid gap-3" style="padding:20px">
+    <form id="chapterForm" class="grid gap-3" style="padding:20px">
       <input type="hidden" id="chapterId" value="">
       <div class="grid gap-3" style="grid-template-columns:1fr 1fr">
         <div class="field">

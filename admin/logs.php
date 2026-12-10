@@ -124,7 +124,7 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
     <div class="icon-tile sage" style="width: 56px; height: 56px; border-radius: 16px;"><?= icon('database', 28) ?></div>
     <div>
       <div class="v" style="font-size: 2rem; color: var(--text);"><?= fa_num($totalLogsCount) ?> <span style="font-size: 1rem; font-weight: normal; color: var(--text-3);">عملیات</span></div>
-      <div class="k" style="font-size: .95rem; font-weight: 700; mt-1">کل رخدادهای ثبت‌شده</div>
+      <div class="k" style="font-size: .9۵rem; font-weight: 700; mt-1">کل رخدادهای ثبت‌شده</div>
     </div>
   </div>
   
@@ -132,7 +132,7 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
     <div class="icon-tile" style="width: 56px; height: 56px; border-radius: 16px; background: rgba(217,178,95,0.15); color: var(--warn);"><?= icon('fire', 28) ?></div>
     <div>
       <div class="v" style="font-size: 2rem; color: var(--warn);"><?= fa_num($todayLogsCount) ?> <span style="font-size: 1rem; font-weight: normal; color: var(--text-3);">مورد</span></div>
-      <div class="k" style="font-size: .95rem; font-weight: 700; mt-1">فعالیت‌های امروز</div>
+      <div class="k" style="font-size: .9۵rem; font-weight: 700; mt-1">فعالیت‌های امروز</div>
     </div>
   </div>
 
@@ -140,7 +140,7 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
     <div class="icon-tile" style="width: 56px; height: 56px; border-radius: 16px; background: rgba(111,155,192,0.15); color: var(--info);"><?= icon('lock', 28) ?></div>
     <div>
       <div class="v" style="font-size: 2rem; color: var(--info);"><?= fa_num($authLogsCount) ?> <span style="font-size: 1rem; font-weight: normal; color: var(--text-3);">مورد</span></div>
-      <div class="k" style="font-size: .95rem; font-weight: 700; mt-1">لاگ‌های احراز هویت</div>
+      <div class="k" style="font-size: .9۵rem; font-weight: 700; mt-1">لاگ‌های احراز هویت</div>
     </div>
   </div>
 </div>
@@ -167,29 +167,29 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
     <input type="hidden" name="limit" value="<?= $limit ?>">
 
     <select name="category" onchange="this.form.submit()" class="select" style="width: auto; min-width: 200px; height: 48px; font-weight: bold; font-size: .95rem;">
-      <option value="all" <?= $selectedCat === 'all' ? 'selected' : '' ?>> همه‌ی دسته‌بندی‌ها</option>
-      <option value="auth" <?= $selectedCat === 'auth' ? 'selected' : '' ?>> ورود و خروج</option>
-      <option value="users" <?= $selectedCat === 'users' ? 'selected' : '' ?>>مدیریت کاربران</option>
-      <option value="plans" <?= $selectedCat === 'plans' ? 'selected' : '' ?>>برنامه‌ریزی تحصیلی</option>
-      <option value="study" <?= $selectedCat === 'study' ? 'selected' : '' ?>>وضعیت مطالعه و حال روحی</option>
-      <option value="exams" <?= $selectedCat === 'exams' ? 'selected' : '' ?>>آزمون و سنجش</option>
-      <option value="messages" <?= $selectedCat === 'messages' ? 'selected' : '' ?>><?= icon('message',16) ?> پیام‌ها و ارتباطات</option>
-      <option value="system" <?= $selectedCat === 'system' ? 'selected' : '' ?>><?= icon('settings',16) ?> تنظیمات و سیستم</option>
-      <option value="achieves" <?= $selectedCat === 'achieves' ? 'selected' : '' ?>> دستاوردها</option>
+      <option value="all" <?= $selectedCat === 'all' ? 'selected' : '' ?>>📂 همه‌ی دسته‌بندی‌ها</option>
+      <option value="auth" <?= $selectedCat === 'auth' ? 'selected' : '' ?>>🔐 ورود و خروج</option>
+      <option value="users" <?= $selectedCat === 'users' ? 'selected' : '' ?>>👥 مدیریت کاربران</option>
+      <option value="plans" <?= $selectedCat === 'plans' ? 'selected' : '' ?>>📅 برنامه‌ریزی تحصیلی</option>
+      <option value="study" <?= $selectedCat === 'study' ? 'selected' : '' ?>>📝 وضعیت مطالعه و Mood</option>
+      <option value="exams" <?= $selectedCat === 'exams' ? 'selected' : '' ?>>🏆 آزمون و سنجش</option>
+      <option value="messages" <?= $selectedCat === 'messages' ? 'selected' : '' ?>>💬 پیام‌ها و ارتباطات</option>
+      <option value="system" <?= $selectedCat === 'system' ? 'selected' : '' ?>>⚙️ تنظیمات و سیستم</option>
+      <option value="achieves" <?= $selectedCat === 'achieves' ? 'selected' : '' ?>>🎖️ دستاوردها</option>
     </select>
 
     <select name="user_id" onchange="this.form.submit()" class="select" style="width: auto; min-width: 200px; height: 48px; font-weight: bold; font-size: .95rem;">
-      <option value="0">همه‌ی کاربران</option>
+      <option value="0">👤 همه‌ی کاربران</option>
       <?php foreach ($logUsers as $lu): ?>
         <option value="<?= $lu['id'] ?>" <?= $selectedUser === (int)$lu['id'] ? 'selected' : '' ?>>
-          <?= $lu['role'] === 'admin' ? icon('shield',16) : ($lu['role'] === 'advisor' ? icon('shield',16) : icon('graduation',16)) ?>
+          <?= $lu['role'] === 'admin' ? '👑' : ($lu['role'] === 'advisor' ? '🛡️' : '🎓') ?>
           <?= e($lu['full_name']) ?> (<?= e($lu['username']) ?>)
         </option>
       <?php endforeach; ?>
     </select>
 
     <?php if ($selectedCat !== 'all' || $selectedUser !== 0 || $searchQ): ?>
-      <a href="admin/logs.php" class="btn btn-ghost btn-sm" style="color: var(--danger); border-color: var(--danger); height: 48px; font-weight: bold;"><?= icon('x',15) ?> لغو فیلتر</a>
+      <a href="admin/logs.php" class="btn btn-ghost btn-sm" style="color: var(--danger); border-color: var(--danger); height: 48px; font-weight: bold;">✕ لغو فیلتر</a>
     <?php endif; ?>
   </form>
 </div>
@@ -341,15 +341,15 @@ panel_start('مرکز مانیتورینگ و رهگیری فعالیت‌ها',
 
 <!-- Modal پاکسازی لاگ‌ها -->
 <div class="modal-backdrop" id="purgeModal">
-  <div class="modal modal-structured" style="max-width: 520px;">
-    <div class="between modal-sticky-head" style="padding: 20px 26px; background: rgba(217,116,116,0.25); border-bottom: 1px solid var(--danger);">
+  <div class="modal" style="max-width: 520px; padding: 0; overflow: hidden; background: var(--surface);">
+    <div class="between" style="padding: 24px 32px; background: rgba(217,116,116,0.25); border-bottom: 1px solid var(--danger);">
       <h3 style="font-size: 1.35rem; color: var(--danger); font-weight: 900; display: flex; align-items: center; gap: 10px;">
         <?= icon('trash', 26) ?> پاکسازی لاگ‌های قدیمی سیستم
       </h3>
       <button class="modal-close" onclick="closeModal('purgeModal')" style="width: 36px; height: 36px;"><?= icon('close', 18) ?></button>
     </div>
 
-    <form method="post" class="modal-body modal-custom-body grid gap-4">
+    <form method="post" class="modal-custom-body grid gap-4">
       <input type="hidden" name="action" value="purge_logs">
       <?= csrf_field(); ?>
 

@@ -84,8 +84,8 @@
     document.querySelectorAll('.target-chip').forEach(ch => ch.classList.toggle('active', !!ch.querySelector('input')?.checked));
     const el = document.getElementById('targetSummary');
     if (!el) return;
-    if (!fields.length && !grades.length) { el.innerHTML = MI('globe',15) + ' این آزمون برای <b>همه‌ی دانش‌آموزان مجاز</b> منتشر می‌شود.'; return; }
-    el.innerHTML = `${MI('target',14)} مخاطب آزمون: ${fields.length ? '<b>رشته:</b> '+fields.join('، ') : '<b>همه رشته‌ها</b>'} · ${grades.length ? '<b>پایه:</b> '+grades.join('، ') : '<b>همه پایه‌ها</b>'}`;
+    if (!fields.length && !grades.length) { el.innerHTML = '🌍 این آزمون برای <b>همه‌ی دانش‌آموزان مجاز</b> منتشر می‌شود.'; return; }
+    el.innerHTML = `🎯 مخاطب آزمون: ${fields.length ? '<b>رشته:</b> '+fields.join('، ') : '<b>همه رشته‌ها</b>'} · ${grades.length ? '<b>پایه:</b> '+grades.join('، ') : '<b>همه پایه‌ها</b>'}`;
   }
   document.querySelectorAll('input[name="target_fields[]"],input[name="target_grades[]"]').forEach(i=>i.addEventListener('change',()=>{ metaDirty=true; updateTargetSummary(); }));
   document.getElementById('targetAllBtn')?.addEventListener('click',()=>{
@@ -214,8 +214,8 @@
     try {
       const d = await uploadFormData(API, fd, pct => setStatus('saving', 'در حال آپلود… ' + faNum(pct) + '٪'));
       if (d.sheet_items) renderSheetThumbs(d.sheet_items);
-      toast('فایل دفترچه با موفقیت آپلود و اضافه شد ' + MI('edit',15), 'success');
-      setStatus('saved',MI('check',15) + ' آپلود شد');
+      toast('فایل دفترچه با موفقیت آپلود و اضافه شد 📝', 'success');
+      setStatus('saved','✓ آپلود شد');
       goStep(2);
     } catch(err) { toast(err.error || 'خطا در آپلود عکس', 'error'); setStatus('saved','آماده'); }
     e.target.value = '';
@@ -232,7 +232,7 @@
       const d = await api(API, { method: 'POST', body: { action: 'remove_sheet_item', exam_id: examId, sheet_path: path } });
       if (d.sheet_items) renderSheetThumbs(d.sheet_items); else item.remove();
       toast('صفحه حذف شد', 'success');
-      setStatus('saved',MI('check',15) + ' آماده');
+      setStatus('saved','✓ آماده');
     } catch(err) { toast(err.error || 'خطا در حذف', 'error'); setStatus('saved','آماده'); }
   });
 
@@ -270,7 +270,7 @@
         custom_keys: st.custom_keys
       }});
       qsDirty = false;
-      setStatus('saved',MI('check',15) + ' ذخیره خودکار '+faNum(d.saved_at||new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})));
+      setStatus('saved','✓ ذخیره خودکار '+faNum(d.saved_at||new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})));
       return true;
     }catch(e){
       setStatus('saved','ذخیره ناموفق');
@@ -312,8 +312,8 @@
         <div class="qkey-actions" title="کنترل این سوال">
           <button type="button" data-qkey-action="insert-before" title="افزودن سوال قبل از این">+قبل</button>
           <button type="button" data-qkey-action="insert-after" title="افزودن سوال بعد از این">+بعد</button>
-          <button type="button" data-qkey-action="move-up" title="انتقال به بالا"></button>
-          <button type="button" data-qkey-action="move-down" title="انتقال به پایین"></button>
+          <button type="button" data-qkey-action="move-up" title="انتقال به بالا">↑</button>
+          <button type="button" data-qkey-action="move-down" title="انتقال به پایین">↓</button>
           <button type="button" data-qkey-action="clear" title="پاک کردن پاسخ">پاک</button>
           <button type="button" class="danger" data-qkey-action="delete" title="حذف سوال">حذف</button>
         </div>
@@ -336,8 +336,8 @@
         <div class="qkey-actions" title="کنترل این سوال">
           <button type="button" data-qkey-action="insert-before" title="افزودن سوال قبل از این">+قبل</button>
           <button type="button" data-qkey-action="insert-after" title="افزودن سوال بعد از این">+بعد</button>
-          <button type="button" data-qkey-action="move-up" title="انتقال به بالا"></button>
-          <button type="button" data-qkey-action="move-down" title="انتقال به پایین"></button>
+          <button type="button" data-qkey-action="move-up" title="انتقال به بالا">↑</button>
+          <button type="button" data-qkey-action="move-down" title="انتقال به پایین">↓</button>
           <button type="button" data-qkey-action="clear" title="پاک کردن پاسخ">پاک</button>
           <button type="button" class="danger" data-qkey-action="delete" title="حذف سوال">حذف</button>
         </div>`;
@@ -474,7 +474,7 @@
           item.insertAdjacentHTML('afterbegin','<span class="cancelled-badge-q">خط‌خورده</span>');
         }
         item.querySelectorAll('.bubble-btn').forEach(b => { b.classList.remove('active'); b.disabled = true; });
-        toast('سوال خط خورد ' + MI('check',15),'success',1500);
+        toast('سوال خط خورد ✓','success',1500);
       }
       updateBubbleState();
       return;
@@ -531,7 +531,7 @@
         custom_keys: st.custom_keys
       }});
       qsDirty = false;
-      toast(`آزمون ساخته شد — ${faNum(d.q_count)} سوال فعال، ${faNum((d.inserted||0) - (d.q_count||0))} خط‌خورده ${MI('clipboard',15)}`,'success', 2600);
+      toast(`آزمون ساخته شد — ${faNum(d.q_count)} سوال فعال، ${faNum((d.inserted||0) - (d.q_count||0))} خط‌خورده 🎉`,'success', 2600);
       setTimeout(()=>{ location.href = location.pathname+'?id='+examId+'&step=2&mode=quick_sheet&saved=1'; }, 750);
     }catch(err){
       console.error('[quick_sheet_generate]', err);
@@ -637,7 +637,7 @@
     setStatus('saving','در حال ذخیره…');
     try{
       await api(API,{method:'POST',body:{action:'autosave',exam_id:examId,questions:payload}});
-      dirty.clear(); setStatus('saved',MI('check',15) + ' ذخیره شد · '+faNum(new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})));
+      dirty.clear(); setStatus('saved','✓ ذخیره شد · '+faNum(new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})));
     }catch(e){ setStatus('saved','ذخیره ناموفق'); }
   }
   setInterval(autosave, 5000);
@@ -785,8 +785,8 @@
     try{
       const d=await api(API,{method:'POST',body:{action:'set_status',exam_id:examId,status:next}});
       this.dataset.status=d.status;
-      if(d.status==='published'){ this.innerHTML=MI('check',15) + ' لغو انتشار'; toast('آزمون به‌طور نهایی منتشر شد ' + MI('rocket',15),'success'); }
-      else { this.innerHTML=MI('rocket',15) + ' انتشار نهایی آزمون'; toast('آزمون به حالت پیش‌نویس بازگشت','info'); }
+      if(d.status==='published'){ this.innerHTML='✓ لغو انتشار'; toast('آزمون به‌طور نهایی منتشر شد 🚀','success'); }
+      else { this.innerHTML='🚀 انتشار نهایی آزمون'; toast('آزمون به حالت پیش‌نویس بازگشت','info'); }
     }catch(err){ toast(err.error||'خطا در انتشار','error'); }
   });
 

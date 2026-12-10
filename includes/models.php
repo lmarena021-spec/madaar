@@ -3,7 +3,6 @@
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
-require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/planner_settings.php';
 
 
@@ -15,20 +14,16 @@ const TASK_STATUS_LABELS = [
     'missed'  => 'عدم اجرا',
 ];
 const TASK_FEELINGS = [
-    'great' => ['face'=>'happy','label'=>'عالی'],
-    'good'  => ['face'=>'ok','label'=>'خوب'],
-    'hard'  => ['face'=>'hard','label'=>'سخت بود'],
-    'tired' => ['face'=>'tired','label'=>'خسته‌کننده'],
-    'bad'   => ['face'=>'bad','label'=>'بد/نامفهوم'],
+    'great' => ['emoji'=>'😄','label'=>'عالی'],
+    'good'  => ['emoji'=>'🙂','label'=>'خوب'],
+    'hard'  => ['emoji'=>'😵‍💫','label'=>'سخت بود'],
+    'tired' => ['emoji'=>'😴','label'=>'خسته‌کننده'],
+    'bad'   => ['emoji'=>'😣','label'=>'بد/نامفهوم'],
 ];
 function task_status_schema_ready(): bool
 {
     static $ready = null;
     if ($ready !== null) return $ready;
-    // این بررسی ساختار جدول در هر درخواست یک SHOW COLUMNS می‌زند؛ نتیجه‌اش
-    // یک ساعت کش می‌شود تا ناوبری پنل سبک بماند.
-    $stamp = sys_get_temp_dir() . '/madar_task_schema.ok';
-    if (is_file($stamp) && (time() - (int)@filemtime($stamp)) < 3600) return $ready = true;
     try {
         $cols = [];
         foreach (db()->query('SHOW COLUMNS FROM tasks')->fetchAll() as $c) $cols[$c['Field']] = true;
@@ -50,7 +45,6 @@ function task_status_schema_ready(): bool
         } catch (Throwable $e) {}
         // تبدیل داده‌های قدیمی: تیک‌های قبلی = کامل، بقیه = در انتظار
         db()->exec("UPDATE tasks SET completion_status=IF(is_done=1,'full','pending') WHERE completion_status IS NULL OR completion_status='' ");
-        @touch($stamp);
         return $ready = true;
     } catch (Throwable $e) { return $ready = false; }
 }
@@ -65,8 +59,7 @@ function score_display($v): string
 {
     $f = (float)$v;
     if (abs($f - round($f)) < 0.001) return (string)(int)round($f);
-    // ممیز فارسی، نه نقطهٔ لاتین — «۰٫۵» درست است، «۰.۵» نه.
-    return str_replace('.', '٫', rtrim(rtrim(number_format($f, 1, '.', ''), '0'), '.'));
+    return rtrim(rtrim(number_format($f, 1, '.', ''), '0'), '.');
 }
 
 function task_score_sql(string $alias='t'): string
@@ -97,16 +90,7 @@ function is_feeling_task(string $type): bool
 }
 function feeling_info(?string $key): ?array
 {
-    if (!$key || !isset(TASK_FEELINGS[$key])) return null;
-    $f = TASK_FEELINGS[$key];
-    // آیکون در زمان اجرا ساخته می‌شود؛ ثابت‌ها فقط دادهٔ خام نگه می‌دارند.
-    $f['emoji'] = match ($key) {
-        'great', 'good' => icon('smile', 16),
-        'hard'          => mood_face_icon('dizzy', 16),
-        'tired'         => mood_face_icon('tired', 16),
-        default         => mood_face_icon('bad', 16),
-    };
-    return $f;
+    return $key && isset(TASK_FEELINGS[$key]) ? TASK_FEELINGS[$key] : null;
 }
 
 function task_effective_start_sql(string $planAlias='p', string $userAlias='u'): string
@@ -120,21 +104,10 @@ function task_effective_condition_sql(string $taskAlias='t', string $planAlias='
     return "DATE_ADD({$planAlias}.week_start, INTERVAL {$taskAlias}.day_index DAY) >= " . task_effective_start_sql($planAlias, $userAlias);
 }
 
-/** تسک‌های روزهای گذشته که هنوز ثبت نشده‌اند، خودکار قرمز می‌شوند.
- *  این تابع در هر بازدید صفحه صدا زده می‌شود و دو UPDATE جوین سنگین دارد؛
- *  پس نتیجه‌اش کوتاه‌مدت کش می‌شود تا ناوبری سریع بماند. */
+/** تسک‌های روزهای گذشته که هنوز ثبت نشده‌اند، خودکار قرمز می‌شوند. */
 function auto_mark_missed_tasks(?int $studentId = null): int
 {
     if (!task_status_schema_ready()) return 0;
-
-    // یک‌بار در هر ۵ دقیقه برای هر دانش‌آموز کافی است؛ وضعیت قرمز روزانه تغییر می‌کند.
-    $bucket = (int)floor(time() / 300);
-    $cacheKey = 'ammt_' . ($studentId ?? 'all') . '_' . $bucket;
-    if (!empty($GLOBALS['__ammt'][$cacheKey])) return 0;
-    if (function_exists('apcu_fetch') && apcu_fetch($cacheKey)) { $GLOBALS['__ammt'][$cacheKey] = true; return 0; }
-    $marker = sys_get_temp_dir() . '/madar_' . md5($cacheKey) . '.flag';
-    if (is_file($marker) && (time() - (int)@filemtime($marker)) < 300) { $GLOBALS['__ammt'][$cacheKey] = true; return 0; }
-
     $effective = task_effective_condition_sql('t','p','u');
 
     // ترمیم داده‌های قبلی: اگر تسکی قبل از تاریخ واقعی دسترسی/انتشار، خودکار قرمز شده باشد، به pending برگردد.
@@ -161,16 +134,13 @@ function auto_mark_missed_tasks(?int $studentId = null): int
     $params = [];
     if ($studentId !== null) { $sql .= ' AND t.student_id=?'; $params[] = $studentId; }
     $st = db()->prepare($sql); $st->execute($params);
-    $GLOBALS['__ammt'][$cacheKey] = true;
-    if (function_exists('apcu_store')) { @apcu_store($cacheKey, 1, 300); }
-    @touch($marker);
     return $st->rowCount();
 }
 function task_status_badge(array $t): string
 {
     $s = task_status($t);
     $label = TASK_STATUS_LABELS[$s] ?? $s;
-    $icon = ['full'=>icon('check',15),'partial'=>icon('circle',12),'missed'=>'×','pending'=>'…'][$s] ?? '…';
+    $icon = ['full'=>'✓','partial'=>'●','missed'=>'×','pending'=>'…'][$s] ?? '…';
     return '<span class="task-status-badge ts-'.$s.'"><b>'.$icon.'</b> '.e($label).'</span>';
 }
 
@@ -234,45 +204,16 @@ function advisor_students(int $advisorId, ?string $status = null, string $q = ''
     if ($status) { $sql .= ' AND u.status=?'; $params[] = $status; }
     if ($q !== '') { $sql .= ' AND (u.full_name LIKE ? OR u.username LIKE ?)'; $params[] = "%$q%"; $params[] = "%$q%"; }
     $sql .= ' ORDER BY FIELD(u.status,"pending","active","suspended"), u.created_at DESC';
-    // نتیجه به مدت ۳۰ ثانیه در apcu کش می‌شود: صفحه‌ی دانش‌آموزان برای هر ردیف
-    // ۵ ساب‌کوئری دارد و همین صفحه مدام باز می‌شود.
-    $cacheKey = 'adv_students_' . md5($sql . '|' . implode(',', $params));
-    if (function_exists('apcu_fetch')) {
-        $hit = apcu_fetch($cacheKey, $ok);
-        if ($ok && is_array($hit)) return $hit;
-    }
     $st = db()->prepare($sql);
     $st->execute($params);
-    $rows = $st->fetchAll();
-    if (function_exists('apcu_store')) { @apcu_store($cacheKey, $rows, 30); }
-    return $rows;
-}
-
-/** بعد از هر تغییر روی دانش‌آموزان/تسک‌ها کش لیست را پاک کنید. */
-function advisor_students_flush(): void
-{
-    if (function_exists('apcu_clear_cache') && class_exists('APCUIterator')) {
-        try { foreach (new APCUIterator('/^adv_students_/') as $item) { apcu_delete($item['key']); } } catch (Throwable $e) {}
-    }
+    return $st->fetchAll();
 }
 
 function get_user(int $id): ?array
 {
-    // یک صفحه چند بار همان کاربر را می‌پرسد. این کش فقط تا پایان همین
-    // درخواست زنده است (نه بیشتر) و با get_user_flush() باطل می‌شود.
-    if (array_key_exists($id, $GLOBALS['__get_user_memo'] ?? [])) return $GLOBALS['__get_user_memo'][$id];
     $st = db()->prepare('SELECT * FROM users WHERE id=? LIMIT 1');
     $st->execute([$id]);
-    $row = $st->fetch();
-    $GLOBALS['__get_user_memo'][$id] = ($row ?: null);
-    return $GLOBALS['__get_user_memo'][$id];
-}
-
-/** بعد از هر UPDATE/DELETE روی users صدا بزنید. */
-function get_user_flush(?int $id = null): void
-{
-    if ($id === null) { $GLOBALS['__get_user_memo'] = []; return; }
-    unset($GLOBALS['__get_user_memo'][$id]);
+    return $st->fetch() ?: null;
 }
 
 /* ---------- آمار مشاور ---------- */
@@ -299,16 +240,21 @@ function advisor_stats(int $advisorId): array
         }
     }
 
-    // آمار با فیلتر دسترسی — سه شمارش در یک رفت‌وبرگشت
-    $st = $pdo->prepare("SELECT COUNT(*) total,
-            COALESCE(SUM(CASE WHEN status='active'  THEN 1 ELSE 0 END),0) active,
-            COALESCE(SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END),0) pending
-        FROM users WHERE $where");
+    // آمار با فیلتر دسترسی
+    $totalSql = "SELECT COUNT(*) FROM users WHERE $where";
+    $st = $pdo->prepare($totalSql);
     $st->execute($params);
-    $counts = $st->fetch() ?: ['total'=>0,'active'=>0,'pending'=>0];
-    $total   = (int)$counts['total'];
-    $active  = (int)$counts['active'];
-    $pending = (int)$counts['pending'];
+    $total = (int)$st->fetchColumn();
+
+    $activeSql = "SELECT COUNT(*) FROM users WHERE $where AND status='active'";
+    $st = $pdo->prepare($activeSql);
+    $st->execute($params);
+    $active = (int)$st->fetchColumn();
+
+    $pendingSql = "SELECT COUNT(*) FROM users WHERE $where AND status='pending'";
+    $st = $pdo->prepare($pendingSql);
+    $st->execute($params);
+    $pending = (int)$st->fetchColumn();
 
     // تسک‌ها فقط برای دانش‌آموزان قابل دسترسی
     $studentIds = [];
@@ -348,25 +294,9 @@ function find_or_create_plan(int $studentId, int $advisorId, string $weekStart):
 
 function plan_tasks(int $planId): array
 {
-    // در هر درخواست یک‌بار خوانده می‌شود؛ گرید/پیشرفت/شمارش‌ها از همین کش می‌خورند.
-    static $cache = [], $version = [];
-    $v = (int)($GLOBALS['__plan_tasks_version'][$planId] ?? 0);
-    if (($version[$planId] ?? -1) === $v && array_key_exists($planId, $cache)) return $cache[$planId];
     $st = db()->prepare('SELECT * FROM tasks WHERE plan_id=? ORDER BY day_index, unit_index, sort_order, id');
     $st->execute([$planId]);
-    $cache[$planId] = $st->fetchAll();
-    $version[$planId] = $v;
-    return $cache[$planId];
-}
-
-/** کش plan_tasks را پس از هر نوشتن روی تسک‌ها باطل می‌کند. */
-function plan_tasks_flush(?int $planId = null): void
-{
-    if ($planId === null) {
-        $GLOBALS['__plan_tasks_version'] = [];
-        return;
-    }
-    $GLOBALS['__plan_tasks_version'][$planId] = (int)($GLOBALS['__plan_tasks_version'][$planId] ?? 0) + 1;
+    return $st->fetchAll();
 }
 
 /** تسک‌ها به‌صورت گرید [day][unit] = [tasks] */
@@ -536,18 +466,15 @@ function user_mood_schema_ready(): bool
 
 /* ======================= mood ======================= */
 const MOODS = [
-  'happy'    => ['face'=>'happy','label'=>'عالی','color'=>'#5fae7b'],
-  'ok'       => ['face'=>'ok','label'=>'خوب','color'=>'#8aa791'],
-  'meh'      => ['face'=>'meh','label'=>'معمولی','color'=>'#cbac80'],
-  'tired'    => ['face'=>'tired','label'=>'خسته','color'=>'#d9b25f'],
-  'stressed' => ['face'=>'bad','label'=>'پراسترس','color'=>'#d97474'],
+  'happy'    => ['emoji'=>'😄','label'=>'عالی','color'=>'#5fae7b'],
+  'ok'       => ['emoji'=>'🙂','label'=>'خوب','color'=>'#8aa791'],
+  'meh'      => ['emoji'=>'😐','label'=>'معمولی','color'=>'#cbac80'],
+  'tired'    => ['emoji'=>'😴','label'=>'خسته','color'=>'#d9b25f'],
+  'stressed' => ['emoji'=>'😣','label'=>'پراسترس','color'=>'#d97474'],
 ];
 function mood_info(?string $key): ?array
 {
-    if (!$key || !isset(MOODS[$key])) return null;
-    $m = MOODS[$key];
-    $m['emoji'] = mood_face_icon($m['face'] ?? 'ok', 16);
-    return $m;
+    return $key && isset(MOODS[$key]) ? MOODS[$key] : null;
 }
 function current_mood_info(array $user): ?array
 {
@@ -592,7 +519,7 @@ function award_achievement(int $studentId, int $achId, ?int $by = null): bool
     $ins->execute([$studentId, $achId, $by]);
     $a = db()->prepare('SELECT title FROM achievements WHERE id=?'); $a->execute([$achId]);
     $title = (string)$a->fetchColumn();
-    notify($studentId, 'دستاورد جدید! ' . icon('trophy',16), 'نشان «' . $title . '» را کسب کردی.', 'trophy', 'student/achievements.php');
+    notify($studentId, 'دستاورد جدید! 🏆', 'نشان «' . $title . '» را کسب کردی.', 'trophy', 'student/achievements.php');
     return true;
 }
 

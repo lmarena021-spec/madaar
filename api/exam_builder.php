@@ -316,7 +316,7 @@ case 'set_status': {
         $stStud = db()->prepare("SELECT id FROM users WHERE $where");
         $stStud->execute($params);
         $studs = $stStud->fetchAll();
-        foreach ($studs as $s) notify((int)$s['id'],'آزمون جدید منتشر شد ' . icon('edit',16), $e['title'], 'clipboard', 'student/exams.php');
+        foreach ($studs as $s) notify((int)$s['id'],'آزمون جدید منتشر شد 📝', $e['title'], 'clipboard', 'student/exams.php');
     }
     json_out(['ok'=>true,'status'=>$status]);
 }
@@ -368,7 +368,7 @@ case 'reset_attempt': {
     $studentId = (int)($stAtt->fetchColumn() ?: 0);
     db()->prepare('DELETE FROM exam_attempts WHERE id=? AND exam_id=?')->execute([$attemptId, $examId]);
     if ($studentId) {
-        notify($studentId, 'آزمون برای شرکت مجدد باز شد ' . icon('refresh',16), 'مشاور پاسخ‌برگ قبلی آزمون «'.$examObj['title'].'» را پاک کرد؛ می‌توانی دوباره آزمون بدهی.', 'clipboard', 'student/exams.php');
+        notify($studentId, 'آزمون برای شرکت مجدد باز شد 🔄', 'مشاور پاسخ‌برگ قبلی آزمون «'.$examObj['title'].'» را پاک کرد؛ می‌توانی دوباره آزمون بدهی.', 'clipboard', 'student/exams.php');
     }
     json_out(['ok'=>true]);
 }

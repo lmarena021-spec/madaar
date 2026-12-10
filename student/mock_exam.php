@@ -18,7 +18,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div style="flex:1;min-width:0">
     <span class="badge badge-gold"><?= icon('target',15) ?> تحلیل آزمون بیرونی</span>
     <h2>تحلیل آزمون آزمایشی/کنکور</h2>
-    <p>نتیجهٔ آزمون‌های آزمایشی و کنکورت را وارد کن تا کارنامه و روند پیشرفتت ثبت شود.</p>
+    <p>نتیجه آزمون‌های قلمچی، سنجش، گزینه‌دو، ماز یا کنکور را وارد کن تا مَدار تحلیل هوشمند و برنامه اقدام بدهد.</p>
   </div>
   <div class="mock-hero-actions">
     <?php if($r): ?><a target="_blank" class="btn btn-gold" href="<?= url('student/mock_exam_pdf.php?id='.(int)$r['id']) ?>"><?= icon('clipboard',16) ?> خروجی PDF</a><?php endif; ?>
@@ -31,7 +31,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div class="ma-head">
     <div class="ma-score"><?= fa_num($an['overall']) ?>٪</div>
     <div class="ma-head-info">
-      <b>کارنامهٔ آزمون</b>
+      <b>تحلیل هوشمند مَدار <span class="badge badge-gold">بتا</span></b>
       <span><?= e($an['overall_label']) ?></span>
     </div>
   </div>
@@ -70,48 +70,48 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <h3><?= icon('edit',18) ?> اطلاعات کلی آزمون</h3>
   <div class="grid gap-3 grid-4">
     <div class="field">
-      <label><span class="ic"></span> کجا آزمون دادی؟</label>
+      <label><span class="ic">🏛</span> کجا آزمون دادی؟</label>
       <select class="select" name="provider">
         <?php foreach(MOCK_PROVIDERS as $p): ?><option <?= ($r['provider']??'')===$p?'selected':'' ?>><?= e($p) ?></option><?php endforeach; ?>
       </select>
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('clipboard',16) ?></span> نام آزمون</label>
+      <label><span class="ic">📋</span> نام آزمون</label>
       <input class="input" name="exam_title" value="<?= e($r['exam_title']??'') ?>" placeholder="مثلاً جامع ۲۷ تیر">
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('calendar',16) ?></span> تاریخ آزمون</label>
+      <label><span class="ic">📅</span> تاریخ آزمون</label>
       <input class="input" type="date" name="exam_date" value="<?= e($r['exam_date']??date('Y-m-d')) ?>">
     </div>
     <div class="field">
-      <label><span class="ic"></span> اگر سایر، نام محل</label>
+      <label><span class="ic">🏫</span> اگر سایر، نام محل</label>
       <input class="input" name="provider_other" value="<?= e($r['provider_other']??'') ?>" placeholder="نام موسسه/مدرسه">
     </div>
   </div>
 
   <div class="grid gap-3 grid-6">
     <div class="field">
-      <label><span class="ic"><?= icon('target',16) ?></span> تراز / نمره کل</label>
+      <label><span class="ic">🎯</span> تراز / نمره کل</label>
       <input class="input" inputmode="numeric" name="total_score" value="<?= e((string)($r['total_score']??'')) ?>" placeholder="مثلاً ۶۸۵۰">
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('bar',16) ?></span> درصد کل</label>
+      <label><span class="ic">📊</span> درصد کل</label>
       <input class="input" inputmode="numeric" name="total_percent" value="<?= e((string)($r['total_percent']??'')) ?>" placeholder="۰ تا ۱۰۰">
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('trophy',16) ?></span> رتبه</label>
+      <label><span class="ic">🏆</span> رتبه</label>
       <input class="input" inputmode="numeric" name="rank_in_exam" value="<?= e((string)($r['rank_in_exam']??'')) ?>" placeholder="مثلاً ۱۲۴۰">
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('users',16) ?></span> تعداد شرکت‌کننده</label>
+      <label><span class="ic">👥</span> تعداد شرکت‌کننده</label>
       <input class="input" inputmode="numeric" name="participants" value="<?= e((string)($r['participants']??'')) ?>" placeholder="مثلاً ۱۸۵۰۰">
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('edit',16) ?></span> تعداد کل سوالات</label>
+      <label><span class="ic">📝</span> تعداد کل سوالات</label>
       <input class="input" inputmode="numeric" name="total_questions" value="<?= e((string)($r['total_questions']??'')) ?>" placeholder="مثلاً ۱۲۰">
     </div>
     <div class="field">
-      <label><span class="ic"></span> هدف/تراز مورد انتظار</label>
+      <label><span class="ic">🎖</span> هدف/تراز مورد انتظار</label>
       <input class="input" inputmode="numeric" name="target_score" value="<?= e((string)($r['target_score']??'')) ?>" placeholder="مثلاً ۷۲۰۰">
     </div>
   </div>
@@ -130,7 +130,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
         <button type="button" class="ms-delete" data-del-row aria-label="حذف">×</button>
 
         <div class="ms-field" style="grid-column:1 / -1">
-          <label><span class="ic"><?= icon('book',16) ?></span> نام درس</label>
+          <label><span class="ic">📚</span> نام درس</label>
           <input class="input" name="subjects[<?= $i ?>][name]" value="<?= e($sname) ?>" placeholder="مثلاً: ریاضی، فیزیک، شیمی، زیست">
         </div>
 
@@ -144,19 +144,19 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
         </div>
 
         <div class="ms-field">
-          <label><span class="ic"><?= icon('check-circle',16) ?></span> درست</label>
+          <label><span class="ic">✅</span> درست</label>
           <input class="input" inputmode="numeric" name="subjects[<?= $i ?>][correct]" value="<?= e((string)($s['correct']??'')) ?>" placeholder="مثلاً ۸">
         </div>
         <div class="ms-field">
-          <label><span class="ic"><?= icon('x',15) ?></span> غلط</label>
+          <label><span class="ic">❌</span> غلط</label>
           <input class="input" inputmode="numeric" name="subjects[<?= $i ?>][wrong]" value="<?= e((string)($s['wrong']??'')) ?>" placeholder="مثلاً ۴">
         </div>
         <div class="ms-field">
-          <label><span class="ic"></span> نزده</label>
+          <label><span class="ic">⭕</span> نزده</label>
           <input class="input" inputmode="numeric" name="subjects[<?= $i ?>][blank]" value="<?= e((string)($s['blank']??'')) ?>" placeholder="مثلاً ۲">
         </div>
         <div class="ms-field">
-          <label><span class="ic"><?= icon('chart',16) ?></span> درصد</label>
+          <label><span class="ic">📈</span> درصد</label>
           <input class="input" inputmode="numeric" name="subjects[<?= $i ?>][percent]" value="<?= e((string)($s['percent']??'')) ?>" placeholder="۰ تا ۱۰۰">
         </div>
         <div class="ms-field">
@@ -164,12 +164,12 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
           <input class="input" inputmode="numeric" name="subjects[<?= $i ?>][time_min]" value="<?= e((string)($s['time_min']??'')) ?>" placeholder="مثلاً ۲۵">
         </div>
         <div class="ms-field">
-          <label><span class="ic"></span> رتبه در درس</label>
+          <label><span class="ic">🏅</span> رتبه در درس</label>
           <input class="input" inputmode="numeric" name="subjects[<?= $i ?>][rank]" value="<?= e((string)($s['rank']??'')) ?>" placeholder="اختیاری">
         </div>
 
         <div class="ms-field wide">
-          <label><span class="ic"><?= icon('edit',16) ?></span> یادداشت / علت افت</label>
+          <label><span class="ic">📝</span> یادداشت / علت افت</label>
           <input class="input" name="subjects[<?= $i ?>][note]" value="<?= e($s['note']??'') ?>" placeholder="مثلاً: زمان کم آوردم، مفهوم تعادل را بلد نبودم">
         </div>
       </div>
@@ -181,25 +181,25 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <div class="mock-issues-box">
     <div style="flex:1;min-width:220px">
       <b>برای تحلیل دقیق، سوال‌هایی که غلط زدی یا نزدی را ثبت کن.</b>
-      <span>علت هر سوال کمک می‌کند بفهمی مشکل اصلی در مفهوم، زمان، بی‌دقتی یا استراتژی بوده است.</span>
+      <span>علت هر سوال باعث می‌شود تحلیل هوشمند مَدار بفهمد مشکل اصلی تو مفهوم، زمان، بی‌دقتی یا استراتژی بوده.</span>
     </div>
     <button type="button" class="btn btn-gold" id="openIssueModal" style="min-height:46px"><?= icon('plus',16) ?> ثبت علت سوال‌ها</button>
   </div>
   <div id="issuesPreview" class="issues-preview"></div>
   <div id="issuesHiddenFields"></div>
 
-  <h3><?= icon('target',18) ?> رفتار آزمونی و خودارزیابی</h3>
+  <h3><?= icon('sparkles',18) ?> رفتار آزمونی و خودارزیابی</h3>
   <div class="grid gap-3 grid-4">
     <div class="field">
-      <label><span class="ic"></span> خواب شب قبل (ساعت)</label>
+      <label><span class="ic">😴</span> خواب شب قبل (ساعت)</label>
       <input class="input" inputmode="numeric" name="sleep_hours" value="<?= e((string)($beh['sleep_hours']??'')) ?>" placeholder="مثلاً ۷">
     </div>
     <div class="field">
-      <label><span class="ic"></span> استرس (۱ تا ۱۰)</label>
+      <label><span class="ic">😰</span> استرس (۱ تا ۱۰)</label>
       <input class="input" inputmode="numeric" name="stress_score" value="<?= e((string)($beh['stress_score']??'')) ?>" placeholder="مثلاً ۵">
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('target',16) ?></span> تمرکز (۱ تا ۱۰)</label>
+      <label><span class="ic">🎯</span> تمرکز (۱ تا ۱۰)</label>
       <input class="input" inputmode="numeric" name="focus_score" value="<?= e((string)($beh['focus_score']??'')) ?>" placeholder="مثلاً ۷">
     </div>
     <div class="field">
@@ -215,32 +215,32 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
 
   <div class="grid gap-3 grid-2">
     <div class="field">
-      <label><span class="ic"><?= icon('search',16) ?></span> علت اصلی نتیجه</label>
+      <label><span class="ic">🔍</span> علت اصلی نتیجه</label>
       <textarea class="input" name="main_cause" rows="3" placeholder="چه چیزی بیشترین تأثیر را در نتیجه‌ی این آزمون داشت؟"><?= e($beh['main_cause']??'') ?></textarea>
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('repeat',16) ?></span> الگوی غلط‌ها</label>
+      <label><span class="ic">🔁</span> الگوی غلط‌ها</label>
       <textarea class="input" name="mistake_pattern" rows="3" placeholder="الگوی تکرارشونده در غلط‌هایت چیست؟"><?= e($beh['mistake_pattern']??'') ?></textarea>
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('star',16) ?></span> بهترین کار در آزمون</label>
+      <label><span class="ic">🌟</span> بهترین کار در آزمون</label>
       <textarea class="input" name="best_action" rows="3" placeholder="کدام تصمیم/استراتژی در آزمون جواب داد؟"><?= e($beh['best_action']??'') ?></textarea>
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('alert-circle',16) ?></span> بدترین اشتباه آزمون</label>
+      <label><span class="ic">⚠️</span> بدترین اشتباه آزمون</label>
       <textarea class="input" name="worst_action" rows="3" placeholder="کدام تصمیم/اشتباه آزمون را خراب کرد؟"><?= e($beh['worst_action']??'') ?></textarea>
     </div>
     <div class="field">
-      <label><span class="ic"><?= icon('rocket',16) ?></span> استراتژی آزمون بعدی</label>
+      <label><span class="ic">🚀</span> استراتژی آزمون بعدی</label>
       <textarea class="input" name="next_strategy" rows="3" placeholder="برای آزمون بعدی چه تغییری می‌دهی؟"><?= e($beh['next_strategy']??'') ?></textarea>
     </div>
     <div class="field">
-      <label><span class="ic"></span> یادداشت آزاد</label>
+      <label><span class="ic">📓</span> یادداشت آزاد</label>
       <textarea class="input" name="student_note" rows="3" placeholder="هر نکته‌ای که می‌خواهی ثبت کن"><?= e($r['student_note']??'') ?></textarea>
     </div>
   </div>
 
-  <button class="btn btn-gold btn-lg btn-block" style="font-weight:900;min-height:54px"><?= icon('check',18) ?> ثبت کارنامه</button>
+  <button class="btn btn-gold btn-lg btn-block" style="font-weight:900;min-height:54px"><?= icon('check',18) ?> ثبت و ساخت تحلیل هوشمند</button>
 </form>
 
 <div class="panel mt-4">
@@ -277,7 +277,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
     </div>
 
     <details class="issue-fast-details">
-      <summary><?= icon('target',16) ?> ورود سریع چند سوال باهم</summary>
+      <summary><?= icon('sparkles',16) ?> ورود سریع چند سوال باهم</summary>
       <div class="issue-fast-entry">
         <div class="field">
           <label>سوال‌های غلط <small class="muted">با کاما/فاصله جدا کن</small></label>
@@ -341,22 +341,22 @@ function issueRowHtml(x={},i=0){
   return `<div class="issue-row" data-i="${i}">
     <button type="button" class="if-delete" data-del-issue aria-label="حذف">×</button>
     <div class="if-field">
-      <label> شماره سوال</label>
+      <label>🔢 شماره سوال</label>
       <input class="input" inputmode="numeric" data-issue="question_number" value="${htmlAttr(x.question_number)}" placeholder="مثلاً ۱۲">
     </div>
     <div class="if-field">
-      <label><?= icon('book',16) ?> درس</label>
+      <label>📚 درس</label>
       <select class="select" data-issue="subject"><option value="">انتخاب درس</option>${subs.map(s=>`<option ${x.subject===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
     <div class="if-field">
-      <label><?= icon('flag',15) ?> وضعیت</label>
+      <label>📌 وضعیت</label>
       <select class="select" data-issue="type">
-        <option value="wrong" ${x.type==='wrong'?'selected':''}>غلط <?= icon('x',15) ?></option>
-        <option value="blank" ${x.type==='blank'?'selected':''}>نزده <?= icon('circle',12) ?></option>
+        <option value="wrong" ${x.type==='wrong'?'selected':''}>غلط ✗</option>
+        <option value="blank" ${x.type==='blank'?'selected':''}>نزده ○</option>
       </select>
     </div>
     <div class="if-field">
-      <label><?= icon('search',16) ?> علت</label>
+      <label>🔍 علت</label>
       <select class="select" data-issue="reason">
         <option value="unknown" ${x.reason==='unknown'?'selected':''}>انتخاب کن</option>
         <option value="concept" ${x.reason==='concept'?'selected':''}>ضعف مفهومی</option>
@@ -368,7 +368,7 @@ function issueRowHtml(x={},i=0){
       </select>
     </div>
     <div class="if-field wide">
-      <label><?= icon('message',16) ?> توضیح کوتاه</label>
+      <label>💬 توضیح کوتاه</label>
       <input class="input" data-issue="note" value="${htmlAttr(x.note)}" placeholder="اختیاری: مثلاً علامت منفی را جا انداختم">
     </div>
   </div>`;
@@ -491,7 +491,7 @@ document.getElementById('saveIssuesBtn')?.addEventListener('click',()=>{
   collectIssues();
   document.getElementById('issueModal').classList.remove('open');
   document.body.style.overflow='';
-  toast('علت‌ها ثبت شد <?= icon('check-circle',16) ?>','success');
+  toast('علت‌ها ثبت شد ✅','success');
 });
 
 document.addEventListener('click',e=>{
@@ -515,7 +515,7 @@ document.getElementById('addSubjectRow')?.addEventListener('click',()=>{
     <div class="mock-subject-row" data-row-i="${rowI}">
       <button type="button" class="ms-delete" data-del-row aria-label="حذف">×</button>
       <div class="ms-field" style="grid-column:1 / -1">
-        <label><?= icon('book',16) ?> نام درس</label>
+        <label>📚 نام درس</label>
         <input class="input" name="subjects[${rowI}][name]" placeholder="مثلاً: ریاضی">
       </div>
       <div class="ms-field">
@@ -527,19 +527,19 @@ document.getElementById('addSubjectRow')?.addEventListener('click',()=>{
         <input class="input" inputmode="numeric" name="subjects[${rowI}][q_to]" placeholder="۳۰">
       </div>
       <div class="ms-field">
-        <label><?= icon('check-circle',16) ?> درست</label>
+        <label>✅ درست</label>
         <input class="input" inputmode="numeric" name="subjects[${rowI}][correct]" placeholder="مثلاً ۸">
       </div>
       <div class="ms-field">
-        <label><?= icon('x',15) ?> غلط</label>
+        <label>❌ غلط</label>
         <input class="input" inputmode="numeric" name="subjects[${rowI}][wrong]" placeholder="مثلاً ۴">
       </div>
       <div class="ms-field">
-        <label> نزده</label>
+        <label>⭕ نزده</label>
         <input class="input" inputmode="numeric" name="subjects[${rowI}][blank]" placeholder="مثلاً ۲">
       </div>
       <div class="ms-field">
-        <label><?= icon('chart',16) ?> درصد</label>
+        <label>📈 درصد</label>
         <input class="input" inputmode="numeric" name="subjects[${rowI}][percent]" placeholder="۰ تا ۱۰۰">
       </div>
       <div class="ms-field">
@@ -547,17 +547,17 @@ document.getElementById('addSubjectRow')?.addEventListener('click',()=>{
         <input class="input" inputmode="numeric" name="subjects[${rowI}][time_min]" placeholder="مثلاً ۲۵">
       </div>
       <div class="ms-field">
-        <label> رتبه در درس</label>
+        <label>🏅 رتبه در درس</label>
         <input class="input" inputmode="numeric" name="subjects[${rowI}][rank]" placeholder="اختیاری">
       </div>
       <div class="ms-field wide">
-        <label><?= icon('edit',16) ?> یادداشت</label>
+        <label>📝 یادداشت</label>
         <input class="input" name="subjects[${rowI}][note]" placeholder="علت افت یا نکته">
       </div>
     </div>
   `);
   rowI++;
-  toast('درس جدید اضافه شد <?= icon('check-circle',16) ?>','success');
+  toast('درس جدید اضافه شد ✅','success');
 });
 
 // Fill sample

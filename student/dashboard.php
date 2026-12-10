@@ -41,77 +41,100 @@ try {
     error_log($e->getMessage());
 }
 
+// جلسات آنلاین فعال
+require_once __DIR__ . '/../includes/online_sessions.php';
+online_sessions_schema_ready();
+$liveOnlineSessions = [];
+try {
+    $stmt = db()->prepare('SELECT s.*, u.full_name advisor_name FROM online_sessions s
+        JOIN session_participants p ON p.session_id=s.id AND p.student_id=?
+        JOIN users u ON u.id=s.advisor_id
+        WHERE s.status="live"
+        ORDER BY s.started_at DESC LIMIT 5');
+    $stmt->execute([(int)$u['id']]);
+    $liveOnlineSessions = $stmt->fetchAll();
+} catch (Throwable $e) {}
+
 panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.css']);
 ?>
+
+<?php foreach($liveOnlineSessions as $los): ?>
+<div class="panel" style="background: linear-gradient(135deg, rgba(95,174,123,.12), rgba(12,21,18,.92)); border: 2px solid var(--success); border-radius: 18px; padding: 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 24px rgba(95,174,123,.2); animation: pulse Glow 2s infinite alternate;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="background: var(--success); color: #0c1512; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">
+      🔴
+    </div>
+    <div>
+      <span style="font-size: 11px; color: var(--success); font-weight: 1000; text-transform: uppercase;">
+        جلسه آنلاین فعال · LIVE
+      </span>
+      <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;">
+        🎥 «<?= e($los['title']) ?>»
+      </h3>
+      <p class="muted" style="font-size: 12.5px; margin-top: 2px;">
+        توسط <?= e($los['advisor_name']) ?> · کد: <code style="background:rgba(0,0,0,.3);padding:1px 6px;border-radius:4px"><?= e($los['jitsi_room_name']) ?></code>
+      </p>
+    </div>
+  </div>
+  <a href="<?= url('online_room.php?session='.(int)$los['id']) ?>" class="btn btn-gold btn-sm" style="font-weight: 900; background: var(--success); color: #0c1512;">
+    <?= icon('login',15) ?> ورود به اتاق
+  </a>
+</div>
+<?php endforeach; ?>
 
 <?php foreach($todayMeetings as $tm):
   $tmIsClass = ($tm['session_type'] ?? 'consultation') === 'class';
   $tmTypeLabel = $tmIsClass ? 'کلاس درسی' : 'جلسه مشاوره';
+  $tmTypeEmoji = $tmIsClass ? '👥' : '👤';
 ?>
-<div class="notice notice--gold notice--today">
-  <span class="notice-ico"><?= icon($tmIsClass ? 'board' : 'clock', 20) ?></span>
-  <div class="notice-body">
-    <b><?= e($tmTypeLabel) ?> امروز: «<?= e($tm['title']) ?>»</b>
-    <span class="notice-sub">
-      <?php if ($tm['session_time']): ?>
-        ساعت <bdi><?= fa_num(substr((string)$tm['session_time'], 0, 5)) ?></bdi>
-      <?php else: ?>
-        ساعت توافقی
-      <?php endif; ?>
-      — لطفاً آماده باشید.
-    </span>
+<div class="panel alert-pulse" style="background: linear-gradient(135deg, #1c2823, #0c1512); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 20px rgba(178,148,95,0.15); animation: pulse Glow 2s infinite alternate;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="background: rgba(178, 148, 95, 0.15); color: var(--gold-light); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">
+      🔔
+    </div>
+    <div>
+      <span style="font-size: 11px; color: var(--gold-light); font-weight: 900; text-transform: uppercase;">
+        هشدار <?= $tmTypeLabel ?> امروز <?= $tmTypeEmoji ?>
+      </span>
+      <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;">
+        <?= $tmTypeLabel ?>: «<?= e($tm['title']) ?>»
+      </h3>
+      <p class="muted" style="font-size: 12.5px; margin-top: 2px;">امروز <?= $tm['session_time'] ? ('ساعت <b>' . fa_num(substr((string)$tm['session_time'], 0, 5)) . '</b>') : '<b>ساعت توافقی</b>' ?> برگزار خواهد شد. لطفاً آماده باشید!</p>
+    </div>
   </div>
-  <a href="<?= url('student/meetings.php') ?>" class="btn btn-gold btn-sm">مشاهده جلسه</a>
+  <a href="<?= url('student/meetings.php') ?>" class="btn btn-gold btn-sm" style="font-weight: 900;">ورود به <?= $tmTypeLabel ?></a>
 </div>
 <?php endforeach; ?>
 
 <!-- greeting -->
-<section class="hero-greet reveal in" aria-label="خلاصه امروز">
-  <div class="hg-head">
-    <div class="hg-id">
-      <span class="hg-greet"><?= e($greet) ?></span>
-      <h2 class="hg-name"><?= e($first) ?> عزیز</h2>
+<div class="greet-card reveal in">
+  <div class="between" style="align-items:flex-start">
+    <div>
+      <div class="gc-sub"><?= e($greet) ?> 👋</div>
+      <h2><?= e($first) ?> عزیز</h2>
     </div>
-    <span class="hg-streak" data-tip="روزهای پیوسته مطالعه">
-      <?= icon('fire', 14) ?>
-      <bdi><?= fa_num($u['streak']) ?></bdi>
-      <span>روز پیاپی</span>
-    </span>
+    <span class="badge" style="background:rgba(12,21,18,.25);color:#0c1512;border:none"><?= icon('fire',15) ?> <?= fa_num($u['streak']) ?> روز پیاپی</span>
   </div>
-
-  <div class="hg-progress">
-    <div class="hg-progress-row">
-      <span class="hg-progress-lbl">پیشرفت امروز</span>
-      <div class="progress hg-bar"><span data-w="<?= $todayPct ?>" style="width:0"></span></div>
-      <span class="hg-progress-val"><?= fa_pct($todayPct) ?></span>
-    </div>
-    <div class="hg-progress-legend">
-      <span class="lg lg--full"><?= icon('check-circle', 13) ?> کامل <b><?= fa_num($todayDone) ?></b></span>
-      <span class="lg lg--partial"><?= icon('circle', 13) ?> ناقص <b><?= fa_num($todayPartial) ?></b></span>
-      <span class="lg lg--rest">باقی‌مانده <b><?= fa_num(max(0, $todayTotal - $todayDone - $todayPartial)) ?></b></span>
-    </div>
+  <div class="greet-progress">
+    <div class="between" style="font-size:.85rem;font-weight:700;margin-bottom:6px"><span>پیشرفت امروز</span><span><?= fa_num($todayPct) ?>٪ · کامل <?= fa_num($todayDone) ?> / ناقص <?= fa_num($todayPartial) ?></span></div>
+    <div class="progress"><span data-w="<?= $todayPct ?>" style="width:0"></span></div>
   </div>
-
-  <div class="hg-mood">
-    <span class="hg-mood-label">حال امروزت چطوره؟</span>
-    <div class="mood-row" id="moodRow" role="group" aria-label="حال امروز">
-      <?php foreach (['happy'=>'عالی','ok'=>'خوب','meh'=>'معمولی','tired'=>'خسته','stressed'=>'پراسترس'] as $key=>$lbl): ?>
-      <button class="mood-btn <?= $todayMood===$key ? 'active' : '' ?>" data-mood="<?= $key ?>" type="button"
-              aria-label="<?= e($lbl) ?>" title="<?= e($lbl) ?>">
-        <?= mood_face_icon($key) ?>
-        <span class="mood-tip"><?= e($lbl) ?></span>
-      </button>
+  <div class="mood-wrap">
+    <span class="mood-label">حال امروزت چطوره؟</span>
+    <div class="mood-row" id="moodRow">
+      <?php foreach (['😄'=>'happy','🙂'=>'ok','😐'=>'meh','😴'=>'tired','😣'=>'stressed'] as $emo=>$key): ?>
+      <button class="mood-btn <?= $todayMood===$key?'active':'' ?>" data-mood="<?= $key ?>" type="button"><?= $emo ?></button>
       <?php endforeach; ?>
     </div>
   </div>
-</section>
+</div>
 
 
 
 
 <?php if($webNotifEnabled): ?>
 <div class="panel notif-permission mb-4" style="display:none">
-  <div><b><?= icon('bell', 16) ?> اعلان مرورها را فعال کن</b><span>برای اینکه وب‌اپ زمان مرورهای مهم را روی گوشی یادآوری کند، اجازه اعلان را فعال کن.</span></div>
+  <div><b>🔔 اعلان مرورها را فعال کن</b><span>برای اینکه وب‌اپ زمان مرورهای مهم را روی گوشی یادآوری کند، اجازه اعلان را فعال کن.</span></div>
   <button class="btn btn-gold btn-sm" type="button" data-notif-enable>فعال‌سازی اعلان</button>
 </div>
 <script>if('Notification' in window && Notification.permission==='default') document.currentScript.previousElementSibling.style.display='flex';</script>
@@ -119,7 +142,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 
 <?php if(($reviewCounts['due'] ?? 0) > 0): ?>
 <div class="panel review-due-banner reveal" data-d="1" style="margin-bottom:18px">
-  <div><b><?= icon('repeat',16) ?> وقت مرور فاصله‌دار</b><span><?= fa_num($reviewCounts['due']) ?> مبحث برای مرور آماده است.</span></div>
+  <div><b>🔁 وقت مرور فاصله‌دار</b><span><?= fa_num($reviewCounts['due']) ?> مبحث برای مرور آماده است.</span></div>
   <a class="btn btn-gold btn-sm" href="<?= url('student/reviews.php') ?>">مشاهده مرورها</a>
 </div>
 <?php endif; ?>
@@ -133,13 +156,13 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
     <a href="<?= url('student/plan.php') ?>" class="btn btn-ghost btn-sm">هفته کامل <?= icon('arrow-left',15) ?></a>
   </div>
   <?php if (!$todayTasks): ?>
-    <div class="empty-state"><div class="es-ico"><?= icon('inbox',30) ?></div><p>برای امروز تسکی ثبت نشده است</p><p class="muted" style="font-size:.84rem">از یک روز استراحت لذت ببر یا برنامه‌ی کامل هفته را ببین.</p></div>
+    <div class="empty-state"><div class="es-ico"><?= icon('inbox',30) ?></div><p>برای امروز تسکی ثبت نشده 🌱</p><p class="muted" style="font-size:.84rem">از یک روز استراحت لذت ببر یا برنامه‌ی کامل هفته را ببین.</p></div>
   <?php else: ?>
     <?php $todayMissed = count(array_filter($todayTasks, fn($t)=>task_status($t)==='missed')); ?>
     <?php if (($todayDone + $todayPartial + $todayMissed) < $todayTotal): ?>
-    <div class="hint-bar"><?= icon('info',16) ?><span>از سه دکمه‌ی <b>کامل</b>، <b>ناقص</b> یا <b>عدم اجرا</b> استفاده کن. <bdi><?= fa_num($todayTotal-$todayDone-$todayPartial-$todayMissed) ?></bdi> تسک باقی مانده است</span></div>
+    <div class="hint-bar"><?= icon('info',16) ?><span>از سه دکمه‌ی <b>✓ کامل</b>، <b>● ناقص</b> یا <b>× عدم اجرا</b> استفاده کن. <?= fa_num($todayTotal-$todayDone-$todayPartial-$todayMissed) ?> تسک مونده!</span></div>
     <?php else: ?>
-    <div class="hint-bar done"><?= icon('check-circle',16) ?><span>همه‌ی تسک‌های امروز انجام شد. عالی بود.</span></div>
+    <div class="hint-bar done"><?= icon('check-circle',16) ?><span>عالیه! همه‌ی تسک‌های امروز رو زدی 🎉</span></div>
     <?php endif; ?>
     <div class="task-list" id="todayTasks">
       <?php foreach ($todayTasks as $t): ?>
@@ -151,7 +174,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 
 <!-- ==== compact stats ==== -->
 <div class="stat-cards">
-  <div class="panel stat reveal" data-d="2"><span class="icon-tile"><?= icon('check-circle',24) ?></span><div><div class="v"><bdi><?= fa_num($week['done_display']) ?>/<?= fa_num($week['total']) ?></bdi></div><div class="k">تسک‌های هفته</div></div></div>
+  <div class="panel stat reveal" data-d="2"><span class="icon-tile"><?= icon('check-circle',24) ?></span><div><div class="v"><?= fa_num($week['done_display']) ?>/<?= fa_num($week['total']) ?></div><div class="k">تسک‌های هفته</div></div></div>
   <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',24) ?></span><div><div class="v"><?= fa_num($week['percent']) ?>٪</div><div class="k">پیشرفت هفته</div></div></div>
   <div class="panel stat reveal" data-d="4"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('fire',24) ?></span><div><div class="v"><?= fa_num($u['streak']) ?></div><div class="k">استریک</div></div></div>
   <div class="panel stat reveal" data-d="5"><span class="icon-tile sage"><?= icon('trophy',24) ?></span><div><div class="v"><?= fa_num($todayPct) ?>٪</div><div class="k">امروز</div></div></div>
@@ -161,32 +184,13 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 <div class="panel reveal" data-d="3">
   <div class="panel-head"><h3><?= icon('bar',20) ?> نمودار هفته</h3>
     <a href="<?= url('student/progress.php') ?>" class="btn btn-ghost btn-sm">گزارش <?= icon('arrow-left',15) ?></a></div>
-  <?php
-    // ارتفاع هر میله = درصد اجرای همان روز، نه نسبت به بلندترین روز.
-    // (پیش‌تر با round() روی نمرهٔ کسری، peak صفر می‌شد و همهٔ میله‌ها ۵px می‌ماندند.)
-    $peak = 0;
-    foreach ($chart as $c) { $peak = max($peak, (int)$c['pct']); }
-    $trackH = $peak > 0 ? 96 : 40;
-  ?>
-  <div class="barchart" style="--track-h:<?= $trackH ?>px">
+  <div class="barchart">
     <?php foreach ($chart as $i=>$c): $h = round($c['done']/$maxBar*100); ?>
     <div class="bcol">
-      <span class="bval"><?= fa_num($c['done_display']) ?></span>
-      <?php
-        // روزِ بدون اجرا میله ندارد؛ در غیر این صورت حداقل ۶px که دیده شود.
-        $dayPct = (int)$c['pct'];
-        $barH = $dayPct <= 0 ? 0 : max(6, (int)round($dayPct / 100 * $trackH));
-      ?>
-      <div class="btrack">
-        <div class="bar <?= $i===$todayIdx?'gold':'' ?>" style="height:<?= $barH ?>px" data-tip="<?= fa_num($c['done_display']) ?>/<?= fa_num($c['total']) ?>"></div>
-      </div>
+      <div class="bar <?= $i===$todayIdx?'gold':'' ?>" data-h="<?= $h ?>" style="height:0" data-tip="<?= fa_num($c['done_display']) ?>/<?= fa_num($c['total']) ?>"></div>
       <span class="blbl"><?= mb_substr($c['day'],0,3) ?></span>
     </div>
     <?php endforeach; ?>
-  </div>
-  <div class="bchart-legend">
-    <span class="lg lg--done">اجرا شده</span>
-    <span class="lg lg--rest">باقی‌مانده</span>
   </div>
 </div>
 
@@ -270,11 +274,8 @@ function student_task_card(array $t): string {
     } elseif ($t['duration_min']) {
         $meta[] = '<span class="st-prog">'.fa_num($t['duration_min']).' دقیقه</span>';
     }
-    // فقط وقتی درصد کورس واقعاً وجود دارد نشان داده می‌شود؛
-    // قبلاً یک span خالی همیشه اضافه می‌شد و در RTL ستون مرده می‌ساخت.
-    if (isset($t['course_percent']) && $t['course_percent'] !== null) {
-        $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'٪ کورس</span>';
-    }
+    if (isset($t['course_percent']) && $t['course_percent'] !== null) $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'٪ کورس</span>';
+    else $meta[] = '<span class="st-prog st-course"></span>';
     $typeLabel = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
     $subjTag = $t['subj_name'] ? '<span class="st-subj" style="background:'.e($color).'22;color:'.e($color).'">'.e($t['subj_name']).'</span>' : '';
     $feel = feeling_info($t['student_feeling'] ?? null);
@@ -284,9 +285,9 @@ function student_task_card(array $t): string {
       ? '<div class="st-note-box"><span class="st-note-text" data-raw="'.e($t['student_note']).'">'.icon('note',13).' '.e($t['student_note']).'</span> <button class="st-note-edit" data-note="'.(int)$t['id'].'">ویرایش</button></div>'
       : '<button class="st-note-btn" data-note="'.(int)$t['id'].'">'.icon('note',14).' افزودن یادداشت</button>';
     $actions = '<div class="task-actions" aria-label="ثبت وضعیت">'
-      .'<button type="button" class="task-action full '.($status==='full'?'active':'').'" data-status-action="full" title="اجرای کامل">' . icon('check',15) . '</button>'
-      .'<button type="button" class="task-action partial '.($status==='partial'?'active':'').'" data-status-action="partial" title="اجرای ناقص">' . icon('circle',12) . '</button>'
-      .'<button type="button" class="task-action missed '.($status==='missed'?'active':'').'" data-status-action="missed" title="عدم اجرا">' . icon('x',15) . '</button>'
+      .'<button type="button" class="task-action full '.($status==='full'?'active':'').'" data-status-action="full" title="اجرای کامل">✓</button>'
+      .'<button type="button" class="task-action partial '.($status==='partial'?'active':'').'" data-status-action="partial" title="اجرای ناقص">●</button>'
+      .'<button type="button" class="task-action missed '.($status==='missed'?'active':'').'" data-status-action="missed" title="عدم اجرا">×</button>'
       .'</div>';
     return '<div class="s-task '.($status==='full'?'done':$status).'" data-id="'.(int)$t['id'].'" data-status="'.$status.'" data-type="'.e($t['task_type']).'" data-target="'.($t['target_count']!==null?(int)$t['target_count']:'').'" data-target-unit="'.e($t['target_unit'] ?? '').'" data-done="'.(int)$t['done_count'].'" data-course="'.(isset($t['course_percent'])&&$t['course_percent']!==null?(int)$t['course_percent']:'').'" data-feeling="'.e($t['student_feeling'] ?? '').'">'
       .$actions

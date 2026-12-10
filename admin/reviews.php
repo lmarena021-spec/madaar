@@ -71,21 +71,21 @@ panel_start('مرورهای دانش‌آموز', $student['full_name'], 'admin'
     </div>
     
     <?php if($scope==='due'): ?>
-      <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">همه‌چیز مرتب است؛ هیچ مروری برای این دانش‌آموز عقب نمانده</h3>
-      <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.95rem;line-height:1.6">
+      <h3 style="font-size:1.3۵rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">همه‌چیز مرتب است! هیچ مروری برای این دانش‌آموز عقب نمانده 🎉</h3>
+      <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.9۵rem;line-height:1.6">
         به‌محض اینکه دانش‌آموز تسک‌های خواندنی یا کتاب درسی برنامه‌اش را کامل کند، یادآورهای فواصل بعدی به‌طور خودکار در این بخش فعال می‌شوند.
       </p>
       <a href="<?= url('admin/plan_builder.php?student='.$studentId) ?>" class="btn btn-gold btn-lg text-c" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;font-weight:800">
         <?= icon('calendar',18) ?> برنامه‌ریزی تسک‌های جدید
       </a>
     <?php elseif($scope==='upcoming'): ?>
-      <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">هیچ مرور فاصله‌داری برای روزهای آینده ثبت نشده است</h3>
-      <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.95rem;line-height:1.6">
+      <h3 style="font-size:1.3۵rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">هیچ مرور فاصله‌داری برای روزهای آینده ثبت نشده است 📅</h3>
+      <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.9۵rem;line-height:1.6">
         هنگامی که دانش‌آموز تسک‌های مطالعه‌ی جدیدی را به پایان برساند، زمان‌های بعدی مرور در این بخش زمان‌بندی خواهند شد.
       </p>
     <?php else: ?>
-      <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">دانش‌آموز هنوز هیچ آیتم مروری را به پایان نرسانده است <?= icon('repeat',16) ?></h3>
-      <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.95rem;line-height:1.6">
+      <h3 style="font-size:1.3۵rem;font-weight:800;margin-bottom:10px;color:var(--text-1)">دانش‌آموز هنوز هیچ آیتم مروری را به پایان نرسانده است ✨</h3>
+      <p class="muted" style="max-width:480px;margin:0 auto 24px;font-size:.9۵rem;line-height:1.6">
         آیتم‌هایی که دانش‌آموز از پنل خود مرور و تایید می‌کند، در این تب بایگانی می‌شوند تا بتوانی بر روند تثبیت مطالب نظارت داشته باشی.
       </p>
     <?php endif; ?>
@@ -104,20 +104,20 @@ panel_start('مرورهای دانش‌آموز', $student['full_name'], 'admin'
     
     <div class="review-main mb-4 mt-1" style="flex:1;display:flex;flex-direction:column">
       <div class="between mb-3 wrap gap-2" style="align-items:center">
-        <span class="badge" style="background:<?= e($color) ?>22;color:<?= e($color) ?>;font-size:.85rem;padding:6px 12px;font-weight:900;border-radius:var(--r-pill)">
+        <span class="badge" style="background:<?= e($color) ?>22;color:<?= e($color) ?>;font-size:.8۵rem;padding:6px 12px;font-weight:900;border-radius:var(--r-pill)">
           <?= $subjName ? icon('book',15).' '.e($subjName) : 'عمومی / سایر' ?>
         </span>
-        <span class="badge badge-gold" style="font-size:.85rem;font-weight:800;padding:4px 10px">
+        <span class="badge badge-gold" style="font-size:.8۵rem;font-weight:800;padding:4px 10px">
           <?= (int)$r['interval_days']===0 ? 'مرور تقویتی' : 'فاصِله '.fa_num($r['interval_days']).' روزه' ?>
         </span>
       </div>
 
-      <h3 style="font-size:1.25rem;font-weight:900;color:var(--text-1);margin-bottom:12px;line-height:1.7;word-break:break-word;overflow-wrap:break-word;white-space:normal"><?= e($r['topic_title']) ?></h3>
+      <h3 style="font-size:1.2۵rem;font-weight:900;color:var(--text-1);margin-bottom:12px;line-height:1.7;word-break:break-word;overflow-wrap:break-word;white-space:normal"><?= e($r['topic_title']) ?></h3>
       
       <div class="muted mt-auto" style="font-size:.88rem;line-height:1.7;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <?php if($r['profile_label']): ?>
           <span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-1);padding:4px 10px;border-radius:6px;font-weight:700">
-            <?= icon('repeat',14) ?> <?= e($r['profile_label']) ?>
+            <?= icon('sparkles',14) ?> <?= e($r['profile_label']) ?>
           </span>
         <?php endif; ?>
         
@@ -132,11 +132,11 @@ panel_start('مرورهای دانش‌آموز', $student['full_name'], 'admin'
         </span>
       </div>
 
-      <div class="mt-4 between wrap gap-2" style="font-size:.85rem;border-top:1px dashed var(--border-soft);padding-top:14px;align-items:center">
+      <div class="mt-4 between wrap gap-2" style="font-size:.8۵rem;border-top:1px dashed var(--border-soft);padding-top:14px;align-items:center">
         <span class="muted" style="font-weight:700">موعد: <b style="color:var(--text-1)"><?= jalali_date($r['due_date']) ?></b></span>
         <?php if($late > 0): ?>
           <span style="color:var(--danger);font-weight:900;background:rgba(217,116,116,0.15);padding:4px 10px;border-radius:6px">
-            <?= icon('alert-circle',16) ?> <?= fa_num($late) ?> روز تأخیر
+            ⚠️ <?= fa_num($late) ?> روز تأخیر
           </span>
         <?php endif; ?>
       </div>
@@ -144,7 +144,7 @@ panel_start('مرورهای دانش‌آموز', $student['full_name'], 'admin'
     
     <div class="mt-auto pt-3 text-l between wrap gap-2" style="border-top:1px solid var(--border-soft);align-items:center">
       <span class="muted" style="font-size:.8rem;font-weight:700">کیفیت: <b style="color:var(--gold-light)"><?= e($r['quality']==='hard'?'سخت':($r['quality']==='easy'?'آسان':($r['quality']==='good'?'خوب':'—'))) ?></b></span>
-      <span class="badge <?= $r['status']==='done'?'badge-sage':'badge-gold' ?>" style="padding:6px 12px;font-weight:900"><?= e($r['status']==='done'?'انجام‌شده':($scope==='upcoming'?'آینده':'در انتظار')) ?></span>
+      <span class="badge <?= $r['status']==='done'?'badge-sage':'badge-gold' ?>" style="padding:6px 12px;font-weight:900"><?= e($r['status']==='done'?'✓ انجام‌شده':($scope==='upcoming'?'📅 آینده':'⏳ در انتظار')) ?></span>
     </div>
   </div>
 <?php endforeach; ?>

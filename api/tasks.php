@@ -206,73 +206,6 @@ case 'create': {
     json_out(['ok'=>true,'task'=>render_task(task_row($id))]);
 }
 
-/* ============ درج سریع چند تسک (تایپ خط‌به‌خط) ============ */
-case 'bulk_create': {
-    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
-    $planId = (int)($in['plan_id'] ?? 0);
-    if (!plan_owned_by_advisor($planId, $me, $role)) json_out(['ok'=>false,'error'=>'برنامه نامعتبر'],403);
-    $st = db()->prepare('SELECT student_id FROM plans WHERE id=?'); $st->execute([$planId]);
-    $studentId = (int)$st->fetchColumn();
-    $items = $in['items'] ?? [];
-    if (!is_array($items) || !$items) json_out(['ok'=>false,'error'=>'هیچ تسکی برای ثبت نیست'],422);
-    if (count($items) > 40) json_out(['ok'=>false,'error'=>'حداکثر ۴۰ تسک در یک درج'],422);
-    // append=1  به خانه‌های هدف اضافه کن (تسک‌های موجود پاک نشوند).
-    // بدون آن، رفتار قدیمی «خانه را با این تسک‌ها بازنویسی کن» حفظ می‌شود.
-    $append = !empty($in['append']);
-
-    $hasSource = ensure_source_column();
-    $created = []; $skipped = [];
-    $ins1 = $hasSource ? db()->prepare('INSERT INTO tasks (plan_id,student_id,subject_id,title,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order,source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
-                       : db()->prepare('INSERT INTO tasks (plan_id,student_id,subject_id,title,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-    $delCell = db()->prepare('DELETE FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=?');
-    $cntCell = db()->prepare('SELECT COUNT(*) FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=?');
-    $maxSort = db()->prepare('SELECT COALESCE(MAX(sort_order),0)+1 FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=?');
-
-    foreach ($items as $idx => $it) {
-        $day  = clamp_int($it['day_index'] ?? 0, 0, 6);
-        $unit = clamp_int($it['unit_index'] ?? 1, 1, 8);
-        $type = in_array($it['task_type'] ?? '', array_keys(TASK_TYPES), true) ? $it['task_type'] : 'study_test';
-        $title = trim((string)($it['title'] ?? ''));
-        $subj  = !empty($it['subject_id']) ? (int)$it['subject_id'] : null;
-        if ($title === '') $title = default_task_title($type, $subj);
-        $target = (isset($it['target_count']) && $it['target_count'] !== '') ? max(0, (int)$it['target_count']) : null;
-        $tunit  = trim((string)($it['target_unit'] ?? 'تست')) ?: 'تست';
-        $dur    = (isset($it['duration_min']) && $it['duration_min'] !== '') ? max(0, (int)$it['duration_min']) : null;
-        $prio   = in_array($it['priority'] ?? '', ['low','normal','high'], true) ? $it['priority'] : 'normal';
-        $source = trim((string)($it['source'] ?? '')) ?: null;
-
-        if ($unit !== 8) {
-            if (!$append) { $delCell->execute([$planId, $day, $unit]); }
-            else {
-                // حالت افزودن: اگر همین تسک (درس + عنوان + نوع) در خانه هست، دوباره نساز.
-                // مقایسه در PHP انجام می‌شود تا به رفتار COALESCE در موتورهای
-                // مختلف DB وابسته نباشیم، و ی/ك عربی هم یکسان دیده شود.
-                $soft = db()->prepare('SELECT title, subject_id, task_type FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=?');
-                $soft->execute([$planId, $day, $unit]);
-                $dupFound = false;
-                foreach ($soft->fetchAll() as $row) {
-                    if ((int)($row['subject_id'] ?? 0) === (int)($subj ?? 0)
-                        && (string)$row['task_type'] === (string)$type
-                        && fa_norm($row['title']) === fa_norm($title)) { $dupFound = true; break; }
-                }
-                if ($dupFound) { $skipped[] = $title; continue; }
-            }
-        }
-        else {
-            $cntCell->execute([$planId, $day, $unit]);
-            if ((int)$cntCell->fetchColumn() >= 3) { $skipped[] = $title; continue; }
-        }
-        $maxSort->execute([$planId, $day, $unit]); $sort = (int)$maxSort->fetchColumn();
-        $args = [$planId, $studentId, $subj, $title, $type, $day, $unit, $target, $tunit, $dur, $prio, $sort];
-        if ($hasSource) $args[] = $source;
-        $ins1->execute($args);
-        $created[] = (int)db()->lastInsertId();
-    }
-    plan_tasks_flush($planId);
-    log_activity($me, 'plan_updated', 'plan', $planId, ['عملیات' => 'درج سریع', 'تعداد' => count($created)]);
-    json_out(['ok'=>true, 'created' => count($created), 'skipped' => $skipped]);
-}
-
 /* ============ ویرایش تسک (مشاور) ============ */
 case 'update': {
     if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
@@ -367,7 +300,7 @@ case 'publish': {
     ]);
     if ($status==='published') {
         $st=db()->prepare('SELECT student_id FROM plans WHERE id=?'); $st->execute([$planId]); $sid=(int)$st->fetchColumn();
-        notify($sid,'برنامه‌ی جدید شما آماده شد ' . icon('calendar',16),'مشاور برنامه‌ی این هفته را منتشر کرد.','calendar','student/plan.php');
+        notify($sid,'برنامه‌ی جدید شما آماده شد 📅','مشاور برنامه‌ی این هفته را منتشر کرد.','calendar','student/plan.php');
     }
     json_out(['ok'=>true,'status'=>$status]);
 }
@@ -383,7 +316,6 @@ case 'copy_week': {
     $prev->execute([$plan['student_id'],$prevWeek]); $prevId=(int)$prev->fetchColumn();
     if (!$prevId) json_out(['ok'=>false,'error'=>'برنامه‌ی هفته‌ی قبل یافت نشد'],404);
     db()->prepare('DELETE FROM tasks WHERE plan_id=?')->execute([$planId]);
-    plan_tasks_flush($planId);
     $rows = plan_tasks($prevId); $n=0;
     $hasSource = ensure_source_column();
     if ($hasSource) {
@@ -393,7 +325,6 @@ case 'copy_week': {
         $ins = db()->prepare('INSERT INTO tasks (plan_id,student_id,subject_id,title,description,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
         foreach ($rows as $r) { $ins->execute([$planId,$plan['student_id'],$r['subject_id'],$r['title'],$r['description'],$r['task_type'],$r['day_index'],$r['unit_index'],$r['target_count'],$r['target_unit'],$r['duration_min'],$r['priority'],$r['sort_order']]); $n++; }
     }
-    plan_tasks_flush($planId);
     normalize_plan_unit_capacity($planId);
     json_out(['ok'=>true,'copied'=>$n]);
 }
@@ -411,7 +342,6 @@ case 'copy_from_plan': {
     db()->beginTransaction();
     try {
         db()->prepare('DELETE FROM tasks WHERE plan_id=?')->execute([$planId]);
-        plan_tasks_flush($planId);
         $rows = plan_tasks($sourcePlanId); $n=0;
         $hasSource = ensure_source_column();
         if ($hasSource) {
@@ -545,24 +475,24 @@ case 'set_status': {
     if (in_array($status, ['full','partial'], true)) { review_create_for_task($id); }
     
     $statusPersian = match($status) {
-        'full'    => 'کامل انجام شد ' . icon('check-circle',16),
-        'partial' => 'ناقص (تا حدودی) ' . icon('circle',12),
-        'missed'  => 'انجام نشد (از دست رفت) ' . icon('x',15),
+        'full'    => 'کامل انجام شد ✅',
+        'partial' => 'ناقص (تا حدودی) ●',
+        'missed'  => 'انجام نشد (از دست رفت) ✕',
         default   => 'در انتظار انجام …'
     };
-    log_activity($me, 'task_status_updated', 'task', $id, ['عنوان' => $t['title'], 'وضعیت تسک' => $statusPersian, 'درصد کورس' => $coursePercent !== null ? $coursePercent . '٪' : '-']);
+    log_activity($me, 'task_status_updated', 'task', $id, ['عنوان' => $t['title'], 'وضعیت تسک' => $statusPersian, 'درصد کورس' => $coursePercent !== null ? "$coursePercent٪" : '-']);
 
     if ($status === 'full') {
         touch_streak($me);
-        notify((int)$t['advisor_id'],'تسک کامل انجام شد ' . icon('check-circle',16), ($u['full_name'].' «'.$t['title'].'» را کامل انجام داد.'),'check','admin/reports.php?student='.$me);
+        notify((int)$t['advisor_id'],'تسک کامل انجام شد ✅', ($u['full_name'].' «'.$t['title'].'» را کامل انجام داد.'),'check','admin/reports.php?student='.$me);
         evaluate_achievements($me);
     } elseif ($status === 'partial') {
-        notify((int)$t['advisor_id'],'تسک ناقص ثبت شد ' . icon('circle',12), ($u['full_name'].' «'.$t['title'].'» را ناقص انجام داد.'),'info','admin/reports.php?student='.$me);
+        notify((int)$t['advisor_id'],'تسک ناقص ثبت شد ●', ($u['full_name'].' «'.$t['title'].'» را ناقص انجام داد.'),'info','admin/reports.php?student='.$me);
     } elseif ($status === 'missed') {
-        notify((int)$t['advisor_id'],'تسک قرمز شد ' . icon('x',15), ($u['full_name'].' «'.$t['title'].'» را انجام نداده ثبت کرد.'),'warning','admin/reports.php?student='.$me);
+        notify((int)$t['advisor_id'],'تسک قرمز شد ✕', ($u['full_name'].' «'.$t['title'].'» را انجام نداده ثبت کرد.'),'warning','admin/reports.php?student='.$me);
     }
     $week = student_week_stats($me);
-    // فقط وقتی تمام تسک‌های امروز تعیین‌وضعیت شدن  پیشنهاد گزارش امروز
+    // فقط وقتی تمام تسک‌های امروز تعیین‌وضعیت شدن → پیشنهاد گزارش امروز
     $todayReport = null;
     $todayDate = date('Y-m-d');
     [$todayStart,$todayEnd] = report_period('daily', $todayDate);
@@ -593,7 +523,7 @@ case 'feedback': {
     if (!$t || !plan_owned_by_advisor((int)$t['plan_id'],$me,$role)) json_out(['ok'=>false,'error'=>'تسک یافت نشد'],404);
     $fb=trim((string)($in['feedback']??''));
     db()->prepare('UPDATE tasks SET advisor_feedback=?, feedback_at=? WHERE id=?')->execute([$fb ?: null,$fb?date('Y-m-d H:i:s'):null,$id]);
-    if ($fb) notify((int)$t['student_id'],'بازخورد جدید ' . icon('message',16),'مشاور روی «'.$t['title'].'» نظر گذاشت.','message','student/plan.php');
+    if ($fb) notify((int)$t['student_id'],'بازخورد جدید 💬','مشاور روی «'.$t['title'].'» نظر گذاشت.','message','student/plan.php');
     json_out(['ok'=>true]);
 }
 

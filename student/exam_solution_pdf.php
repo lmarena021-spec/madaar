@@ -57,15 +57,15 @@ $smartAdvice = [];
 if ($total === 0) {
     $smartAdvice = ['title'=>'داده جهت ارزیابی کافی نیست','text'=>'آزمون فاقد پاسخ‌برگ یا سوال ثبت‌شده است.','class'=>'info'];
 } elseif ($wrong === 0 && $correct > 0) {
-    $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی! ' . icon('trophy',16),'text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
+    $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی! 🏆','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
 } elseif ($konkurPct >= $actualAvgPct && $precision >= 75) {
-    $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین ' . icon('star',16),'text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
+    $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین 🌟','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
 } elseif ($wrong > $correct) {
-    $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط! ' . icon('alert-circle',16) . '','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
+    $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط! ⚠️','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
 } elseif ($blank > $total * 0.5) {
-    $smartAdvice = ['title'=>'نیاز به ارتقاء سرعت و حل تست‌های آموزشی بیشتر ' . icon('zap',16),'text'=>'شما به بیش از نیمی از سوالات آزمون پاسخ نداده‌اید. هرچند از نمره منفی جلوگیری شده، اما برای کسب نمرات برتر باید سرعت انتقال و تسلط خود را افزایش دهید.','class'=>'warn'];
+    $smartAdvice = ['title'=>'نیاز به ارتقاء سرعت و حل تست‌های آموزشی بیشتر ⚡','text'=>'شما به بیش از نیمی از سوالات آزمون پاسخ نداده‌اید. هرچند از نمره منفی جلوگیری شده، اما برای کسب نمرات برتر باید سرعت انتقال و تسلط خود را افزایش دهید.','class'=>'warn'];
 } else {
-    $smartAdvice = ['title'=>'نیازمند بازنگری در شیوه مطالعه و مدیریت زمان ' . icon('alert-circle',16) . '','text'=>'پیشنهاد فوری: خطاهای خود را ریشه‌یابی کرده و قبل از شرکت در آزمون بعدی، حداقل ۳۰ تست آموزشی با تحلیل تک‌به‌تک انجام دهید.','class'=>'warn'];
+    $smartAdvice = ['title'=>'نیازمند بازنگری در شیوه مطالعه و مدیریت زمان ⚠️','text'=>'پیشنهاد فوری: خطاهای خود را ریشه‌یابی کرده و قبل از شرکت در آزمون بعدی، حداقل ۳۰ تست آموزشی با تحلیل تک‌به‌تک انجام دهید.','class'=>'warn'];
 }
 
 // استخراج آسیب‌شناسی‌های ثبت‌شده از دیتابیس
@@ -88,8 +88,8 @@ foreach ($ansMap as $ans) {
     if ($r && isset($diagCounts[$r])) $diagCounts[$r]++;
 }
 
-$template = local_image_data_uri('assets/img/plan-pdf-template.jpg');
-$pdfLogo  = local_image_data_uri('assets/img/logo-320.jpg');
+$template = local_image_data_uri('assets/img/plan-pdf-template.png');
+$pdfLogo  = local_image_data_uri('assets/img/logo.png');
 
 // تفکیک سوالات بر اساس بخش
 $questionsBySec = [];
@@ -103,8 +103,9 @@ foreach ($questions as $qItem) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>کارنامه واقعی و پاسخنامه کلیدی · <?= e($exam['title']) ?></title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
-@font-face{font-family:Peyda;src:local('Peyda');font-display:swap}
+@font-face{font-family:Vazirmatn;src:local('Vazirmatn');font-display:swap}
 @font-face{font-family:MadarPDF;src:url('../assets/fonts/DejaVuSans.ttf') format('truetype');font-weight:400}
 @font-face{font-family:MadarPDF;src:url('../assets/fonts/DejaVuSans-Bold.ttf') format('truetype');font-weight:800}
 
@@ -116,7 +117,7 @@ foreach ($questions as $qItem) {
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: #101c17; color: var(--ink);
-  font-family: Peyda, MadarPDF, Tahoma, sans-serif;
+  font-family: Vazirmatn, MadarPDF, Tahoma, sans-serif;
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 
@@ -128,7 +129,7 @@ body {
 }
 .btn {
   border: none; border-radius: 999px; padding: 11px 22px;
-  font: 900 14px Peyda, Tahoma;
+  font: 900 14px Vazirmatn, Tahoma;
   background: linear-gradient(135deg, #e0c595, #b2945f);
   color: #142018; text-decoration: none; cursor: pointer;
   box-shadow: 0 8px 24px rgba(203,172,128,0.25); transition: all .2s;
@@ -148,7 +149,7 @@ body {
 .tpl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -5; }
 .page::after {
   content: 'مَدار'; position: absolute; left: 14mm; bottom: 21mm; z-index: -2;
-  color: rgba(32,48,40,0.04); font-size: 34mm; font-weight:900;
+  color: rgba(32,48,40,0.04); font-size: 34mm; font-weight: 1000;
   transform: rotate(-18deg); letter-spacing: -.08em; pointer-events: none;
 }
 .inner { position: relative; z-index: 2; padding: 18mm 15mm 14mm; min-height: 100%; display: flex; flex-direction: column; }
@@ -175,12 +176,12 @@ body {
 .hero p { margin: 0; color: var(--muted); font-weight: 800; font-size: 13.5px; }
 .score-card { background: linear-gradient(135deg, rgba(111,155,192,0.15), rgba(255,255,255,0.95)); border-color: rgba(111,155,192,0.4); text-align: center; display: flex; flex-direction: column; justify-content: center; }
 .score-card .k { display: block; color: var(--muted); font-weight: 900; font-size: 11px; text-transform: uppercase; }
-.score-card .v { display: block; font-weight:900; font-size: 34px; color: var(--info); margin: 4px 0; font-family: monospace; line-height: 1; }
+.score-card .v { display: block; font-weight: 1000; font-size: 34px; color: var(--info); margin: 4px 0; font-family: monospace; line-height: 1; }
 
 .stats-matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10mm; }
 .stat-box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
 .stat-box .k { display: block; color: var(--muted); font-size: 11px; font-weight: 900; }
-.stat-box .v { display: block; font-size: 26px; font-weight:900; font-family: monospace; margin: 2px 0; }
+.stat-box .v { display: block; font-size: 26px; font-weight: 1000; font-family: monospace; margin: 2px 0; }
 .stat-box .v.green { color: var(--success); }
 .stat-box .v.red { color: var(--danger); }
 .stat-box .v.slate { color: var(--dark); }
@@ -275,7 +276,7 @@ function printSolution() {
 
 <div class="screen-actions">
   <button class="btn flex items-center gap-2" onclick="printSolution()">
-    <span><?= icon('pdf',16) ?> چاپ / ذخیره PDF کارنامه واقعی و پاسخنامه کلیدی</span>
+    <span>🖨️ چاپ / ذخیره PDF کارنامه واقعی و پاسخنامه کلیدی</span>
   </button>
   <a class="btn ghost" href="<?= url('student/exam_result.php?attempt=' . $att['id']) ?>">بازگشت به کارنامه آنلاین</a>
   <span class="hint">قالب آماری واقعی مَدار · طراحی‌شده جهت پرینت سریع، تمیز و اقتصادی</span>
@@ -324,19 +325,19 @@ function printSolution() {
     <!-- ماتریس عملکرد خام -->
     <div class="stats-matrix">
       <div class="stat-box">
-        <span class="k">پاسخ صحیح <?= icon('check',15) ?></span>
+        <span class="k">پاسخ صحیح ✓</span>
         <b class="v green"><?= fa_num($correct) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">پاسخ غلط <?= icon('x',15) ?> (منفی)</span>
+        <span class="k">پاسخ غلط ✗ (منفی)</span>
         <b class="v red"><?= fa_num($wrong) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">بی‌پاسخ <?= icon('circle',13) ?> (نزده)</span>
+        <span class="k">بی‌پاسخ ⚪ (نزده)</span>
         <b class="v slate"><?= fa_num($blank) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">ضریب دقت <?= icon('target',16) ?></span>
+        <span class="k">ضریب دقت 🎯</span>
         <b class="v gold"><?= fa_num($precision) ?>٪</b>
       </div>
     </div>
@@ -368,7 +369,7 @@ function printSolution() {
     <div class="answer-key-tables-container" style="margin-top: 14mm;">
       <?php if (!$showAnswers): ?>
         <div class="card text-center py-12">
-          <div style="font-size: 36px; color: var(--danger); margin-bottom: 12px;"><?= icon('lock',16) ?></div>
+          <div style="font-size: 36px; color: var(--danger); margin-bottom: 12px;">🔒</div>
           <h3 style="font-size: 20px; color: var(--dark); margin-bottom: 6px;">پاسخنامه کلیدی قفل است</h3>
           <p style="font-size: 14px; color: var(--muted); margin: 0;">دسترسی به پاسخنامه‌ی این آزمون توسط مشاور (دکتر سجاد صیادی) غیرفعال شده است.</p>
         </div>
@@ -382,9 +383,9 @@ function printSolution() {
             <div class="lesson-head">
               <h2><?= e($secInfo['name']) ?></h2>
               <div class="lesson-stats">
-                <span class="green"><?= icon('check',15) ?> صحیح: <?= fa_num($secInfo['correct']) ?></span>
-                <span class="red"><?= icon('x',15) ?> غلط: <?= fa_num($secInfo['wrong']) ?></span>
-                <span style="background:#e8ece9; color:var(--dark)"><?= icon('circle',13) ?> نزده: <?= fa_num($secInfo['blank']) ?></span>
+                <span class="green">✓ صحیح: <?= fa_num($secInfo['correct']) ?></span>
+                <span class="red">✗ غلط: <?= fa_num($secInfo['wrong']) ?></span>
+                <span style="background:#e8ece9; color:var(--dark)">⚪ نزده: <?= fa_num($secInfo['blank']) ?></span>
                 <span class="gold font-mono">درصد: <?= fa_num($secInfo['percent']) ?>٪</span>
               </div>
             </div>
@@ -404,9 +405,9 @@ function printSolution() {
                       default   => 'st-blank'
                   };
                   $stLabel = match($st) {
-                      'correct' => icon('check',15) . ' صحیح',
-                      'wrong'   => icon('x',15) . ' غلط',
-                      default   => icon('circle',13) . ' نزده'
+                      'correct' => '✓ صحیح',
+                      'wrong'   => '✗ غلط',
+                      default   => '⚪ نزده'
                   };
               ?>
                 <div class="key-cell <?= $stClass ?>">

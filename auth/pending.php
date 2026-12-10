@@ -13,10 +13,10 @@ page_head('در انتظار تأیید', '', ['auth.css']);
 <div class="pending-screen">
   <div class="card pending-card reveal in">
     <div class="pending-icon"><?= icon('clock',40) ?></div>
-    <h1 style="font-size:1.6rem;margin-bottom:10px"><?= e(explode(' ', (string)$u['full_name'])[0]) ?> عزیز، خوش آمدی! <?= icon('hand',16) ?></h1>
+    <h1 style="font-size:1.6rem;margin-bottom:10px"><?= e(explode(' ', (string)$u['full_name'])[0]) ?> عزیز، خوش آمدی! 👋</h1>
     <p class="lead" style="margin-bottom:8px">حساب شما با موفقیت ساخته شد.</p>
     <p class="muted" style="margin-bottom:24px">اکنون منتظر <strong class="gold">تأیید مشاور</strong> هستید. به‌محض تأیید، برنامه‌ی هفتگی شما فعال می‌شود و می‌توانید وارد داشبورد شوید.</p>
-    <div class="alert alert-info" style="text-align:right"><?= icon('info',18) ?><span>لازم نیست کاری کنی — به‌محض تأیید، خودت وارد می‌شوی.</span></div>
+    <div class="alert alert-info" style="text-align:right"><?= icon('info',18) ?><span>این صفحه هر ۲۰ ثانیه به‌صورت خودکار وضعیت را بررسی می‌کند.</span></div>
     <div class="flex gap-3" style="justify-content:center;margin-top:20px">
       <a href="<?= url('auth/pending.php') ?>" class="btn btn-gold"><?= icon('repeat',16) ?> بررسی مجدد</a>
       <a href="<?= url('auth/logout.php') ?>" class="btn btn-ghost"><?= icon('logout',16) ?> خروج</a>

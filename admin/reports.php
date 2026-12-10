@@ -27,7 +27,7 @@ if (!$studentId) {
             <td><span class="badge <?= $i<3?'badge-gold':'' ?>"><?= fa_num($i+1) ?></span></td>
             <td><div class="u-row"><span class="u-ava <?= $i==0?'gold':'' ?>"><?= e(avatar_letters($s['full_name'])) ?></span><span style="font-weight:700"><?= e($s['full_name']) ?></span></div></td>
             <td><?= fa_num(score_display((float)$s['done_tasks'])) ?> / <?= fa_num($s['total_tasks']) ?></td>
-            <td><span class="mini-status ok"><?= icon('check',15) ?> <?= fa_num($s['full_tasks']) ?></span> <span class="mini-status partial"><?= icon('circle',12) ?> <?= fa_num($s['partial_tasks']) ?></span> <span class="mini-status missed"><?= icon('x',13) ?> <?= fa_num($s['missed_tasks']) ?></span></td>
+            <td><span class="mini-status ok">✓ <?= fa_num($s['full_tasks']) ?></span> <span class="mini-status partial">● <?= fa_num($s['partial_tasks']) ?></span> <span class="mini-status missed">× <?= fa_num($s['missed_tasks']) ?></span></td>
             <td><span class="badge badge-gold"><?= icon('fire',13) ?> <?= fa_num($s['streak']) ?></span></td>
             <td style="min-width:150px"><div class="between" style="gap:10px"><div class="progress" style="flex:1"><span data-w="<?= $pct ?>" style="width:0"></span></div><span style="font-size:.82rem;font-weight:700"><?= fa_num($pct) ?>٪</span></div></td>
             <td><a href="?student=<?= (int)$s['id'] ?>" class="btn btn-ghost btn-sm">جزئیات <?= icon('arrow-left',14) ?></a></td>
@@ -97,11 +97,11 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
 </div>
 
 <div class="stat-cards mb-4">
-  <div class="panel stat"><span class="icon-tile sage"><?= icon('check',15) ?></span><div><div class="v"><?= fa_num($stats['full']) ?></div><div class="k">کامل</div></div></div>
-  <div class="panel stat"><span class="icon-tile"><?= icon('circle',12) ?></span><div><div class="v"><?= fa_num($stats['partial']) ?></div><div class="k">ناقص (نیم امتیاز)</div></div></div>
-  <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a"><?= icon('x',24) ?></span><div><div class="v"><?= fa_num($stats['missed']) ?></div><div class="k">تسک قرمز</div></div></div>
+  <div class="panel stat"><span class="icon-tile sage">✓</span><div><div class="v"><?= fa_num($stats['full']) ?></div><div class="k">کامل</div></div></div>
+  <div class="panel stat"><span class="icon-tile">●</span><div><div class="v"><?= fa_num($stats['partial']) ?></div><div class="k">ناقص (نیم امتیاز)</div></div></div>
+  <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a">×</span><div><div class="v"><?= fa_num($stats['missed']) ?></div><div class="k">تسک قرمز</div></div></div>
   <div class="panel stat"><span class="icon-tile sage"><?= icon('target',22) ?></span><div><div class="v"><?= fa_num($stats['pct']) ?>٪</div><div class="k">پیشرفت وزنی</div></div></div>
-  <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)"><?= icon('target',24) ?></span><div><div class="v"><?= $stats['avg_course']!==null?fa_num($stats['avg_course']).'٪':'—' ?></div><div class="k">میانگین کورس</div></div></div>
+  <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)">٪</span><div><div class="v"><?= $stats['avg_course']!==null?fa_num($stats['avg_course']).'٪':'—' ?></div><div class="k">میانگین کورس</div></div></div>
 </div>
 
 <div class="panel reveal mb-4">
@@ -130,7 +130,7 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
       <a href="?student=<?= $studentId ?>&week=<?= $nextWeek ?>" class="btn btn-ghost btn-sm">هفته بعد <?= icon('chevron-left',15) ?></a>
     </div>
     <?php if(!$redTasks): ?>
-      <div class="empty-state" style="padding:34px"><div class="es-ico"><?= icon('check',15) ?></div>برای این بازه تسک قرمزی ثبت نشده</div>
+      <div class="empty-state" style="padding:34px"><div class="es-ico">✓</div>برای این بازه تسک قرمزی ثبت نشده</div>
     <?php else: ?>
     <div class="compact-task-list red-modal-list">
       <?php foreach($redTasks as $t): ?>
@@ -149,7 +149,7 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
   <div class="task-list">
     <?php foreach($dt as $t): $stt=task_status($t); $fi=feeling_info($t['student_feeling']??null); ?>
     <div class="s-task <?= $stt==='full'?'done':e($stt) ?>">
-      <span class="st-check icon-tile <?= $stt==='full'?'sage':'' ?>" style="width:38px;height:38px;border-radius:12px"><?= $stt==='full'?icon('check',15):($stt==='partial'?icon('circle',12):($stt==='missed'?'×':'…')) ?></span>
+      <span class="st-check icon-tile <?= $stt==='full'?'sage':'' ?>" style="width:38px;height:38px;border-radius:12px"><?= $stt==='full'?'✓':($stt==='partial'?'●':($stt==='missed'?'×':'…')) ?></span>
       <div class="st-body">
         <div class="st-title"><?= e($t['title']) ?>
           <?php if($t['subj_name']):?><span class="st-subj" style="background:<?= e($t['subj_color']) ?>22;color:<?= e($t['subj_color']) ?>"><?= e($t['subj_name']) ?></span><?php endif;?>
@@ -157,13 +157,13 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
         </div>
         <div class="st-meta">
           <span class="badge" style="font-size:.7rem"><?= e(TASK_TYPES[$t['task_type']]['label']??'') ?></span>
-          <?php if($t['target_count']!==null):?><span class="st-prog"><bdi><?= fa_num($t['done_count']) ?>/<?= fa_num($t['target_count']) ?></bdi> <?= e($t['target_unit']) ?></span><?php endif;?>
+          <?php if($t['target_count']!==null):?><span class="st-prog"><?= fa_num($t['done_count']) ?>/<?= fa_num($t['target_count']) ?> <?= e($t['target_unit']) ?></span><?php endif;?>
           <?php if($t['course_percent']!==null):?><span class="st-prog"><?= fa_num($t['course_percent']) ?>٪ کورس</span><?php endif;?>
           <?php $bonusScore = task_score($t); if($bonusScore > 1): ?><span class="st-prog bonus-score">امتیاز <?= fa_num(number_format($bonusScore,2)) ?></span><?php endif;?>
           <?php if($t['completed_at']):?><span class="st-prog"><?= icon('check',12) ?> <?= jalali_date($t['completed_at'], true) ?></span><?php endif;?>
           <?php if($fi):?><span class="st-feel"><?= $fi['emoji'] ?> <?= e($fi['label']) ?></span><?php endif;?>
         </div>
-        <?php if($t['student_note']):?><div class="st-prog" style="margin-top:5px"><?= icon('note',13) ?> <?= e($t['student_note']) ?></div><?php endif;?>
+        <?php if($t['student_note']):?><div class="st-prog" style="margin-top:5px">📝 <?= e($t['student_note']) ?></div><?php endif;?>
         <?php if($t['advisor_feedback']):?><div class="st-feedback"><span class="ico"><?= icon('message',15) ?></span><span><b>بازخورد شما:</b> <?= e($t['advisor_feedback']) ?></span></div><?php endif;?>
         <button class="st-note-btn" data-feedback="<?= (int)$t['id'] ?>" data-current="<?= e($t['advisor_feedback'] ?? '') ?>"><?= icon('message',14) ?> <?= $t['advisor_feedback']?'ویرایش بازخورد':'ثبت بازخورد' ?></button>
       </div>

@@ -19,7 +19,7 @@ if ($action === 'profile') {
     db()->prepare('UPDATE users SET full_name=?,phone=?,field=?,grade=? WHERE id=?')
         ->execute([$name,$phone ?: null,$field ?: null,$grade ?: null,$me]);
     log_activity($me, 'profile_updated', 'user', $me, ['نام' => $name, 'شماره تماس' => $phone]);
-    flash('success','پروفایل به‌روزرسانی شد ' . icon('check-circle',16));
+    flash('success','پروفایل به‌روزرسانی شد ✅');
     redirect($u['role']==='student'?'student/profile.php':'admin/settings.php');
 }
 
@@ -32,7 +32,7 @@ if ($action === 'password') {
     db()->prepare('UPDATE users SET password_hash=? WHERE id=?')
         ->execute([password_hash($new, PASSWORD_BCRYPT, ['cost'=>BCRYPT_COST]), $me]);
     log_activity($me, 'password_changed', 'user', $me);
-    flash('success','گذرواژه تغییر کرد ' . icon('lock',16));
+    flash('success','گذرواژه تغییر کرد 🔒');
     redirect($target);
 }
 

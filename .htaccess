@@ -1,62 +1,12 @@
-# مَدار — تنظیمات امنیتی و عملکرد
+# مَدار — کلاس آنلاین با Jitsi Meet
 <IfModule mod_headers.c>
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set X-Frame-Options "SAMEORIGIN"
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header unset Permissions-Policy
+    Header always unset Permissions-Policy
+    Header always set Permissions-Policy "camera=(self \"https://meet.jit.si\"), microphone=(self \"https://meet.jit.si\"), display-capture=(self), fullscreen=(self \"https://meet.jit.si\"), geolocation=(), payment=()"
+    Header unset Feature-Policy
+    Header always unset Feature-Policy
+    Header always set Feature-Policy "camera 'self' https://meet.jit.si; microphone 'self' https://meet.jit.si; display-capture 'self'; fullscreen 'self' https://meet.jit.si"
 </IfModule>
-
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
 </IfModule>
-
-# ---- کش مرورگر برای فایل‌های استاتیک ----
-# asset() یک ?v=<mtime> می‌گذارد، پس محتوا هرگز با نسخه‌ی قدیمی قاطی نمی‌شود؛
-# در نتیجه می‌توان با خیال راحت کش طولانی داد.
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/css                "access plus 1 year"
-    ExpiresByType application/javascript  "access plus 1 year"
-    ExpiresByType text/javascript         "access plus 1 year"
-    ExpiresByType image/svg+xml           "access plus 30 days"
-    ExpiresByType image/png               "access plus 30 days"
-    ExpiresByType image/jpeg              "access plus 30 days"
-    ExpiresByType image/webp              "access plus 30 days"
-    ExpiresByType font/woff2              "access plus 1 year"
-    ExpiresByType font/woff               "access plus 1 year"
-</IfModule>
-
-<IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|woff2?|svg|png|jpe?g|webp)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
-    </FilesMatch>
-    <FilesMatch "\.(php|html?)$">
-        Header set Cache-Control "private, no-store, max-age=0"
-    </FilesMatch>
-</IfModule>
-
-# جلوگیری از اجرای PHP در پوشه آپلودها
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^uploads/.*\.(php|phtml|phar|php3|php4|php5|php7|shtml|pl|py|cgi)$ - [F,L]
-</IfModule>
-
-# جلوگیری از دسترسی به فایل‌های حساس
-<FilesMatch "\.(sql|md|log|bak|bak2|fix|pre_fanum|ini|dist|env|json)$">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Deny from all
-    </IfModule>
-</FilesMatch>
-
-# فایل‌های مخفی
-<FilesMatch "^\.">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-</FilesMatch>
-
-Options -Indexes

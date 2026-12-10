@@ -113,7 +113,7 @@ function save_planner_settings(int $advisorId, array $in): void {
     $checkbox = ['smart_autofill','insight_enabled','mock_analysis_enabled','review_enabled','web_notifications','achievements_enabled','mood_logging_enabled','taraz_samurai_enabled','precision_samurai_enabled','auto_mark_missed_enabled']; // چک‌باکس‌ها: نبودشان در POST یعنی خاموش
     foreach ($allowed as $k => $def) {
         if (in_array($k, $checkbox, true)) {
-            // اگر چک‌باکس تیک نخورده باشد اصلاً در POST نمی‌آید  '0'
+            // اگر چک‌باکس تیک نخورده باشد اصلاً در POST نمی‌آید → '0'
             $v = array_key_exists($k, $in) ? '1' : '0';
             set_advisor_setting($advisorId, $k, $v);
             continue;
@@ -215,7 +215,7 @@ function remember_task_choice(int $advisorId, array $t): void {
 
 /**
  * بهترین حدسِ هوشمند برای پرکردن خودکار یک خانه.
- * اولویت: درس (اگر داده شده)  واحد  سراسری.
+ * اولویت: درس (اگر داده شده) → واحد → سراسری.
  * خروجی: آرایه‌ی فیلدها یا null اگر چیزی در حافظه نباشد.
  */
 function suggest_task_defaults(int $advisorId, ?int $unitIndex = null, ?int $subjectId = null): ?array {

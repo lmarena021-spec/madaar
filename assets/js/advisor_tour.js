@@ -222,7 +222,7 @@
     {
       target: '#meetingForm',
       fallback: '.content',
-      title: 'تست تعاملی سیستم هوشمند ' + MI('zap',15),
+      title: 'تست تعاملی سیستم هوشمند ⚡',
       text: 'بیایید یک آزمون کوچک انجام دهیم! این کادر شبیه‌ساز برنامه‌ریزی هوشمند مَدار است. برای تست تعاملی، لطفاً روی پارت درسی زیر کلیک کنید تا ذخیره‌سازی خودکار و یادگیری سیستم را امتحان کنید:',
       isTest: true
     }
@@ -269,7 +269,7 @@
       tooltipEl.className = 'tour-tooltip';
 
       let innerHTML = `
-        <h4>${MI('graduation',15)} ${step.title}</h4>
+        <h4>🎓 ${step.title}</h4>
         <p>${step.text}</p>
       `;
 
@@ -277,8 +277,8 @@
         innerHTML += `
           <div class="tour-test-box" id="tourTestBox">
             <div class="tour-test-task" id="tourTestTask">
-              <span>${MI('book',15)} مطالعه زیست‌شناسی دوازدهم (فصل ۳)</span>
-              <span style="color: var(--gold, #b2945f); font-size: 10px;">کلیک کنید ${MI('zap',15)}</span>
+              <span>📚 مطالعه زیست‌شناسی دوازدهم (فصل ۳)</span>
+              <span style="color: var(--gold, #b2945f); font-size: 10px;">کلیک کنید ⚡</span>
             </div>
           </div>
         `;
@@ -355,12 +355,12 @@
             if (testCompleted) return;
             testCompleted = true;
             task.className = 'tour-test-task success';
-            task.innerHTML = '<span>' + MI('check',15) + ' ذخیره‌سازی و آنالیز هوشمند انجام شد!</span>';
+            task.innerHTML = '<span>✓ ذخیره‌سازی و آنالیز هوشمند انجام شد!</span>';
 
             // Success popup
             const popup = document.createElement('div');
             popup.className = 'tour-success-popup';
-            popup.innerHTML = '<div class="popup-box" id="tourSuccessBox">' + MI('graduation',15) + ' آفرین! یادگیری هوشمند مَدار منبع کتاب و ساعت پیشنهادی این درس را یاد گرفت!</div>';
+            popup.innerHTML = '<div class="popup-box" id="tourSuccessBox">🎓 آفرین! یادگیری هوشمند مَدار منبع کتاب و ساعت پیشنهادی این درس را یاد گرفت!</div>';
             document.body.appendChild(popup);
             requestAnimationFrame(() => {
               const box = document.getElementById('tourSuccessBox');
@@ -408,7 +408,7 @@
         box-shadow: 0 20px 60px rgba(0,0,0,0.6);
         animation: tourPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       ">
-        <div style="font-size: 3rem; margin-bottom: 16px;">${MI('graduation',15)}${MI('compass',15)}</div>
+        <div style="font-size: 3rem; margin-bottom: 16px;">🎓✨</div>
         <h3 style="color: var(--gold-light, #d4c496); font-size: 1.3rem; margin-bottom: 12px;">تبریک!</h3>
         <p style="color: var(--text-2, #b0b0b0); font-size: 0.9rem; line-height: 1.7; margin-bottom: 24px;">
           آموزش تعاملی پنل مشاور مَدار با موفقیت به پایان رسید. حالا شما یک مشاور حرفه‌ای مَدار هستید!

@@ -87,8 +87,8 @@ if (!empty($flatQuestions)) {
     }
 }
 
-$template = local_image_data_uri('assets/img/plan-pdf-template.jpg');
-$pdfLogo  = local_image_data_uri('assets/img/logo-320.jpg');
+$template = local_image_data_uri('assets/img/plan-pdf-template.png');
+$pdfLogo  = local_image_data_uri('assets/img/logo.png');
 $durationMin = (int)($exam['duration_min'] ?? 0);
 ?>
 <!DOCTYPE html>
@@ -97,8 +97,9 @@ $durationMin = (int)($exam['duration_min'] ?? 0);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دفترچه سوالات آزمون · <?= e($exam['title']) ?></title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
-@font-face{font-family:Peyda;src:local('Peyda');font-display:swap}
+@font-face{font-family:Vazirmatn;src:local('Vazirmatn');font-display:swap}
 @font-face{font-family:MadarPDF;src:url('../assets/fonts/DejaVuSans.ttf') format('truetype');font-weight:400}
 @font-face{font-family:MadarPDF;src:url('../assets/fonts/DejaVuSans-Bold.ttf') format('truetype');font-weight:800}
 
@@ -109,7 +110,7 @@ $durationMin = (int)($exam['duration_min'] ?? 0);
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: #101c17; color: var(--ink);
-  font-family: Peyda, MadarPDF, Tahoma, sans-serif;
+  font-family: Vazirmatn, MadarPDF, Tahoma, sans-serif;
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 
@@ -121,7 +122,7 @@ body {
 }
 .btn {
   border: none; border-radius: 999px; padding: 11px 22px;
-  font: 900 14px Peyda, Tahoma;
+  font: 900 14px Vazirmatn, Tahoma;
   background: linear-gradient(135deg, #e0c595, #b2945f);
   color: #142018; text-decoration: none; cursor: pointer;
   box-shadow: 0 8px 24px rgba(203,172,128,0.25);
@@ -142,7 +143,7 @@ body {
 .tpl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -5; }
 .page::after {
   content: 'مَدار'; position: absolute; left: 14mm; bottom: 21mm; z-index: -2;
-  color: rgba(32,48,40,0.04); font-size: 34mm; font-weight:900;
+  color: rgba(32,48,40,0.04); font-size: 34mm; font-weight: 1000;
   transform: rotate(-18deg); letter-spacing: -.08em; pointer-events: none;
 }
 .inner { position: relative; z-index: 2; padding: 18mm 15mm 14mm; min-height: 100%; display: flex; flex-direction: column; }
@@ -168,12 +169,12 @@ body {
 .hero p { margin: 0; color: var(--muted); font-weight: 800; font-size: 14px; }
 .info-card { background: linear-gradient(135deg, rgba(224,197,149,0.25), rgba(255,255,255,0.95)); border-color: rgba(178,148,95,0.4); }
 .info-card .k { display: block; color: var(--muted); font-weight: 900; font-size: 12px; }
-.info-card .v { display: block; font-weight:900; font-size: 20px; color: var(--dark); margin: 2px 0; }
+.info-card .v { display: block; font-weight: 1000; font-size: 20px; color: var(--dark); margin: 2px 0; }
 
 .summary-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12mm; }
 .sum-box { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
 .sum-box .k { display: block; color: var(--muted); font-size: 12px; font-weight: 900; }
-.sum-box .v { display: block; font-size: 32px; font-weight:900; color: var(--sage); margin: 4px 0; font-family: monospace; }
+.sum-box .v { display: block; font-size: 32px; font-weight: 1000; color: var(--sage); margin: 4px 0; font-family: monospace; }
 .sum-box .v.gold { color: var(--gold); }
 
 .section-head { margin-bottom: 6mm; border-bottom: 2px solid var(--line); padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
@@ -236,7 +237,7 @@ function printBooklet() {
 
 <div class="screen-actions">
   <button class="btn flex items-center gap-2" onclick="printBooklet()">
-    <span><?= icon('pdf',16) ?> چاپ / ذخیره PDF دفترچه سوالات</span>
+    <span>🖨️ چاپ / ذخیره PDF دفترچه سوالات</span>
   </button>
   <a class="btn ghost" href="<?= url('student/exams.php') ?>">بازگشت به لیست آزمون‌ها</a>
   <span class="hint">قالب اختصاصی و برداری مَدار · طراحی‌شده با سیستم صفحه‌بندی پیشرفته</span>

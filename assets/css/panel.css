@@ -10,7 +10,7 @@
 }
 .sidebar .brand { padding: 0 8px 22px; }
 .side-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
-.side-nav .label { font-size:.72rem; color: var(--text-faint); font-weight:600; padding: 16px 12px 8px; }
+.side-nav .label { font-size:.72rem; color: var(--text-faint); font-weight:700; letter-spacing:.08em; padding: 16px 12px 8px; }
 .side-link {
   display:flex; align-items:center; gap:12px; padding: 11px 13px; border-radius: var(--r-sm);
   color: var(--text-2); font-weight:600; font-size:.94rem; transition:.2s var(--ease); position:relative;
@@ -27,7 +27,7 @@
 
 /* ---- topbar ---- */
 .topbar {
-  position: sticky; top:0; z-index: 30; height: 66px; display:flex; align-items:center; justify-content:space-between;
+  position: sticky; top:0; z-index:50; height: 66px; display:flex; align-items:center; justify-content:space-between;
   gap:12px; padding: 0 26px; background: rgba(12,21,18,.8); backdrop-filter: blur(14px); border-bottom:1px solid var(--border-soft);
 }
 .topbar .tb-title { min-width:0; }
@@ -60,21 +60,12 @@
 
 /* ---- panel grid ---- */
 .panel-grid { display:grid; gap:18px; }
-.cols-2 { grid-template-columns: 1.55fr 1fr; align-items:stretch; }
+.cols-2 { grid-template-columns: 1.6fr 1fr; }
 .cols-3 { grid-template-columns: repeat(3,1fr); }
 
 .panel { background: var(--card); border:1px solid var(--border-soft); border-radius:var(--r-lg); padding:20px; }
-.panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
-/* عنوان هرگز کوچک‌تر از محتوایش نشود و دکمه هم فشرده نشود؛
-   در موبایل عنوان کوتاه می‌شود و دکمه به سمت خودش کامل می‌ماند. */
-.panel-head h3 { font-size:1.08rem; min-width:0; }
-.panel-head > * { flex-shrink:0; }
-.panel-head h3 { flex-shrink:1; }
-@media (max-width:480px) {
-  .panel-head { gap:8px; }
-  .panel-head h3 { font-size:.98rem; }
-  .panel-head .btn-sm { padding:6px 10px; }
-}
+.panel-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.panel-head h3 { font-size:1.08rem; }
 
 /* ---- table ---- */
 .tbl { width:100%; border-collapse: collapse; }
@@ -87,17 +78,8 @@
 .u-ava.gold { background: var(--grad-gold); }
 
 /* ---- student list (cards) ---- */
-.student-grid {
-  display:grid;
-  /* auto-fit (نه auto-fill) تا ستون‌های خالی، فضا را به کارت‌های موجود ندهند
-     و کارت‌ها در RTL از سمت راست شروع شوند، نه اینکه یک ستون خالی بماند. */
-  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
-  gap:16px; align-items:stretch; justify-content:start;
-}
-.student-card {
-  display:flex; flex-direction:column; gap:14px; position:relative; overflow:visible;
-  height:100%; box-sizing:border-box;
-}
+.student-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+.student-card { display:flex; flex-direction:column; gap:14px; position:relative; overflow:visible; }
 .sc-top { display:flex; align-items:center; gap:12px; }
 .sc-meta { display:flex; gap:8px; flex-wrap:wrap; }
 .sc-actions { display:flex; gap:8px; align-items:center; }
@@ -117,28 +99,14 @@
 .sc-dropdown form { margin:0; }
 
 /* ---- bars chart (css) ---- */
+.barchart { display:flex; align-items:flex-end; gap:10px; height:140px; padding-top:10px; }
+.barchart .bcol { flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; height:100%; justify-content:flex-end; }
+.barchart .bar { width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background: var(--grad-sage); transition: height 1s var(--ease); min-height:4px; }
+.barchart .bar.gold { background: var(--grad-gold); }
+.barchart .blbl { font-size:.72rem; color:var(--text-3); }
 
 /* line chart svg */
-.linechart svg {
-  width: 100%;
-  height: 100%;
-  min-height: 200px;
-  display: block;
-  flex: 1 1 auto;
-}
-/* نمودار خطی با preserveAspectRatio=none کش می‌آید؛
-   خط باید بتواند کل ارتفاع کارت را پر کند نه اینکه در وسط شنا کند. */
-.linechart {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-.panel-grid.cols-2 .panel:has(.linechart) {
-  display: flex;
-  flex-direction: column;
-}
-.panel-grid.cols-2 .panel:has(.linechart) .linechart { flex: 1 1 auto; }
+.linechart svg { width:100%; height:auto; }
 
 @media (max-width: 1080px) { .stat-cards { grid-template-columns: repeat(2,1fr); } .cols-2,.cols-3 { grid-template-columns:1fr; } }
 @media (max-width: 860px) {
@@ -168,68 +136,35 @@
   }
 }
 /* ============ Bottom navigation (mobile only) ============ */
-/* نوار شیشه‌ای شناور با نشانگر لغزندهٔ طلایی. هر آیتم یک ناحیهٔ لمس
-   کامل دارد؛ برچسب در پایه، آیکن در مرکز، و یک هالهٔ طلایی نرم پشت
-   آیتم فعال به‌جای بلوک بزرگ زرد. */
-.bottom-nav { display: none; }
+.bottom-nav { display:none; }
 @media (max-width: 860px) {
   .bottom-nav {
-    display: block; position: fixed; inset-inline: 10px; bottom: 10px; z-index: 40;
-    background: linear-gradient(180deg, #16211c, #0d1713);
-    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
-    border: 1px solid rgba(178,148,95,.20);
-    border-radius: 24px; overflow: visible;
-    box-shadow: 0 18px 44px -12px rgba(0,0,0,.78), 0 2px 0 rgba(255,255,255,.04) inset;
-    padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+    display:flex; position:fixed; bottom:12px; left:12px; right:12px; z-index:999; height:68px;
+    background:rgba(12,21,18,.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(178,148,95,.25); border-radius:22px;
+    padding:6px 10px; justify-content:space-around; align-items:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.6);
   }
-  /* هالهٔ نرم پشت آیتم فعال */
-  .bottom-nav::before { display: none; }
-  .bn-list { display: flex; align-items: stretch; justify-content: space-between; gap: 2px; position: relative; }
   .bn-item {
-    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 6px; padding: 8px 2px 6px; border-radius: 18px; position: relative;
-    color: var(--text-3); -webkit-tap-highlight-color: transparent;
-    transition: color .22s var(--ease), background .22s var(--ease), transform .18s var(--ease);
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    color:var(--text-3); border-radius:16px; transition:all .25s ease; position:relative; padding:6px 2px;
+    height:100%;
   }
-  .bn-item:active { transform: scale(.94); }
-  .bn-item .bn-ico {
-    position: relative; display: grid; place-items: center; width: 34px; height: 27px;
-    border-radius: 12px; transition: color .22s var(--ease), transform .28s var(--ease-bounce), background .22s var(--ease);
+  .bn-item .bn-ico { position:relative; display:grid; place-items:center; transition:all .25s ease; width:38px; height:38px; border-radius:12px; }
+  .bn-item .bn-lbl { font-size:.65rem; font-weight:800; opacity:.8; transition:all .25s ease; }
+  .bn-item.active { color:var(--gold-light); }
+  .bn-item.active .bn-ico { 
+    background:linear-gradient(135deg, rgba(224,197,149,0.15), rgba(178,148,95,0.05));
+    border:1px solid rgba(178,148,95,0.3);
+    color:var(--gold-light);
+    transform:translateY(-4px);
+    box-shadow:0 4px 12px rgba(178,148,95,0.15);
   }
-  .bn-item .bn-ico svg { width: 21px; height: 21px; }
-  .bn-item .bn-lbl {
-    font-size: .70rem; font-weight: 700; letter-spacing: -0.1px; line-height: 1.35;
-    opacity: .9; transition: opacity .22s var(--ease), font-weight .22s, color .22s;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-  }
-  /* آیتم فعال: هالهٔ طلایی نرم + آیکن پررنگ + برچسب خوانا */
-  .bn-item.active { color: var(--gold-light); }
-  .bn-item.active::before {
-    content: ''; position: absolute; inset: 5px 3px;
-    background: radial-gradient(120% 90% at 50% 28%, rgba(203,172,128,.22), rgba(203,172,128,.06) 60%, transparent 80%);
-    border: 1px solid rgba(203,172,128,.20);
-    border-radius: 16px; pointer-events: none;
-  }
-  .bn-item.active .bn-ico { color: var(--gold-light); transform: translateY(-1px) scale(1.06); }
-  .bn-item.active .bn-lbl { opacity: 1; font-weight: 900; color: var(--gold-light); }
-  .bn-dot {
-    position: absolute; top: -1px; inset-inline-end: -3px; width: 7px; height: 7px;
-    border-radius: 50%; background: var(--gold); border: 1.5px solid #0b1410;
-    box-shadow: 0 0 0 2px rgba(203,172,128,.14);
-  }
-  /* محتوا زیر نوار نرود */
-  .content { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
-  .sidebar { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .bn-item.active .bn-lbl { opacity:1; font-weight:900; color:var(--gold-light); transform:translateY(-2px); }
+  .bn-dot { position:absolute; top:2px; left:2px; width:8px; height:8px; border-radius:50%; background:var(--gold); border:2px solid var(--bg); }
+  /* فضای پایین برای محتوا تا زیر نوار نرود */
+  .content { padding-bottom: 96px !important; }
 }
-@media (max-width: 380px) {
-  .bn-item .bn-lbl { font-size: .645rem; }
-  .bn-item .bn-ico svg { width: 20px; height: 20px; }
-  .bottom-nav { inset-inline: 7px; bottom: 7px; border-radius: 21px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bn-item, .bn-item .bn-ico, .bn-item .bn-lbl { transition: none; }
-}
-
 @media (max-width: 520px) {
   /* کارت‌های آمار ۲ ستونه و فشرده */
   .stat-cards { grid-template-columns:1fr 1fr; gap:10px; }
@@ -255,650 +190,18 @@
   .tbl{ display:block; width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .tbl thead,.tbl tbody,.tbl tr{ min-width:640px; }
   .student-grid,.exam-grid{ grid-template-columns:1fr !important; }
+  .bottom-nav{ height:66px; }
 }
 @media (max-width:420px){
   .content{ padding-left:10px !important; padding-right:10px !important; }
   .panel{ padding:14px; border-radius:16px; }
   .stat-cards{ grid-template-columns:1fr 1fr; gap:9px; }
   .stat .v{ font-size:1.32rem; }
+  .bn-item .bn-lbl{ font-size:.61rem; }
 }
 
 /* ============================================================
    Panel shell polish pass — cleaner admin/student workspace
    ============================================================ */
 .app-shell{background:radial-gradient(900px 520px at 78% -12%,rgba(203,172,128,.075),transparent 55%),var(--bg)}
-.sidebar{box-shadow:-12px 0 36px rgba(0,0,0,.14);scrollbar-width:thin}.sidebar .brand{border-bottom:1px solid var(--border-soft);margin-bottom:8px}.side-nav .label{margin-top:8px}.side-link svg{opacity:.9;flex-shrink:0}.side-link.active{box-shadow:inset 0 0 0 1px rgba(107,136,114,.16)}.side-foot{margin-top:12px}.content{display:flex;flex-direction:column;gap:18px}.content>.panel:first-child,.content>.between:first-child{margin-top:0}.student-grid,.exam-grid{gap:18px}.student-card,.exam-card{min-height:0}.sc-actions,.flex.gap-2.mt-4{row-gap:8px}.panel .panel{box-shadow:none}@media(min-width:861px){.app-main{display:flex;flex-direction:column}.content{flex:1}.sidebar{width:256px}.topbar{padding-inline:28px}}@media(max-width:860px){.sidebar{padding-bottom:90px}.side-link{min-height:46px}.content{gap:14px}.bn-item{min-width:0}.bn-item .bn-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
-
-/* ------------------------------------------------------------------
-   شبکهٔ کارت‌های آزمون
-   این قاعده قبلاً فقط داخل builder.css بود و صفحهٔ «آزمون‌ها» که آن
-   فایل را لود نمی‌کرد، کارت‌ها را بدون فاصله و روی هم می‌چید.
-   حالا در سطح پنل تعریف می‌شود تا هر صفحه‌ای که .exam-grid دارد درست بچیند.
-   ------------------------------------------------------------------ */
-.exam-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-.exam-grid > * { min-width: 0; }
-@media (max-width: 720px) {
-  .exam-grid { grid-template-columns: 1fr; gap: 16px; }
-}
-
-/* ------------------------------------------------------------------
-   جدول مشاوران
-   ستون «عملیات» ۳۴۰px بود و با ۵ دکمهٔ متنی، جدول را از قاب بیرون
-   می‌زد؛ در RTL هم به سمت چپ می‌رفت و دکمه‌ها نیمه‌بریده می‌شدند.
-   اینجا ستون باریک و دکمه‌ها آیکونی می‌شوند تا همه‌چیز داخل قاب بماند.
-   ------------------------------------------------------------------ */
-.adv-table-card .table-wrap {
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-}
-.adv-table-card table.tbl { min-width: 0 !important; width: 100%; }
-
-.adv-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-.adv-actions form { display: contents; }
-.adv-actions .action-btn {
-  padding: 0;
-  width: 36px;
-  height: 36px;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.adv-actions .action-btn span { display: none; }
-
-/* ستون‌های فرعی در عرض‌های کوچک‌تر پنهان می‌شوند تا جدول نریزد */
-@media (max-width: 1180px) {
-  .adv-table-card .col-joined { display: none; }
-}
-@media (max-width: 1024px) {
-  .adv-table-card .col-contact { display: none; }
-}
-/* ستون تاریخ در جدول مشاوران جمع‌وجورتر */
-.adv-table-card .col-joined { white-space: nowrap; font-size: .84rem !important; }
-/* در عرض‌های متوسط، ستون تاریخ و اطلاعات ارتباطی جا نمی‌شوند */
-@media (max-width: 1320px) {
-  .adv-table-card .col-joined { display: none; }
-}
-@media (max-width: 1120px) {
-  .adv-table-card .col-contact { display: none; }
-}
-
-/* ------------------------------------------------------------------
-   پروندهٔ دانش‌آموزان (admin/student_info.php)
-   طراحی عمداً سبک است: یک لیست، یک کشوی جزئیات. نه تب نه باکس تو در تو.
-   ------------------------------------------------------------------ */
-.si-stat-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.si-stat {
-  display: flex; align-items: center; gap: 12px;
-  background: var(--surface-1);
-  border: 1px solid var(--border-soft);
-  border-radius: 16px;
-  padding: 14px 16px;
-}
-.si-stat b { font-size: 1.35rem; font-weight: 900; color: var(--text-1); display: block; line-height: 1.2; }
-.si-stat small { font-size: .78rem; color: var(--text-3); }
-.si-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-3); color: var(--gold-light); }
-.si-ico.sage { background: var(--sage-glass); color: var(--sage-light); }
-.si-ico.gold { background: var(--gold-glass); color: var(--gold-light); }
-.si-ico.danger { background: rgba(217,116,116,.15); color: #ff9a9a; }
-
-.si-filter-bar {
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-  background: var(--surface-1);
-  border: 1px solid var(--border-soft);
-  border-radius: 16px;
-  padding: 12px 14px;
-  margin-bottom: 16px;
-}
-.si-filter-bar .select { width: auto; min-width: 140px; }
-
-.si-list { display: flex; flex-direction: column; gap: 8px; }
-.si-row {
-  display: flex; align-items: center; gap: 14px;
-  width: 100%; text-align: right;
-  background: var(--surface-1);
-  border: 1px solid var(--border-soft);
-  border-radius: 16px;
-  padding: 12px 16px;
-  color: inherit; font: inherit; cursor: pointer;
-  transition: border-color .16s var(--ease), background .16s var(--ease), transform .16s var(--ease);
-}
-.si-row:hover { border-color: var(--gold); background: var(--surface-2); transform: translateX(-3px); }
-.si-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.si-ava {
-  width: 42px; height: 42px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--grad-gold); color: #241d12;
-  font-weight: 900; font-size: .95rem; flex-shrink: 0;
-}
-.si-ava.lg { width: 52px; height: 52px; font-size: 1.1rem; }
-.si-main { display: flex; flex-direction: column; gap: 2px; min-width: 170px; flex: 1; }
-.si-main b { font-size: .97rem; font-weight: 800; color: var(--text-1); }
-.si-main small { font-size: .8rem; color: var(--text-3); }
-.si-meta { display: flex; gap: 6px; flex-wrap: wrap; }
-.si-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: .78rem; color: var(--text-2);
-  background: var(--surface-3); border-radius: 999px;
-  padding: 4px 10px; white-space: nowrap;
-}
-.si-arrow { color: var(--text-faint); flex-shrink: 0; transition: transform .16s var(--ease); }
-.si-row:hover .si-arrow { color: var(--gold); transform: translateX(-3px); }
-
-/* کشوی جزئیات */
-.si-drawer-back {
-  position: fixed; inset: 0; background: rgba(0,0,0,.5);
-  opacity: 0; pointer-events: none; transition: opacity .2s var(--ease); z-index: 60;
-}
-.si-drawer-back.open { opacity: 1; pointer-events: auto; }
-.si-drawer {
-  position: fixed; top: 0; bottom: 0; left: 0;
-  width: min(420px, 92vw);
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  box-shadow: 24px 0 60px rgba(0,0,0,.5);
-  transform: translateX(-100%);
-  transition: transform .26s var(--ease);
-  z-index: 61;
-  display: flex; flex-direction: column;
-}
-.si-drawer.open { transform: none; }
-.si-drawer-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 18px 20px; border-bottom: 1px solid var(--border-soft);
-  background: var(--surface-2);
-}
-.si-drawer-body { padding: 18px 20px 28px; overflow-y: auto; flex: 1; }
-.si-section { margin-bottom: 22px; }
-.si-section h4 { font-size: .82rem; font-weight: 800; color: var(--gold-light); margin-bottom: 8px; letter-spacing: .3px; }
-.si-kv {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 8px 0; border-bottom: 1px dashed var(--border-soft);
-  font-size: .87rem;
-}
-.si-kv:last-child { border-bottom: none; }
-.si-kv span { color: var(--text-3); }
-.si-kv b { color: var(--text-1); font-weight: 700; text-align: left; }
-.si-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.si-metrics > div {
-  text-align: center; padding: 12px 6px; border-radius: 12px;
-  background: var(--surface-2); border: 1px solid var(--border-soft);
-}
-.si-metrics b { display: block; font-size: 1.1rem; font-weight: 900; color: var(--gold-light); }
-.si-metrics small { font-size: .72rem; color: var(--text-3); }
-.si-quick { display: flex; gap: 8px; flex-wrap: wrap; }
-.si-loading { text-align: center; color: var(--text-3); padding: 30px 0; font-size: .9rem; }
-
-@media (max-width: 860px) {
-  .si-hide-sm { display: none; }
-  .si-row { gap: 10px; padding: 11px 12px; }
-  .si-main { min-width: 0; }
-  .si-meta .si-chip { font-size: .72rem; padding: 3px 8px; }
-}
-/* در عرض‌های متوسط جدول مشاوران باید بدون اسکرول جا شود */
-@media (max-width: 1240px) {
-  .adv-table-card .action-btn { width: 32px; height: 32px; }
-  .adv-actions { gap: 4px; }
-  .adv-actions svg { width: 16px; height: 16px; }
-  .adv-table-card .tbl td, .adv-table-card .tbl th { padding: 12px 10px !important; }
-}
-@media (max-width: 1080px) {
-  .adv-table-card .col-pages { display: none; }
-}
-
-/* ------------------------------------------------------------------
-   منوی کناری: انتقال نرم بین تب‌ها
-   نشانگر طلایی با یک عنصر متحرک جابه‌جا می‌شود تا پرش نداشته باشد،
-   و آیتم فعال با یک محو کوتاه روشن می‌شود.
-   ------------------------------------------------------------------ */
-.side-link {
-  transition: background .22s var(--ease), color .22s var(--ease),
-              padding-inline-start .22s var(--ease);
-}
-.side-link.active {
-  animation: sideIn .3s cubic-bezier(.22,.61,.36,1) both;
-}
-@keyframes sideIn {
-  from { opacity: .55; transform: translateX(-4px); }
-  to   { opacity: 1;   transform: none; }
-}
-.side-link svg {
-  transition: color .22s var(--ease), transform .22s var(--ease);
-}
-.side-link:hover svg { transform: scale(1.06); }
-
-/* اسکرول سایدبار بدون پرش و با نوار باریک */
-.sidebar {
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.12) transparent;
-}
-.sidebar::-webkit-scrollbar { width: 6px; }
-.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 99px; }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-
-/* محتوای صفحه هنگام ورود: بدون پرش ارتفاع */
-/* will-change هم مثل transform یک stacking context می‌سازد و
-   ز-index مودال‌های داخل .content را نسبت به بقیهٔ صفحه بی‌اثر می‌کند
-   (تاپ‌بار و نوار پایین رویشان می‌افتادند). کاملاً برداشته شد. */
-
-/* ==========================================================================
-   لایهٔ تنظیم دقیق (قبلاً panel-polish.css بود؛ برای حذف یک درخواست و یک
-   بار parse کامل، اینجا ادغام شد)
-   ========================================================================== */
-/* ---------------------------------------------------------------
-   1) Sidebar — item rhythm & user block
-   --------------------------------------------------------------- */
-.sidebar { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
-.side-nav { gap: 3px; }
-.side-link { min-height: 42px; line-height: 1.35; }
-.side-link > span:not(.badge-count) {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.side-link--muted { margin-top: 6px; font-size: .84rem; color: var(--text-3); }
-.side-link--muted:hover { color: var(--text-2); }
-.side-link--danger { margin-top: 2px; color: var(--danger); }
-.side-link--danger:hover { background: rgba(217,116,116,.10); color: var(--danger); }
-
-.side-user { align-items: center; }
-.side-user .su-body { flex: 1; min-width: 0; }
-.side-user .nm {
-  font-weight: 700; font-size: .88rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.side-user .rl {
-  font-size: .74rem; color: var(--text-3);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-
-/* ---------------------------------------------------------------
-   2) Topbar — pill action + streak chip (no emoji, real SVG)
-   --------------------------------------------------------------- */
-.topbar { gap: 16px; }
-.topbar .tb-title h1 { letter-spacing: 0; }
-
-.tb-pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 38px; padding: 0 14px;
-  border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--surface-2); color: var(--text-2);
-  font-size: .85rem; font-weight: 600; white-space: nowrap;
-  transition: border-color .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
-}
-.tb-pill:hover { color: var(--gold-light); border-color: rgba(203,172,128,.42); background: var(--gold-glass); }
-.tb-pill svg { opacity: .9; }
-
-.tb-streak { gap: 6px; padding: 8px 12px; line-height: 1; }
-.tb-streak svg { color: var(--gold); }
-.tb-streak-lbl { color: var(--text-3); font-weight: 500; font-size: .78rem; }
-
-@media (max-width: 1080px) { .tb-streak-lbl { display: none; } }
-@media (max-width: 860px) {
-  .tb-pill span { display: none; }
-  .tb-pill { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 12px; }
-}
-
-/* ---------------------------------------------------------------
-   3) Notice — single replacement for the old gradient alert bars
-   One border accent on the inline-start side; no glow, no gradient.
-   --------------------------------------------------------------- */
-.notice {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  padding: 15px 18px; border-radius: var(--r-lg);
-  background: var(--card);
-  border: 1px solid var(--border-soft);
-  border-inline-start: 3px solid var(--sage);
-  margin-bottom: 18px;
-}
-.notice-ico {
-  display: grid; place-items: center; flex: 0 0 auto;
-  width: 38px; height: 38px; border-radius: 12px;
-  background: var(--sage-glass); color: var(--sage-light);
-}
-.notice-body { flex: 1 1 260px; min-width: 0; }
-.notice-body b { display: block; font-size: .95rem; font-weight: 700; color: var(--text); }
-.notice-sub {
-  display: block; margin-top: 3px;
-  font-size: .83rem; font-weight: 400; color: var(--text-3); line-height: 1.7;
-}
-.notice .btn { flex: 0 0 auto; }
-
-.notice--gold { border-inline-start-color: var(--gold); }
-.notice--gold .notice-ico { background: var(--gold-glass); color: var(--gold-light); }
-.notice--warn { border-inline-start-color: var(--danger); }
-.notice--warn .notice-ico { background: rgba(217,116,116,.13); color: var(--danger); }
-.notice--today { background: linear-gradient(0deg, var(--gold-glass), var(--gold-glass)), var(--card); }
-
-/* ---------------------------------------------------------------
-   4) Student hero — quiet surface, one accent, readable numerals
-   --------------------------------------------------------------- */
-.hero-greet {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; gap: 15px;
-  padding: 20px 24px; margin-bottom: 20px;
-  border-radius: var(--r-lg);
-  background:
-    radial-gradient(520px 180px at 100% 0%, rgba(107,136,114,.16), transparent 72%),
-    var(--card);
-  border: 1px solid var(--border-soft);
-}
-.hero-greet::after {
-  content: ''; position: absolute; inset-inline-start: -60px; bottom: -110px;
-  width: 220px; height: 220px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(203,172,128,.07), transparent 68%);
-  pointer-events: none;
-}
-.hg-head {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-}
-.hg-greet { display: block; font-size: .82rem; font-weight: 500; color: var(--text-3); }
-.hg-name { font-size: 1.45rem; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.5; }
-.hg-streak {
-  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-  padding: 7px 12px; border-radius: var(--r-pill);
-  background: var(--gold-glass); border: 1px solid rgba(203,172,128,.26);
-  color: var(--gold-light); font-size: .78rem; font-weight: 700; white-space: nowrap;
-}
-.hg-streak svg { color: var(--gold); }
-.hg-streak span { color: var(--text-3); font-weight: 500; }
-
-.hg-progress { min-width: 0; }
-.hg-progress-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-}
-.hg-progress-lbl { font-size: .82rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.hg-progress-val { font-size: 1.1rem; font-weight: 800; color: var(--gold-light); line-height: 1.3; min-width: 3.2em; text-align: left; }
-.hg-bar { width: 100%; min-width: 60px; height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
-.hg-bar > span { background: var(--grad-gold); }
-.hg-progress-legend {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
-  margin-top: 11px; padding-inline-start: 2px; font-size: .78rem; color: var(--text-3);
-}
-.hg-progress-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
-.hg-progress-legend .lg b { font-weight: 700; color: var(--text-2); }
-.hg-progress-legend .lg--full svg { color: var(--success); }
-.hg-progress-legend .lg--partial svg { color: var(--gold); }
-.hg-progress-legend .lg--rest::before {
-  content: ''; width: 9px; height: 9px; border-radius: 50%;
-  border: 1.5px solid var(--text-faint); display: inline-block;
-}
-
-.hg-mood {
-  display: flex; align-items: center; justify-content: flex-start; gap: 14px;
-  padding-top: 14px; margin-top: 2px; border-top: 1px solid var(--border-soft);
-}
-.hg-mood-label { font-size: .86rem; font-weight: 600; color: var(--text-2); }
-/* پنج دکمه در یک ردیف و وسط‌چین — نه چسبیده به یک لبه با فضای مردهٔ مقابل */
-.mood-row { display: flex; gap: 7px; flex-wrap: nowrap; }
-.mood-btn {
-  position: relative;
-  width: 42px; height: 42px; padding: 0;
-  border-radius: 12px; border: 1px solid var(--border-soft);
-  background: var(--surface-2); color: var(--text-2);
-  display: grid; place-items: center;
-  transition: transform .16s var(--ease), border-color .16s var(--ease),
-              background .16s var(--ease), color .16s var(--ease);
-}
-.mood-btn:hover { border-color: var(--border); background: var(--surface-3); color: var(--text); transform: translateY(-2px); }
-.mood-btn.active { background: var(--gold-glass); border-color: rgba(203,172,128,.45); color: var(--gold-light); }
-.mood-btn:active { transform: translateY(0) scale(.97); }
-.mood-btn svg { display: block; }
-.mood-tip {
-  position: absolute; inset-inline: 50%; bottom: calc(100% + 6px);
-  transform: translateX(50%) translateY(2px);
-  padding: 3px 8px; border-radius: 7px;
-  background: var(--surface-3); color: var(--text-2);
-  font-size: .68rem; font-weight: 500; white-space: nowrap;
-  border: 1px solid var(--border-soft);
-  opacity: 0; pointer-events: none;
-  transition: opacity .14s var(--ease), transform .14s var(--ease);
-}
-.mood-btn:hover .mood-tip, .mood-btn:focus-visible .mood-tip { opacity: 1; transform: translateX(50%) translateY(0); }
-
-/* کارت خوش‌آمد در پنل‌های پهن: دو ستون واقعی —
-   ستون راست هویت + پیشرفت، ستون چپ حال امروز. پس فضای خالی وسط نمی‌ماند. */
-@media (min-width: 701px) {
-  .hero-greet {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-    grid-template-areas: "head mood" "progress mood";
-    column-gap: 32px; row-gap: 14px;
-    align-items: start;
-  }
-  .hg-head      { grid-area: head; }
-  .hg-progress  { grid-area: progress; align-self: center; }
-  .hg-mood {
-    grid-area: mood; flex-direction: column; align-items: flex-start;
-    align-self: stretch; justify-content: center;
-    padding-top: 0; margin-top: 0; border-top: 0;
-    padding-inline-start: 30px; border-inline-start: 1px solid var(--border-soft);
-  }
-  .mood-row { flex-wrap: wrap; }
-}
-
-@media (max-width: 700px) {
-  .hero-greet { padding: 18px; }
-  .hg-mood { flex-direction: column; align-items: stretch; gap: 10px; }
-  .hg-mood-label { margin-inline-end: 0; }
-  .hg-name { font-size: 1.25rem; }
-  .mood-row { justify-content: space-between; }
-  .mood-btn { flex: 1 1 0; max-width: 56px; height: 44px; }
-}
-
-/* ---------------------------------------------------------------
-   5) Student cards — status never collides with the name
-   --------------------------------------------------------------- */
-.student-card { gap: 16px; }
-.sc-top { align-items: flex-start; }
-.sc-top > div { min-width: 0; }
-.sc-top .u-ava { flex: 0 0 auto; }
-.sc-top .badge { flex: 0 0 auto; align-self: flex-start; }
-.sc-meta .badge { font-weight: 500; }
-.sc-meta .badge svg { vertical-align: -2px; }
-
-.student-card { padding: 18px 18px 16px; }
-.student-card > * { margin: 0; }
-.sc-prog { display: grid; gap: 7px; }
-.sc-prog .progress { height: 7px; background: var(--surface-3); }
-.sc-prog .progress > span { background: var(--gold); }
-.sc-prog-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  font-size: .78rem; color: var(--text-3);
-}
-.sc-prog-head .fw-700 { color: var(--text-2); font-size: .8rem; }
-.sc-meta { gap: 6px; }
-.sc-meta .badge { font-size: .72rem; padding: 3px 8px; background: var(--surface-3); border-color: transparent; }
-.sc-actions { margin-top: auto; gap: 8px; padding-top: 2px; }
-.sc-meta { min-height: 26px; align-content: flex-start; }
-.student-card > .sc-actions { margin-top: auto; }
-.sc-actions .btn { min-height: 38px; }
-
-/* ---------- dashboard: approvals card ----------
-   ستون چارت و ستون تأییدها هم‌ارتفاع می‌شوند و هر درخواست یک ردیفِ
-   کارتی مستقل است تا کارت هرگز «خالی و کوچک» به نظر نرسد. */
-.dash-pending { display: flex; flex-direction: column; }
-.ap-stat {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px;
-}
-.ap-stat-cell {
-  display: grid; gap: 1px; padding: 9px 12px; border-radius: 13px;
-  background: rgba(217,178,95,.075); border: 1px solid rgba(217,178,95,.18);
-}
-.ap-stat-cell b { font-size: 1.22rem; font-weight: 900; color: var(--warn); line-height: 1.25; }
-.ap-stat-cell span { font-size: .715rem; font-weight: 700; color: var(--text-3); }
-.ap-stat-cell--ok { background: rgba(95,174,123,.075); border-color: rgba(95,174,123,.2); }
-.ap-stat-cell--ok b { color: var(--success); }
-.ap-list { display: flex; flex-direction: column; gap: 9px; flex: 1; }
-.ap-row {
-  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
-  gap: 11px; padding: 10px 11px; border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255,255,255,.028), var(--surface-2));
-  border: 1px solid var(--border-soft);
-  transition: border-color .18s ease, background .18s ease;
-}
-.ap-row:hover { border-color: rgba(107,136,114,.34); }
-.ap-row .u-ava { width: 38px; height: 38px; }
-.ap-info { min-width: 0; display: grid; gap: 2px; }
-.ap-info b { font-size: .88rem; font-weight: 800; color: var(--text-1);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ap-info span { font-size: .74rem; color: var(--text-3); font-weight: 600; }
-.ap-row form { margin: 0; }
-.ap-row .btn { min-height: 34px; padding-inline: 12px; }
-.ap-more {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  margin-top: 3px; padding: 10px; border-radius: 12px;
-  font-size: .78rem; font-weight: 800; color: var(--text-2);
-  background: var(--surface-2); border: 1px dashed var(--border);
-  transition: color .18s ease, border-color .18s ease;
-}
-.ap-more:hover { color: var(--gold-light); border-color: rgba(203,172,128,.45); }
-
-.ap-empty {
-  display: flex; align-items: center; gap: 12px;
-  padding: 22px 4px; color: var(--text-3);
-}
-.ap-empty--fill { flex: 1; justify-content: center; padding: 30px 10px; }
-.ap-empty span b { display: block; color: var(--text-2); font-size: .9rem; font-weight: 800; }
-.ap-empty-ico {
-  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-  display: grid; place-items: center;
-  background: rgba(95,174,123,.10); color: var(--success);
-}
-.ap-empty b { display: block; color: var(--text-2); font-size: .9rem; font-weight: 700; }
-.ap-empty span { font-size: .78rem; }
-
-/* dashboard row: chart shouldn't tower over the approval list */
-/* دو ستون داشبورد هم‌ارتفاع می‌مانند؛ کارت تأییدها نباید کوتاه‌تر از چارت بنشیند */
-.panel-grid.cols-2 { align-items: stretch; }
-.panel-grid.cols-2 .panel { padding: 18px 20px; }
-.panel-grid.cols-2 .panel-head { margin-bottom: 12px; }
-
-/* barchart — ستون‌هایی با تراکِ ثابت؛ عدد بالای میله، برچسب روز زیرش.
-   ارتفاع پنل از محتوا می‌آید، پس هیچ فضای مرده‌ای بالای نمودار نمی‌ماند. */
-.barchart {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  padding-top: 0;
-  width: 100%;
-}
-.barchart .bcol {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  flex: 1 1 0;
-  min-width: 0;
-  justify-content: flex-end;   /* همه‌چیز از پایین چیده شود */
-}
-.barchart .bval {
-  font-size: .72rem;
-  font-weight: 800;
-  color: var(--text-2);
-  line-height: 1;
-}
-.barchart .bcol:has(.bar.gold) .bval { color: var(--gold-light); }
-/* تراک: ارتفاع از بلندترین میله می‌آید، نه یک عدد ثابت.
-   میله جهت مقیاس‌دهی، ارتفاعش را از data-h می‌گیرد. */
-.barchart .btrack {
-  /* ریل عمودی: فضای بالای میله دیگر «خالی» به‌نظر نمی‌رسد، بلکه
-     مقیاس نمودار است. ارتفاع ریل از بلندترین میله می‌آید. */
-  height: var(--track-h, 52px);
-  width: 100%;
-  max-width: 40px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(255,255,255,.045);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
-}
-.barchart .bar {
-  width: 100%;
-  border-radius: 9px 9px 0 0;
-  background: var(--grad-sage);
-  transition: height .9s var(--ease);
-  /* بدون min-height؛ ارتفاع صفر یعنی روزی بدون اجرا و باید واقعاً خالی بماند */
-}
-.barchart .bar.gold { background: var(--grad-gold); }
-.barchart .blbl {
-  font-size: .72rem;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-.bchart-legend {
-  display: flex; gap: 16px; margin-top: 14px; padding-top: 12px;
-  border-top: 1px solid var(--border-soft); font-size: .74rem; color: var(--text-3);
-}
-.bchart-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
-.bchart-legend .lg::before { content: ''; width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-.bchart-legend .lg--done::before { background: var(--gold); }
-.bchart-legend .lg--rest::before { background: var(--surface-3); }
-
-/* ---------------------------------------------------------------
-   6) Tables — numeric cells stay LTR, headers read RTL
-   --------------------------------------------------------------- */
-.tbl td bdi, .tbl td[dir="ltr"] { unicode-bidi: isolate; }
-.tbl th { white-space: nowrap; }
-
-/* ---------------------------------------------------------------
-   7) Touch targets — never below 40px on touch devices
-   --------------------------------------------------------------- */
-@media (pointer: coarse) {
-  .side-link { min-height: 46px; }
-  .tb-btn { width: 44px; height: 44px; }
-  .btn-sm { min-height: 40px; }
-  .mood-btn { width: 48px; height: 48px; }
-}
-
-/* ---------------------------------------------------------------
-   8) Print — panels should not carry chrome into PDF
-   --------------------------------------------------------------- */
-@media print {
-  .sidebar, .topbar, .bottom-nav, .sidebar-overlay { display: none !important; }
-  .app-shell { display: block; }
-  .content { padding: 0; max-width: none; }
-}
-
-/* خلاصهٔ درس‌ها در کارت «پیشرفت هر درس» — پایین کارت را پر می‌کند */
-.subj-summary {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.ss-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: .8rem;
-}
-.ss-row span { color: var(--text-3); }
-.ss-row b { font-weight: 800; color: var(--text-1); }
-.ss-hint {
-  margin: 4px 0 0;
-  font-size: .72rem;
-  line-height: 1.75;
-  color: var(--text-faint);
-}
+.sidebar{box-shadow:-12px 0 36px rgba(0,0,0,.14);scrollbar-width:thin}.sidebar .brand{border-bottom:1px solid var(--border-soft);margin-bottom:8px}.side-nav .label{margin-top:8px}.side-link svg{opacity:.9;flex-shrink:0}.side-link.active{box-shadow:inset 0 0 0 1px rgba(107,136,114,.16)}.side-foot{margin-top:12px}.content{display:flex;flex-direction:column;gap:18px}.content>.panel:first-child,.content>.between:first-child{margin-top:0}.student-grid,.exam-grid{gap:18px}.student-card,.exam-card{min-height:0}.sc-actions,.flex.gap-2.mt-4{row-gap:8px}.panel .panel{box-shadow:none}@media(min-width:861px){.app-main{display:flex;flex-direction:column}.content{flex:1}.sidebar{width:256px}.topbar{padding-inline:28px}}@media(max-width:860px){.sidebar{padding-bottom:90px}.side-link{min-height:46px}.content{gap:14px}.bottom-nav{box-shadow:0 -12px 30px rgba(0,0,0,.28)}.bn-item{min-width:0}.bn-item .bn-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}

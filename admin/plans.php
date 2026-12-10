@@ -26,7 +26,7 @@ panel_start('برنامه‌ها', 'مدیریت برنامه‌های هفتگ�
 <div class="between mb-4 wrap gap-3">
   <div class="week-nav flex gap-2" style="align-items:center">
     <a href="?week=<?= $prevWeek ?>" class="btn btn-ghost btn-icon"><?= icon('chevron-right',18) ?></a>
-    <span class="fw-700"><?= jalali_range($weekStart, date('Y-m-d', strtotime($weekStart.' +6 day'))) ?></span>
+    <span class="fw-700"><?= jalali_date($weekStart) ?> تا <?= jalali_date(date('Y-m-d', strtotime($weekStart.' +6 day'))) ?></span>
     <a href="?week=<?= $nextWeek ?>" class="btn btn-ghost btn-icon"><?= icon('chevron-left',18) ?></a>
   </div>
 </div>

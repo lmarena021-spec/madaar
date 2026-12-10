@@ -11,7 +11,7 @@ $me = (int)$u['id'];
 $in = array_merge($_POST, body_json());
 $action = (string)($in['action'] ?? '');
 
-$ICONS = ['trophy','star','fire','target','rocket','zap','heart','book','check-circle','trophy','flag','graduation'];
+$ICONS = ['trophy','star','fire','target','rocket','zap','heart','book','check-circle','sparkles','flag','graduation'];
 
 try {
 switch ($action) {

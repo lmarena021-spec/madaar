@@ -22,7 +22,7 @@ if (!$student || $student['role'] !== 'student') {
 switch ($action) {
     case 'approve':
         db()->prepare('UPDATE users SET status="active", advisor_id=COALESCE(advisor_id,?), activated_at=COALESCE(activated_at,NOW()) WHERE id=?')->execute([$u['id'],$id]);
-        notify($id, 'حساب شما تأیید شد', 'مشاور شما را تأیید کرد. برنامه‌ات به‌زودی آماده می‌شود.', 'success', 'student/dashboard.php');
+        notify($id, 'حساب شما تأیید شد ✅', 'مشاور شما را تأیید کرد. برنامه‌ات به‌زودی آماده می‌شود.', 'success', 'student/dashboard.php');
         log_activity((int)$u['id'], 'student_status_changed', 'user', $id, ['دانش‌آموز' => $student['full_name'], 'وضعیت' => 'تایید و فعال‌سازی']);
         $msg = $student['full_name'] . ' تأیید شد.';
         break;
@@ -45,9 +45,6 @@ switch ($action) {
         if ($isAjax) json_out(['ok'=>false,'error'=>'عملیات نامعتبر'],400);
         flash('error','عملیات نامعتبر'); redirect('admin/students.php');
 }
-
-advisor_students_flush();   // لیست کش‌شده‌ی دانش‌آموزان باید تازه شود
-get_user_flush();           // و ردیف کاربر که همین حالا عوض شد
 
 if ($isAjax) json_out(['ok'=>true,'message'=>$msg]);
 flash('success',$msg);

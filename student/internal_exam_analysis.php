@@ -44,7 +44,7 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
 
 <?php if($an): ?>
 <div class="mock-analysis panel">
-  <div class="ma-head"><div class="ma-score"><?= fa_num($an['overall']) ?>٪</div><div><b>کارنامهٔ آزمون داخلی</b><span><?= e($an['overall_label']) ?></span></div></div>
+  <div class="ma-head"><div class="ma-score"><?= fa_num($an['overall']) ?>٪</div><div><b>تحلیل هوشمند آزمون داخلی <span class="badge badge-gold">مَدار</span></b><span><?= e($an['overall_label']) ?></span></div></div>
   <p><?= e($an['summary'] ?? '') ?></p>
   <?php if(!empty($an['alerts'])): ?><div class="ma-alerts"><?php foreach($an['alerts'] as $al): ?><div class="ia <?= e($al['level']) ?>"><b><?= e($al['title']) ?></b><span><?= e($al['text']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
   <div class="ma-grid"><?php foreach(['result'=>'نتیجه','accuracy'=>'دقت','target'=>'هدف','risk'=>'ریسک'] as $k=>$lbl): ?><div><span><?= e($lbl) ?></span><b><?= fa_num($an['scores'][$k]??0) ?>٪</b></div><?php endforeach; ?></div>
@@ -55,7 +55,7 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
 
 <form method="post" class="panel mock-form" id="internalAnalysisForm">
   <?= csrf_field() ?>
-  <h3><?= icon('chart',18) ?> رفتار آزمونی و خودارزیابی</h3>
+  <h3><?= icon('sparkles',18) ?> رفتار آزمونی و خودارزیابی</h3>
   <div class="grid gap-3" style="grid-template-columns:repeat(4,1fr)">
     <div class="field"><label>خواب شب قبل</label><input class="input" name="sleep_hours" value="<?= e((string)($beh['sleep_hours']??'')) ?>" placeholder="مثلاً ۶.۵"></div>
     <div class="field"><label>استرس ۱ تا ۱۰</label><input class="input" name="stress_score" value="<?= e((string)($beh['stress_score']??'')) ?>"></div>

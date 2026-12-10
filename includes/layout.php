@@ -97,32 +97,29 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
   }
   </script>
 
-  <!-- ===== Favicons (SVG + PNG + ICO برای همهٔ مرورگرها، بدون query تا هر جایی لود شود) ===== -->
-  <link rel="icon" type="image/svg+xml" href="<?= url('assets/icons/favicon.svg') ?>">
-  <link rel="icon" type="image/png" sizes="32x32" href="<?= url('assets/icons/favicon-32.png') ?>">
-  <link rel="icon" type="image/png" sizes="16x16" href="<?= url('assets/icons/favicon-16.png') ?>">
-  <link rel="shortcut icon" href="<?= url('favicon.ico') ?>">
-  <link rel="apple-touch-icon" sizes="180x180" href="<?= url('assets/icons/icon-180.png') ?>">
+  <!-- ===== Favicons (همه‌ی سایزها برای Google, iOS, Android, Windows) ===== -->
+  <link rel="icon" href="<?= url('favicon.ico') ?>" sizes="48x48">
+  <link rel="icon" href="<?= asset('icons/favicon-16.png') ?>" type="image/png" sizes="16x16">
+  <link rel="icon" href="<?= asset('icons/favicon-32.png') ?>" type="image/png" sizes="32x32">
+  <link rel="icon" href="<?= asset('icons/favicon-64.png') ?>" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="<?= asset('icons/icon-180.png') ?>">
   <link rel="manifest" href="<?= url('manifest.php') ?>">
   <meta name="sw-url" content="<?= url('sw.js') ?>">
 
   <!-- ===== Styles ===== -->
-  <?php // وزن‌های واقعاً پرکاربرد: متن (۴۰۰)، عناوین (۷۰۰)، زیرعنوان‌ها (۶۰۰/۸۰۰)
-  ?>
-  <link rel="preload" href="<?= asset('fonts/Peyda-400.woff2') ?>" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="<?= asset('fonts/Peyda-800.woff2') ?>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<?= asset('css/fonts.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+  <link rel="stylesheet" href="<?= asset('css/persian_datepicker.css') ?>">
   <?php foreach ($extraCss as $c): ?>
   <link rel="stylesheet" href="<?= asset('css/' . $c) ?>">
   <?php endforeach; ?>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
   <meta name="csrf-token" content="<?= function_exists('csrf_token') ? e(csrf_token()) : '' ?>">
   <script>
     window.MADAR_ICON='<?= asset('icons/icon-192.png') ?>';
     window.MADAR_BADGE='<?= asset('icons/favicon-64.png') ?>';
     window.MADAR_PUSH_PUBLIC_KEY='<?= defined('VAPID_PUBLIC_KEY') ? e((string)VAPID_PUBLIC_KEY) : '' ?>';
     window.MADAR_PUSH_SUB_URL='<?= url('api/push_subscription.php') ?>';
-    window.MADAR_CHECK_USERNAME='<?= url('api/check_username.php') ?>';
   </script>
 </head>
 <body><?php
@@ -130,18 +127,7 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
 
 function logo_svg(int $size = 38): string
 {
-    // نسخهٔ سبک لوگو (۱۷KB به‌جای ۱.۲MB)؛ srcset برای نمایشگرهای پرچگالی
-    // فقط ۱۲۸ و ۲۵۶ می‌فرستیم: نسخهٔ ۵۱۲ (۱۹۸KB) برای لوگویی که حداکثر
-    // ۴۸px رندر می‌شود، اتلاف پهنای باند است.
-    $src = asset('img/logo-128.png');
-    $srcset = asset('img/logo-128.png') . ' 128w';
-    if (is_file(__DIR__ . '/../assets/img/logo-256.png')) {
-        $srcset .= ', ' . asset('img/logo-256.png') . ' 256w';
-    }
-    $sizes = $size <= 40 ? '64px' : '128px';
-    return '<img class="brand-logo-img" src="' . $src . '" srcset="' . $srcset . '" sizes="' . $sizes . '"'
-        . ' alt="' . e(APP_NAME) . ' — سامانه هوشمند برنامه‌ریزی کنکور"'
-        . ' width="' . $size . '" height="' . $size . '" decoding="async" fetchpriority="high">';
+    return '<img class="brand-logo-img" src="' . asset('img/logo.png') . '" alt="' . e(APP_NAME) . ' — سامانه هوشمند برنامه‌ریزی کنکور" width="' . $size . '" height="' . $size . '">';
 }
 
 function brand_block(): string
@@ -155,9 +141,8 @@ function page_foot(array $extraJs = []): void
 {
     ?>
   <div id="toast-wrap"></div>
-  <script src="<?= asset('js/icons.js') ?>"></script>
   <script src="<?= asset('js/app.js') ?>"></script>
-  <script src="<?= asset('js/tooltip.js') ?>"></script>
+  <script src="<?= asset('js/persian_datepicker.js') ?>"></script>
   <?php foreach ($extraJs as $j): ?>
   <script src="<?= asset('js/' . $j) ?>"></script>
   <?php endforeach; ?>

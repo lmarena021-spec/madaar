@@ -127,7 +127,7 @@
   document.addEventListener('click',async(e)=>{
     const b=e.target.closest('[data-give]'); if(!b) return;
     try{ const d=await api(window.API_ACH,{method:'POST',body:{action:'award',id:awardAchId,student_id:b.dataset.give}});
-      toast(d.awarded?'دستاورد اعطا شد ' + MI('trophy',15):'این دانش‌آموز قبلاً این دستاورد را داشت','success');
+      toast(d.awarded?'دستاورد اعطا شد 🏆':'این دانش‌آموز قبلاً این دستاورد را داشت','success');
       closeModal('awardModal'); setTimeout(()=>location.reload(),700);
     }catch(err){ toast(err.error||'خطا','error'); }
   });

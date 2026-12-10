@@ -2,11 +2,9 @@
 /** آیکون‌های SVG درون‌خطی (stroke-based, مینیمال) */
 declare(strict_types=1);
 
-function icon_paths(): array
+function icon(string $name, int $size = 22, string $cls = ''): string
 {
-    static $cache = null;
-    if ($cache !== null) return $cache;
-    return $cache = [
+    $paths = [
         'menu'      => '<path d="M3 6h18M3 12h18M3 18h18"/>',
         'close'     => '<path d="M18 6L6 18M6 6l12 12"/>',
         'home'      => '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
@@ -21,11 +19,6 @@ function icon_paths(): array
         'message'   => '<path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/>',
         'bell'      => '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
         'user'      => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-        'id-card'   => '<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10.5" r="2.2"/><path d="M4.8 16.4c.6-1.8 2-2.8 3.7-2.8s3.1 1 3.7 2.8M15 9h4M15 13h4"/>',
-        'leaf'      => '<path d="M4 20C4 11 10 4 20 4c0 10-7 16-16 16z"/><path d="M4 20C7.5 15.5 11 12 15.5 9.5"/>',
-        'compass'   => '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
-        'at'        => '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>',
-        'user-check'=> '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-6 7-6 1.4 0 2.7.3 3.8.8M16 18l2 2 4-4"/>',
         'users'     => '<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21c0-3-1.5-4.8-4-5.4"/>',
         'plus'      => '<path d="M12 5v14M5 12h14"/>',
         'trophy'    => '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
@@ -43,18 +36,19 @@ function icon_paths(): array
         'clipboard' => '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>',
         'star'      => '<path d="M12 2l3 7 7 .5-5.3 4.7L18.5 22 12 18l-6.5 4 1.8-7.8L2 9.5 9 9z"/>',
         'repeat'    => '<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
-        'glasses'   => '<path d="M2.5 10.5h19"/><path d="M4.5 10.5v4a2.5 2.5 0 0 0 2.5 2.5h1a2.5 2.5 0 0 0 2.5-2.5v-1a1.5 1.5 0 0 0-1.5-1.5H4.5"/><path d="M19.5 10.5v4a2.5 2.5 0 0 1-2.5 2.5h-1a2.5 2.5 0 0 1-2.5-2.5v-1a1.5 1.5 0 0 1 1.5-1.5h4.5"/>',
+        'glasses'   => '<circle cx="6" cy="15" r="3.5"/><circle cx="18" cy="15" r="3.5"/><path d="M9.5 15c0-1 1-2 2.5-2s2.5 1 2.5 2M2.5 13L5 6M21.5 13L19 6"/>',
         'shield'    => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         'lock'      => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
         'phone'     => '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
         'desktop'   => '<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/>',
         'globe'     => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>',
-        'pwa'       => '<circle cx="12" cy="12" r="8.5"/><path d="M10 16.5V8h2.6a2.7 2.7 0 0 1 0 5.4H10"/>',
+        'pwa'       => '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16V9l2.5 4L13 9v7"/>',
         'arrow-left'=> '<path d="M19 12H5M12 19l-7-7 7-7"/>',
         'arrow-right'=>'<path d="M5 12h14M12 5l7 7-7 7"/>',
         'chevron-down'=>'<path d="M6 9l6 6 6-6"/>',
         'chevron-left'=>'<path d="M15 18l-6-6 6-6"/>',
         'chevron-right'=>'<path d="M9 18l6-6-6-6"/>',
+        'sparkles'  => '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 14l.8 1.8L21.5 17l-1.7.8L19 19.5 18.2 17.8 16.5 17l1.7-.8z"/>',
         'target'    => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
         'flag'      => '<path d="M4 22V4M4 4h12l-2 4 2 4H4"/>',
         'eye'       => '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
@@ -72,7 +66,7 @@ function icon_paths(): array
         'image'     => '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-5 5-2-2-5 5"/>',
         'mic'       => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
         'stop'      => '<rect x="7" y="7" width="10" height="10" rx="1.5"/>',
-        'rocket'    => '<path d="M12 2.5c2.6 2.2 4 5.3 4 8.7v5.3h-8v-5.3c0-3.4 1.4-6.5 4-8.7z"/><circle cx="12" cy="9.5" r="1.6"/><path d="M8 16.5l-2.5 3h4M16 16.5l2.5 3h-4"/>',
+        'rocket'    => '<path d="M5 13c-1.5 1.5-2 5-2 5s3.5-.5 5-2M12 2c4 1 7 4 8 8-2 4-4 6-8 8-4-2-6-4-8-8 1-4 4-7 8-8z"/><circle cx="14" cy="10" r="2"/>',
         'info'      => '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
         'sun'       => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
         'play'      => '<path d="M6 4l14 8-14 8V4z"/>',
@@ -110,31 +104,7 @@ function icon_paths(): array
 
         'database'  => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
     ];
-}
-
-function icon(string $name, int $size = 22, string $cls = ''): string
-{
-    $paths = icon_paths();
     $p = $paths[$name] ?? $paths['info'];
     $c = $cls ? ' class="' . e($cls) . '"' : '';
     return "<svg width=\"$size\" height=\"$size\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"$c aria-hidden=\"true\">$p</svg>";
-}
-
-/**
- * چهرک‌های حالت روحی — SVG خط‌محور با حالات متمایز (به‌جای ایموجی فونت).
- */
-function mood_face_icon(string $mood, int $size = 24): string
-{
-    $eyes = '<circle cx="9" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.15" fill="currentColor" stroke="none"/>';
-    $mouth = match ($mood) {
-        'happy'    => '<path d="M8.2 13.6c.9 1.6 2.3 2.4 3.8 2.4s2.9-.8 3.8-2.4"/>',
-        'ok'       => '<path d="M8.6 14.4h6.8"/>',
-        'meh'      => '<path d="M9 14.6h3M12 14.6h3" stroke-dasharray="2.6 1.6"/>',
-        'tired'    => '<path d="M8.8 14.8h6.4"/><path d="M6.6 7.4l2 .9M17.4 7.4l-2 .9"/>',
-        'dizzy'    => '<path d="M8 9.2l2 2M10 9.2l-2 2M14 9.2l2 2M16 9.2l-2 2"/><path d="M8.6 15.2c1 0 1.6 1 2.4 1s1.4-1 2.4-1 1.6 1 2.4 1"/>',
-        default    => '<path d="M8.4 16c.9-1.7 2.2-2.5 3.6-2.5s2.7.8 3.6 2.5"/>',
-    };
-    return '<svg class="mood-face" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none"'
-        . ' stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        . '<circle cx="12" cy="12" r="9"/>' . $eyes . $mouth . '</svg>';
 }

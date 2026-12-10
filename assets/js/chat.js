@@ -129,7 +129,7 @@
     const name = esc(att.name || (att.type === 'pdf' ? 'document.pdf' : 'file'));
     const kind = att.type === 'pdf' ? 'PDF' : (att.name ? extOf(att.name).toUpperCase() : 'FILE');
     return `<a class="bubble-file" href="${url}" target="_blank" rel="noopener" download>
-      <span class="file-ico ${att.type==='pdf'?'pdf':''}">${att.type==='pdf'?'PDF':MI('paperclip',15)}</span>
+      <span class="file-ico ${att.type==='pdf'?'pdf':''}">${att.type==='pdf'?'PDF':'📎'}</span>
       <span class="file-info"><b>${name}</b><small>${esc(kind)} ${att.size?`· ${humanSize(att.size)}`:''}</small></span>
     </a>`;
   }
@@ -173,12 +173,12 @@
       const newLastId = items.length ? parseInt(items[items.length-1].id) : 0;
       const newCount = items.length;
       const prevLastId = lastMsgId;
-      if (!scroll && newLastId === lastMsgId && newCount === lastMsgCount) return; // بدون تغییر  هیچ‌کاری نکن
+      if (!scroll && newLastId === lastMsgId && newCount === lastMsgCount) return; // بدون تغییر → هیچ‌کاری نکن
       lastMsgId = newLastId;
       lastMsgCount = newCount;
 
       if (!items.length) {
-        bodyEl.innerHTML = '<div class="empty-state chat-empty"><div class="es-ico">' + MI('message',15) + '</div><p>هنوز پیامی رد و بدل نشده</p><p class="muted" style="font-size:.82rem">اولین پیام را تو بفرست ' + MI('message',15) + '</p></div>';
+        bodyEl.innerHTML = '<div class="empty-state chat-empty"><div class="es-ico">💬</div><p>هنوز پیامی رد و بدل نشده</p><p class="muted" style="font-size:.82rem">اولین پیام را تو بفرست 🌿</p></div>';
         return;
       }
       let lastDate = '';
@@ -186,12 +186,12 @@
         const sep = m.date !== lastDate ? `<div class="chat-day-sep">${esc(m.date)}</div>` : '';
         lastDate = m.date;
         const body = m.body ? `<div class="msg-text">${esc(m.body).replace(/\n/g,'<br>')}</div>` : '';
-        const receipt = m.mine ? `<span class="msg-receipt ${m.read ? 'seen' : 'sent'}" title="${m.read ? 'دیده شده' : 'ارسال شده، هنوز دیده نشده'}">${m.read ? MI('check',15) + MI('check',15) : ''}</span>` : '';
+        const receipt = m.mine ? `<span class="msg-receipt ${m.read ? 'seen' : 'sent'}" title="${m.read ? 'دیده شده' : 'ارسال شده، هنوز دیده نشده'}">${m.read ? '✓✓' : '✓'}</span>` : '';
         return `${sep}<div class="bubble ${m.mine?'me':'them'}" data-id="${m.id}">${mediaHTML(m.attachment)}${body}<span class="time">${m.time} ${receipt}</span></div>`;
       }).join('');
       if (scroll || atBottom) bodyEl.scrollTop = bodyEl.scrollHeight;
 
-      // اگه پیام جدید از طرف مقابل اومد  صدای نوتیف
+      // اگه پیام جدید از طرف مقابل اومد → صدای نوتیف
       if (!scroll && items.length > 0) {
         const lastMsg = items[items.length-1];
         if (!lastMsg.mine && newLastId > prevLastId) {
@@ -237,7 +237,7 @@
       currentAttachment.url = url;
       attachPreviewBody.innerHTML = `
         <div class="ap-voice-ready">
-          <div class="ap-voice-icon"></div>
+          <div class="ap-voice-icon">🎙</div>
           <div class="ap-voice-info">
             <b>ویس آماده ارسال</b>
             <small>${humanSize(file.size)}</small>
@@ -247,7 +247,7 @@
     } else {
       const pdf = isPdf(file);
       currentAttachment.type = 'file'; // field name for backend; backend classifies pdf/file
-      attachPreviewBody.innerHTML = `<span class="ap-file-ico ${pdf?'pdf':''}">${pdf?'PDF':MI('paperclip',15)}</span><span class="ap-file"><b>${esc(file.name)}</b><small>${humanSize(file.size)}</small></span>`;
+      attachPreviewBody.innerHTML = `<span class="ap-file-ico ${pdf?'pdf':''}">${pdf?'PDF':'📎'}</span><span class="ap-file"><b>${esc(file.name)}</b><small>${humanSize(file.size)}</small></span>`;
     }
     attachPreview?.classList.remove('hidden');
     text?.focus();

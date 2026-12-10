@@ -38,7 +38,7 @@ if ($mode === 'ai_bulk') $mode = 'quick_sheet';
 $requestedStep = (int)($_GET['step'] ?? 0);
 $startStep = ($requestedStep === 2 || ($exam && (count($questions) > 0 || count($sheetArr) > 0))) ? 2 : 1;
 
-panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید', '', 'admin', 'exams', ['builder.css','exam_builder.css','student.css']);
+panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید', '', 'admin', 'exams', ['builder.css','student.css']);
 ?>
 <div class="exam-builder" id="examBuilder" data-exam="<?= $examId ?>" data-step="<?= $startStep ?>" data-mode="<?= e($mode) ?>">
 
@@ -220,7 +220,7 @@ panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید'
               <?php foreach($sheetArr as $si => $sPath): $stype = sheet_asset_type($sPath); $fullPath = __DIR__ . '/../' . $sPath; ?>
                 <div class="sheet-thumb-item relative panel <?= $stype==='pdf'?'pdf':'' ?>" data-spath="<?= e($sPath) ?>" data-type="<?= e($stype) ?>">
                   <span class="sheet-page-badge badge badge-gold">ص<?= fa_num($si+1) ?></span>
-                  <button type="button" class="btn btn-ghost btn-sm remove-sheet-item-btn" title="حذف این فایل"><?= icon('x',15) ?></button>
+                  <button type="button" class="btn btn-ghost btn-sm remove-sheet-item-btn" title="حذف این فایل">×</button>
                   <?php if($stype === 'pdf'): ?>
                     <div class="sheet-pdf-thumb">
                       <span class="pdf-ico">PDF</span>
@@ -228,7 +228,7 @@ panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید'
                       <small><?= is_file($fullPath) ? human_file_size(filesize($fullPath)) : '' ?></small>
                     </div>
                   <?php else: ?>
-                    <img loading="lazy" decoding="async" src="<?= url($sPath) ?>" alt="صفحه دفترچه">
+                    <img src="<?= url($sPath) ?>" alt="صفحه دفترچه">
                   <?php endif; ?>
                 </div>
               <?php endforeach; ?>
@@ -264,7 +264,7 @@ panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید'
                   <label style="font-size: 13px; color: var(--text-2); display: block; margin-bottom: 6px;">شروع شماره سوالات از عدد:</label>
                   <div class="input-group flex gap-2">
                     <input type="number" id="startQNumInput" value="1" min="1" class="input font-mono dir-ltr text-center" style="height: 42px;">
-                    <button type="button" onclick="applyStartNumbering()" class="btn btn-gold btn-sm px-4 whitespace-nowrap font-bold" style="height: 42px;"><?= icon('check',15) ?> اعمال شماره‌گذاری</button>
+                    <button type="button" onclick="applyStartNumbering()" class="btn btn-gold btn-sm px-4 whitespace-nowrap font-bold" style="height: 42px;">✓ اعمال شماره‌گذاری</button>
                   </div>
                 </div>
                 <div>
@@ -290,7 +290,7 @@ panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید'
               ?>
                     <div class="bg-item" data-qnum="<?= $qi + 1 ?>" data-realnum="<?= $realNum ?>" style="background:var(--surface-1);padding:10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;border:1px solid var(--border-soft)">
                       <div class="flex items-center gap-1 mb-2 w-full justify-center">
-                        <span style="font-size:.75rem;color:var(--text-3);font-weight:bold;">Q</span>
+                        <span style="font-size:.7۵rem;color:var(--text-3);font-weight:bold;">Q</span>
                         <input type="number" class="input bubble-qnum-input font-mono font-bold text-center text-xs p-1 h-7 w-16" value="<?= $realNum ?>" title="تنظیم دستی شماره این سوال" onchange="updateBubbleRealNum(this)">
                       </div>
                       <div class="flex gap-1">
@@ -309,7 +309,7 @@ panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید'
                 ?>
                     <div class="bg-item" data-qnum="<?= $qi ?>" data-realnum="<?= $realNum ?>" style="background:var(--surface-1);padding:10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;border:1px solid var(--border-soft)">
                       <div class="flex items-center gap-1 mb-2 w-full justify-center">
-                        <span style="font-size:.75rem;color:var(--text-3);font-weight:bold;">Q</span>
+                        <span style="font-size:.7۵rem;color:var(--text-3);font-weight:bold;">Q</span>
                         <input type="number" class="input bubble-qnum-input font-mono font-bold text-center text-xs p-1 h-7 w-16" value="<?= $realNum ?>" title="تنظیم دستی شماره این سوال" onchange="updateBubbleRealNum(this)">
                       </div>
                       <div class="flex gap-1">

@@ -20,14 +20,14 @@ $back = is_logged_in() ? (user_role()==='student' ? 'student/dashboard.php' : 'a
       <div class="pwa-benefits">
         <span><?= icon('check-circle',15) ?> سریع‌تر از مرورگر</span>
         <span><?= icon('bell',15) ?> یادآوری مرورها</span>
-        <span><?= icon('info',15) ?> تجربه تمام‌صفحه</span>
+        <span><?= icon('sparkles',15) ?> تجربه تمام‌صفحه</span>
       </div>
     </div>
     <div class="pwa-phone" aria-hidden="true">
       <div class="pwa-phone-top"></div>
       <div class="pwa-app-card"><b>برنامه امروز</b><span>۳ تسک آماده انجام</span><div class="mini-progress"><i style="width:68%"></i></div></div>
-      <div class="pwa-app-row"><span><?= icon('check',15) ?> زیست فصل ۴</span><b>کامل</b></div>
-      <div class="pwa-app-row warn"><span><?= icon('repeat',16) ?> مرور شیمی</span><b>امروز</b></div>
+      <div class="pwa-app-row"><span>✓ زیست فصل ۴</span><b>کامل</b></div>
+      <div class="pwa-app-row warn"><span>🔁 مرور شیمی</span><b>امروز</b></div>
       <div class="pwa-dock"><i></i><i></i><i></i><i></i></div>
     </div>
   </section>

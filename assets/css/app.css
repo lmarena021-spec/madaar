@@ -3,14 +3,17 @@
    Theme extracted from posters: deep green-black, sage, warm gold
    ================================================================= */
 
+@font-face {
+  font-family: 'Vazirmatn';
+  src: local('Vazirmatn');
+  font-display: swap;
+}
+
 :root {
   /* ---- core palette (from posters) ---- */
   --bg:            #0c1512;
   --bg-2:          #0e1915;
   --surface:       #15201b;
-  /* aliases: چند فایل (auth, builder, panel) از این نام‌ها استفاده می‌کنند.
-     بدون تعریف، رنگ به مقدارِ نامعتبر می‌افتاد و متن به مشکیِ مرورگر برمی‌گشت. */
-  --surface-1:     #15201b;
   --surface-2:     #1a241f;
   --surface-3:     #212b26;
   --card:          #16211c;
@@ -29,7 +32,6 @@
   --gold-glass:    rgba(203,172,128,.14);
 
   --text:          #eef2ee;
-  --text-1:        #eef2ee;   /* alias — همان --text */
   --text-2:        #b9c4bd;
   --text-3:        #7f8d86;
   --text-faint:    #57635c;
@@ -67,10 +69,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {
-  font-family: var(--font-ui, 'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif);
-  /* فونت پیدا: گلیف فاصله‌اش 0.10em است (فونت‌های مرجع 0.25em).
-     بدون جبران، کلمات در اندازه‌های کوچک به هم می‌چسبند. */
-  word-spacing: .15em;
+  font-family: 'Vazirmatn', 'Segoe UI', Tahoma, system-ui, sans-serif;
   background:
     radial-gradient(1200px 800px at 85% -10%, rgba(107,136,114,.10), transparent 55%),
     radial-gradient(1000px 700px at 0% 100%, rgba(203,172,128,.07), transparent 55%),
@@ -79,18 +78,10 @@ body {
   line-height: 1.75;
   direction: rtl;
   min-height: 100vh;
-  /* مقیاس ریشه: کل رابط از rem استفاده می‌کند، پس این یک عدد همه‌ی
-     اندازه‌ها را با هم هماهنگ کوچک/بزرگ می‌کند. 14px نسخهٔ دسکتاپِ
-     خوانا و جمع‌وجور است (قبلاً 15px همه‌چیز را «زوم‌شده» نشان می‌داد). */
-  font-size: 14px;
+  font-size: 15px;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
-
-/* روی نمایشگرهای بزرگ، کمی بزرگ‌تر و روی لپ‌تاپ‌های کوچک جمع‌وجورتر */
-@media (min-width: 1600px) { body { font-size: 14.5px; } }
-@media (min-width: 2200px) { body { font-size: 15.5px; max-width: 2100px; margin-inline: auto; } }
 
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
@@ -123,9 +114,9 @@ ul { list-style: none; }
 .fw-700{font-weight:700}.fw-800{font-weight:800}
 
 /* =================== typography =================== */
-h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
+h1,h2,h3,h4 { line-height: 1.3; font-weight: 800; letter-spacing: -.01em; }
 .display { font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.18; }
-.eyebrow { color: var(--gold); font-weight: 700; font-size: .82rem; }
+.eyebrow { color: var(--gold); font-weight: 700; letter-spacing: .04em; font-size: .82rem; }
 .lead { color: var(--text-2); font-size: clamp(1rem, 2.2vw, 1.18rem); }
 .section-title { font-size: clamp(1.5rem, 3vw, 2.1rem); }
 
@@ -141,11 +132,6 @@ h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
 .brand .b-sub { font-size: .62rem; color: var(--text-3); font-weight: 600; letter-spacing: .12em; display:block; margin-top:-4px;}
 
 /* =================== buttons =================== */
-/* The [hidden] attribute must always win over display declarations.
-   Without this, `.btn { display:inline-flex }` silently un-hides buttons
-   that JS marked hidden (it broke "save & next" in edit mode, and more). */
-[hidden] { display: none !important; }
-
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   padding: 12px 22px; border-radius: var(--r-pill); border: 1px solid transparent;
@@ -158,8 +144,6 @@ h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
 .btn-gold:hover { box-shadow: 0 12px 36px rgba(203,172,128,.34); }
 .btn-sage { background: var(--grad-sage); color: #0c1512; box-shadow: var(--sh-glow-sage); }
 .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-2); }
-.btn-danger { background: rgba(217,116,116,.16); border-color: rgba(217,116,116,.5); color: #f0b4b4; }
-.btn-danger:hover { background: rgba(217,116,116,.28); border-color: #d97474; color: #fff; }
 .btn-ghost:hover { border-color: var(--sage); color: var(--text); background: var(--sage-glass); }
 .btn-sm { padding: 8px 15px; font-size: .85rem; }
 .btn-lg { padding: 15px 30px; font-size: 1.05rem; }
@@ -272,14 +256,11 @@ h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-/* ورودی صفحه: بدون انیمیشن ورود.
-   دلیل: fade-up روی هر ناوبری، محتوا را برای نیم‌ثانیه نامرئی می‌کند
-   (روی موبایل و اینترنت کند کاملاً غیرقابل‌استفاده می‌شود) و هزینهٔ شناختی
-   بی‌دلیلی به کاربر تحمیل می‌کند. گذارها فقط برای تعامل‌های واقعی می‌مانند. */
-.reveal { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1 !important; }
-}
+.reveal { opacity: 0; }
+.reveal.in { animation: fadeUp .7s var(--ease) forwards; }
+.reveal[data-d="1"]{animation-delay:.08s}.reveal[data-d="2"]{animation-delay:.16s}
+.reveal[data-d="3"]{animation-delay:.24s}.reveal[data-d="4"]{animation-delay:.32s}
+.reveal[data-d="5"]{animation-delay:.40s}.reveal[data-d="6"]{animation-delay:.48s}
 
 .float { animation: float 6s ease-in-out infinite; }
 .spinner { width:22px; height:22px; border:2.5px solid rgba(255,255,255,.2); border-top-color: var(--gold); border-radius:50%; animation: spin .7s linear infinite; }
@@ -305,83 +286,20 @@ h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
 .toast.success .t-ico{ background:var(--success); color:#0c1512;}
 .toast.error .t-ico{ background:var(--danger); color:#0c1512;}
 .toast.info .t-ico{ background:var(--gold); color:#0c1512;}
-.toast .t-act {
-  margin-inline-start: 6px; padding: 4px 12px; border-radius: 999px;
-  border: 1px solid rgba(203,172,128,.45); background: rgba(203,172,128,.14);
-  color: var(--gold-light); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
-}
-.toast .t-act:hover { background: rgba(203,172,128,.24); }
-
-/* non-blocking confirm card */
-.confirm-card {
-  pointer-events: auto; width: min(420px, 92vw);
-  padding: 14px 16px; border-radius: var(--r-md);
-  background: rgba(18,28,23,.97); backdrop-filter: blur(14px);
-  border: 1px solid var(--border); box-shadow: var(--sh-lg);
-  animation: pop .28s var(--ease-bounce);
-}
-.confirm-card .cc-msg { font-size: .88rem; font-weight: 600; line-height: 1.7; margin-bottom: 12px; }
-.confirm-card .cc-row { display: flex; gap: 8px; justify-content: flex-end; }
-.confirm-card .cc-yes { min-width: 92px; }
 
 /* =================== modal =================== */
-/* مودال‌ها باید بر «هر» چیزی سوار شوند — از جمله تاپ‌بار چسبان و
-   نوار ناوبری پایین که خودشان backdrop-filter دارند. چون backdrop-filter
-   روی آن‌ها stacking context می‌سازد، فقط بالا بردن z-index مودال کافی
-   نیست؛ باید معلوم شود کدام لایه بالاست. */
 .modal-backdrop {
   position: fixed; inset:0; background: rgba(6,11,9,.7); backdrop-filter: blur(6px);
-  display:flex; align-items:center; justify-content:center;
-  padding: 20px;
-  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 1000; opacity:0; visibility:hidden; transition:.3s;
-  /* نوار ناوبری پایین روی مودال نیفتد و صفحهٔ زیرش اسکرول نشود */
-  overflow: auto;
-  overscroll-behavior: contain;
+  display:flex; align-items:center; justify-content:center; padding:20px; z-index:1000; opacity:0; visibility:hidden; transition:.3s;
 }
 .modal-backdrop.open { opacity:1; visibility:visible; }
 .modal {
   background: linear-gradient(160deg, var(--surface-2), var(--surface));
   border:1px solid var(--border); border-radius: var(--r-xl); width:100%; max-width: 520px;
-  /* dvh ارتفاع واقعی موبایل را می‌دهد (vh با نوار آدرس مرورگر اشتباه می‌شود) */
-  max-height: calc(100dvh - 40px); overflow-y:auto; padding: 26px; box-shadow: var(--sh-lg);
+  max-height: 90vh; overflow-y:auto; padding: 26px; box-shadow: var(--sh-lg);
   transform: translateY(20px) scale(.97); transition:.35s var(--ease-bounce);
-  margin: auto;                 /* کمکی به وسط‌چینی وقتی فضا کم است */
-  flex-shrink: 0;
 }
 .modal-backdrop.open .modal { transform:none; }
-
-/* ---- مودالِ بلند: هدر ثابت بالا، بدنه اسکرول‌شونده ----
-   قبلاً این مودال‌ها inline «overflow:hidden» می‌گرفتند تا گوشه‌ها گرد بمانند،
-   ولی نتیجه‌اش این بود که محتوای بلندتر از صفحه (مثل فرم مشاور یا برنامه‌ریز)
-   بریده می‌شد و به‌هیچ‌وجه اسکرول نمی‌خورد. */
-.modal.modal-structured {
-  display: flex; flex-direction: column;
-  padding: 0; overflow: hidden;      /* فقط برای گردی گوشه‌ها */
-  max-height: calc(100dvh - 40px);
-}
-.modal.modal-structured > .modal-head,
-.modal.modal-structured > .modal-sticky-head {
-  flex: 0 0 auto;
-  margin: 0;
-}
-.modal.modal-structured > .modal-body {
-  flex: 1 1 auto;
-  min-height: 0;                     /* کلید اسکرول در فلکس */
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 24px 26px;
-}
-.modal.modal-structured > .modal-foot {
-  flex: 0 0 auto;
-  padding: 16px 26px;
-  border-top: 1px solid var(--border-soft);
-  background: var(--surface);
-}
-/* بدنه‌های سفارشی که خودشان padding دارند، دوباره padding نگیرند */
-.modal.modal-structured > .modal-body.modal-custom-body { padding: 26px; }
-
 .modal-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
 .modal-head h3 { font-size:1.25rem; }
 .modal-close { width:36px; height:36px; border-radius:12px; background:var(--surface-3); border:none; color:var(--text-2); display:grid; place-items:center; transition:.2s; }
@@ -390,96 +308,27 @@ h1,h2,h3,h4 { line-height: 1.4; font-weight: 800; letter-spacing: normal; }
 .empty-state { text-align:center; padding: 50px 20px; color: var(--text-3); }
 .empty-state .es-ico { width:74px; height:74px; border-radius:50%; background:var(--surface-2); display:grid; place-items:center; margin:0 auto 16px; color:var(--text-faint); }
 
-/* tooltip — جای نهایی را JS محاسبه می‌کند (در assets/js/tooltip.js) */
+/* tooltip */
 [data-tip]{position:relative}
-.mt-tip{
-  position:fixed; z-index:9999; pointer-events:none;
-  max-width:min(280px,calc(100vw - 20px)); width:max-content;
-  padding:5px 10px; border-radius:9px;
-  background:var(--surface-3,#232f29); color:var(--text,#eef3ef);
-  border:1px solid var(--border,rgba(255,255,255,.12));
-  box-shadow:0 10px 28px rgba(0,0,0,.34);
-  font-size:.765rem; font-weight:600; line-height:1.5; text-align:center;
-  letter-spacing:0;
-  white-space:normal; overflow-wrap:anywhere;
-  opacity:0; transform:translateY(3px) scale(.97);
-  transition:opacity .14s ease, transform .14s ease;
-}
-.mt-tip.is-on{opacity:1; transform:none}
-@media(max-width:700px){.mt-tip{display:none}}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);right:50%;transform:translateX(50%);background:var(--surface-3);color:var(--text);padding:5px 10px;border-radius:8px;font-size:.74rem;white-space:nowrap;box-shadow:var(--sh-sm);z-index:50;border:1px solid var(--border)}
+/* chosen madaar logo */
+.brand-logo-img,
+.brand img { border-radius:12px; object-fit:cover; box-shadow:0 8px 22px rgba(0,0,0,.18); }
+
+/* safer tooltips: keep hover labels above modals/topbar and visible inside headers */
+[data-tip]:hover::after{z-index:9999;pointer-events:none;max-width:min(260px,calc(100vw - 24px));text-align:center;line-height:1.7}
+.topbar [data-tip]:hover::after,.tb-actions [data-tip]:hover::after{bottom:auto;top:calc(100% + 8px);right:50%;transform:translateX(50%)}
+@media(max-width:700px){[data-tip]:hover::after{display:none}}
 
 /* ============================================================
    Global UI polish pass — spacing, cards, forms, menus
    ============================================================ */
 :root{--space-page:clamp(14px,2vw,28px);--panel-pad:clamp(16px,1.8vw,26px)}
 .content{padding:var(--space-page)!important}.panel,.card{padding:var(--panel-pad);border-color:rgba(255,255,255,.075);box-shadow:0 14px 38px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025)}
-/* فاصلهٔ عمودی بین پنل‌های هم‌ردیف در صفحه؛ داخل گریدها نباید اعمال شود
-   وگرنه کارت‌های دوم به بعد از سلول گرید بیرون می‌زنند و ردیف ناهم‌تراز می‌شود. */
-.panel+.panel,.card+.card,form.panel+.panel{margin-top:18px}
-:is(.panel-grid,.stat-cards,.student-grid,.exam-grid,.mock-list,.ma-alerts,.ma-grid,.grid)>:is(.panel,.card,.student-card,.exam-card){margin-top:0!important}
-.panel-head{gap:12px}.panel-head h3{line-height:1.55}.grid.gap-3{gap:14px}.grid.gap-4{gap:18px}.between.wrap{row-gap:12px}.field{margin-bottom:18px}.input,.select,textarea.input{min-height:44px;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.018)}textarea.input{min-height:auto}.btn{min-height:42px}.btn-sm{min-height:34px}.badge{line-height:1.55}.tbl{border-spacing:0}.tbl th{background:rgba(255,255,255,.025)}.tbl td,.tbl th{line-height:1.65}.modal{padding:clamp(18px,2vw,30px)}.modal-head{gap:12px}.side-nav{gap:6px}.side-link{min-height:44px}.topbar{box-shadow:0 10px 32px rgba(0,0,0,.18)}
+.panel+.panel,.card+.card,form.panel+.panel{margin-top:18px}.panel-head{gap:12px}.panel-head h3{line-height:1.55}.grid.gap-3{gap:14px}.grid.gap-4{gap:18px}.between.wrap{row-gap:12px}.field{margin-bottom:18px}.input,.select,textarea.input{min-height:44px;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.018)}textarea.input{min-height:auto}.btn{min-height:42px}.btn-sm{min-height:34px}.badge{line-height:1.55}.tbl{border-spacing:0}.tbl th{background:rgba(255,255,255,.025)}.tbl td,.tbl th{line-height:1.65}.modal{padding:clamp(18px,2vw,30px)}.modal-head{gap:12px}.side-nav{gap:6px}.side-link{min-height:44px}.topbar{box-shadow:0 10px 32px rgba(0,0,0,.18)}
 @media(min-width:861px){.content{margin-inline:auto;width:100%}.panel-grid{gap:20px}.stat-cards{gap:18px}.sidebar{padding:24px 18px}.side-link{border:1px solid transparent}.side-link:hover,.side-link.active{border-color:rgba(255,255,255,.055)}}
 @media(max-width:860px){.content{padding:14px 12px 92px!important}.panel,.card{border-radius:20px;padding:16px}.btn{white-space:normal;text-align:center}.between:not(.panel-head){gap:12px}.topbar{height:auto;min-height:60px;padding-block:8px}.stat-cards{gap:12px}.modal-backdrop{padding:10px}.modal{max-width:calc(100vw - 20px);border-radius:22px}.input,.select,textarea.input{font-size:16px}}
-@media(max-width:520px){.content{padding-inline:10px!important}.panel,.card{padding:14px;border-radius:18px}.grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}.btn-lg{width:100%;padding-inline:18px}.panel-head{align-items:stretch;flex-direction:column;gap:10px}.panel-head>h3{width:100%}.panel-head>.btn,.panel-head>a.btn{align-self:flex-start;flex-shrink:0}.badge{font-size:.72rem}.tbl td,.tbl th{padding:10px 9px}.empty-state{padding:32px 12px}}
+@media(max-width:520px){.content{padding-inline:10px!important}.panel,.card{padding:14px;border-radius:18px}.grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}.btn-lg{width:100%;padding-inline:18px}.panel-head{align-items:flex-start;flex-direction:column}.badge{font-size:.72rem}.tbl td,.tbl th{padding:10px 9px}.empty-state{padding:32px 12px}}
 
 /* Global spacing polish: keep cards/panels from sticking together or overlapping */
 .panel,.card{min-width:0}.content{gap:clamp(16px,2vw,24px)!important}.content>.panel,.content>.card,.content>form.panel{margin-block:0}.content>.panel+.panel,.content>.card+.card,.content>form.panel+.panel,.content>.panel+form.panel{margin-top:0!important}.panel-grid,.stat-cards,.student-grid,.exam-grid,.mock-list,.ma-alerts,.ma-grid{gap:clamp(12px,1.6vw,22px)!important}.grid{min-width:0}.grid>*{min-width:0}.panel .grid,.card .grid{row-gap:clamp(12px,1.4vw,18px)}.flex.wrap{row-gap:10px}.panel-head{margin-bottom:clamp(14px,1.5vw,20px)}.panel>*:last-child,.card>*:last-child{margin-bottom:0}@media(max-width:860px){.content{gap:14px!important}.panel-grid,.stat-cards,.student-grid,.exam-grid{gap:12px!important}.panel,.card{overflow-wrap:anywhere}}@media(max-width:520px){.content{gap:12px!important}.panel,.card{max-width:100%}.between{min-width:0}}
-
-/* آیکونِ کوچکِ درون‌خطی در عنوان‌ها */
-.ico-inline { display:inline-flex; align-items:center; vertical-align:-3px; margin-inline-end:4px; color:var(--gold-light); }
-
-/* چک‌باکس‌ها حداقل ۲۰px تا روی موبایل راحت زده شوند */
-input[type="checkbox"], input[type="radio"] {
-  width:20px; height:20px; accent-color: var(--gold);
-  vertical-align:-4px; cursor:pointer; flex-shrink:0;
-}
-
-/* ------------------------------------------------------------------
-   انتقال نرم بین صفحه‌ها
-   قبلاً هر کلیک، صفحهٔ سفید و پرش ناگهانی داشت. الان محتوا با یک
-   محوِ کوتاه وارد می‌شود و هنگام رفتن، محو می‌شود. روی موبایل و
-   دسکتاپ یکسان است و برای کاربرانی که حرکت کمتر می‌خواهند خاموش است.
-   ------------------------------------------------------------------ */
-/* ورود نرم صفحه — بدون transform و بدون ساخت stacking context.
-   هر transform (حتی همانی) هم containing block می‌سازد و هم opacity کمتر
-   از ۱ + fill-mode:both باعث می‌شود .content یک لایهٔ مستقل شود. نتیجه‌اش
-   این بود که .modal-backdrop با z-index:1000 داخل .content حبس می‌شد و
-   تاپ‌بار (z=30) و نوار پایین (z=40) که بیرون .content هستند بالای مودال
-   می‌افتادند. حالا انیمیشن فقط روی یک لایهٔ داخلی است. */
-@keyframes pageIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.content > * {
-  animation: pageIn .28s cubic-bezier(.22,.61,.36,1) both;
-}
-/* مودال‌ها نباید انیمیشن ورودی بگیرند */
-.content > .modal-backdrop { animation: none; }
-
-/* هنگام خروج، صفحه محو می‌شود (کلاس را JS اضافه می‌کند) — بدون transform */
-body.is-leaving .content,
-body.is-leaving .topbar {
-  opacity: 0;
-  transition: opacity .16s ease;
-  pointer-events: none;
-}
-
-/* اسکرول‌بار نازک‌تر و نرم‌تر — پرش محتوا را کم می‌کند */
-html { scrollbar-gutter: stable; }
-
-@media (prefers-reduced-motion: reduce) {
-  .content > * { animation: none; }
-  body.is-leaving .content,
-  body.is-leaving .topbar { transition: none; opacity: 1; }
-}
-
-/* ---- screen-reader only (متن نامرئی برای دسترس‌پذیری) ---- */
-.sr-only {
-  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
-}
-
-/* ---- هیچ متن مشکی: دکمه‌ها هرگز رنگ پیش‌فرض مرورگر (مشکی) نگیرند ---- */
-button, input, select, textarea, optgroup { color: inherit; }
-button { font: inherit; }

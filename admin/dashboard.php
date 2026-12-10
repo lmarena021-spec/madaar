@@ -9,27 +9,8 @@ $stats = advisor_stats((int)$u['id']);
 $students = advisor_students((int)$u['id']);
 $pending = array_filter($students, fn($s)=>$s['status']==='pending');
 
-// فعالیت هفتهٔ منتشرشده — نه کل تاریخچهٔ تسک‌ها.
-// اگر برنامه‌ای برای هفتهٔ جاری منتشر نشده باشد، آخرین هفتهٔ منتشرشده نمایش داده می‌شود
-// تا نمودار به‌جای ۷ ستون خالی، دادهٔ واقعی نشان دهد.
-$chartWeek = week_saturday(date('Y-m-d'));
-$weekChartStmt = db()->prepare("SELECT COALESCE(SUM(t.is_done),0) done, COUNT(*) total
-    FROM tasks t JOIN plans p ON p.id = t.plan_id
-    WHERE p.week_start = ? AND p.status = 'published'");
-$weekChartStmt->execute([$chartWeek]);
-$rowProbe = $weekChartStmt->fetch();
-if (!$rowProbe || (int)$rowProbe['total'] === 0) {
-    $fallback = db()->query("SELECT p.week_start FROM plans p JOIN tasks t ON t.plan_id = p.id
-        WHERE p.status = 'published' GROUP BY p.week_start
-        ORDER BY p.week_start DESC LIMIT 1")->fetchColumn();
-    if ($fallback) $chartWeek = $fallback;
-}
-$weekChartStmt = db()->prepare("SELECT t.day_index, COUNT(*) total, COALESCE(SUM(t.is_done),0) done
-    FROM tasks t JOIN plans p ON p.id = t.plan_id
-    WHERE p.week_start = ? AND p.status = 'published'
-    GROUP BY t.day_index ORDER BY t.day_index");
-$weekChartStmt->execute([$chartWeek]);
-$weekChart = $weekChartStmt->fetchAll();
+// نمودار هفتگی از تسک‌ها
+$weekChart = db()->query("SELECT day_index, COUNT(*) total, COALESCE(SUM(is_done),0) done FROM tasks GROUP BY day_index ORDER BY day_index")->fetchAll();
 $chartData = array_fill(0,7,['total'=>0,'done'=>0]);
 foreach ($weekChart as $w) { $chartData[(int)$w['day_index']] = ['total'=>(int)$w['total'],'done'=>(int)$w['done']]; }
 $maxBar = max(1, max(array_map(fn($c)=>$c['total'], $chartData)));
@@ -105,10 +86,10 @@ try {
 <div class="panel alert-pulse" style="background: linear-gradient(135deg, #1c2823, #0c1512); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 20px rgba(178,148,95,0.15); animation: pulse Glow 2s infinite alternate;">
   <div style="display: flex; align-items: center; gap: 14px;">
     <div style="background: rgba(178, 148, 95, 0.15); color: var(--gold-light); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">
-      <?= icon('bell', 20) ?>
+      🔔
     </div>
     <div>
-      <span style="font-size: 11px; color: var(--gold-light); font-weight: 900; text-transform: uppercase;">زنگ جلسه امروز</span>
+      <span style="font-size: 11px; color: var(--gold-light); font-weight: 900; text-transform: uppercase;">هشدار زنگ جلسه امروز 📅</span>
       <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;">جلسه با: «<?= e($tm['student_name']) ?>»</h3>
       <p class="muted" style="font-size: 12.5px; margin-top: 2px;">موضوع: <b><?= e($tm['title']) ?></b> · امروز <?= $tm['session_time'] ? ('ساعت ' . fa_num(substr((string)$tm['session_time'], 0, 5))) : 'ساعت توافقی' ?> برگزار خواهد شد.</p>
     </div>
@@ -117,78 +98,87 @@ try {
 </div>
 <?php endforeach; ?>
 
+<?php
+// بنر کلاس‌های آنلاین LIVE یا زمان‌بندی‌شده امروز
+require_once __DIR__ . '/../includes/online_sessions.php';
+try {
+    online_sessions_schema_ready();
+    $liveClasses = online_sessions_for_advisor((int)$u['id']);
+    $liveNow = array_filter($liveClasses, fn($s) => ($s['status'] ?? '') === 'live');
+    $todayScheduled = array_filter($liveClasses, fn($s) => ($s['status'] ?? '') === 'scheduled' && !empty($s['scheduled_at']) && substr((string)$s['scheduled_at'], 0, 10) === date('Y-m-d'));
+} catch (Throwable $e) {
+    $liveNow = [];
+    $todayScheduled = [];
+}
+foreach ($liveNow as $lc): ?>
+<div class="panel" style="background: linear-gradient(135deg, #0c1a12, #102218); border: 2px solid #6ee7a0; border-radius: 18px; padding: 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 24px rgba(110,231,160,0.15);">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="background: rgba(110,231,160,.15); color: #6ee7a0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">🔴</div>
+    <div>
+      <span style="font-size: 11px; color: #6ee7a0; font-weight: 900;">کلاس آنلاین فعال · LIVE</span>
+      <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;"><?= e($lc['title']) ?></h3>
+      <p class="muted" style="font-size: 12px; margin-top: 2px;">شروع: <?= !empty($lc['started_at']) ? fa_num(substr((string)$lc['started_at'], 11, 5)) : 'اکنون' ?> · <?= fa_num((int)$lc['duration_min']) ?> دقیقه</p>
+    </div>
+  </div>
+  <a href="<?= url('online_room.php?session='.(int)$lc['id']) ?>" class="btn btn-gold btn-sm" style="font-weight: 900; background: #6ee7a0; color: #0b0d10;">ورود به اتاق</a>
+</div>
+<?php endforeach; ?>
+
+<?php foreach ($todayScheduled as $sc): ?>
+<div class="panel" style="background: linear-gradient(135deg, #1a1e25, #12151a); border: 1px solid rgba(110,231,160,.3); border-radius: 18px; padding: 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+  <div style="display: flex; align-items: center; gap: 14px;">
+    <div style="background: rgba(110,231,160,.10); color: #6ee7a0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem;">🎥</div>
+    <div>
+      <span style="font-size: 11px; color: var(--text-3); font-weight: 900;">کلاس آنلاین امروز</span>
+      <h3 style="font-size: 14px; font-weight: 900; color: var(--text-1); margin-top: 3px;"><?= e($sc['title']) ?></h3>
+      <p class="muted" style="font-size: 12px; margin-top: 2px;">ساعت <?= fa_num(substr((string)$sc['scheduled_at'], 11, 5)) ?> · <?= fa_num((int)$sc['duration_min']) ?> دقیقه</p>
+    </div>
+  </div>
+  <a href="<?= url('admin/online_sessions.php') ?>" class="btn btn-ghost btn-sm" style="font-weight: 900;">مدیریت جلسات آنلاین</a>
+</div>
+<?php endforeach; ?>
+
 <!-- stat cards -->
 <div class="stat-cards">
   <div class="panel stat reveal in"><span class="icon-tile sage"><?= icon('users',26) ?></span><div><div class="v" data-live-advisor="students_total"><?= fa_num($stats['total']) ?></div><div class="k">کل دانش‌آموزان</div></div></div>
   <div class="panel stat reveal" data-d="1"><span class="icon-tile"><?= icon('check-circle',26) ?></span><div><div class="v" data-live-advisor="students_active"><?= fa_num($stats['active']) ?></div><div class="k">فعال</div></div></div>
   <div class="panel stat reveal" data-d="2"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('clock',26) ?></span><div><div class="v" data-live-advisor="students_pending"><?= fa_num($stats['pending']) ?></div><div class="k">در انتظار تأیید</div></div></div>
-  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',26) ?></span><div><div class="v"><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span>٪</div><div class="k">نرخ تکمیل تسک‌ها</div><div class="trend up">از <bdi><span data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></span></bdi> تسک</div></div></div>
+  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',26) ?></span><div><div class="v"><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span>٪</div><div class="k">نرخ تکمیل تسک‌ها</div><div class="trend up">از <span data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></span> تسک</div></div></div>
 </div>
 
 <div class="panel-grid cols-2">
   <!-- chart -->
   <div class="panel reveal" data-d="1">
-    <div class="panel-head"><h3><?= icon('bar',20) ?> فعالیت هفتگی (همه دانش‌آموزان)</h3><span class="pn-sub"><?= jalali_range($chartWeek, date('Y-m-d', strtotime($chartWeek.' +6 day'))) ?></span></div>
+    <div class="panel-head"><h3><?= icon('bar',20) ?> فعالیت هفتگی (همه دانش‌آموزان)</h3></div>
     <div class="barchart">
-      <?php foreach (DAY_NAMES as $i=>$dn):
-        $c = $chartData[$i];
-        $hTotal = (int)round($c['total'] / $maxBar * 100);
-        $hDone  = (int)round($c['done'] / $maxBar * 100);
-        $pctDay = $c['total'] ? (int)round($c['done'] / $c['total'] * 100) : 0;
-      ?>
-      <?php $tip = $dn . ' · ' . fa_num($c['done']) . ' از ' . fa_num($c['total']) . ' تسک ( ' . fa_num($pctDay) . '٪ )'; ?>
-      <div class="bcol" data-tip="<?= e($tip) ?>">
-        <div class="bstack">
-          <div class="bar rest" style="height:<?= $hTotal ?>%" aria-hidden="true"></div>
-          <div class="bar gold" data-h="<?= $hDone ?>" style="height:0"
-               title="<?= fa_num($c['done']) ?> از <?= fa_num($c['total']) ?> تسک"></div>
+      <?php foreach (DAY_NAMES as $i=>$dn): $c=$chartData[$i]; $h=round($c['total']/$maxBar*100); $dh=$c['total']?round($c['done']/$maxBar*100):0; ?>
+      <div class="bcol">
+        <div style="width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px">
+          <div class="bar gold" data-h="<?= $dh ?>" style="height:0" data-tip="<?= fa_num($c['done']) ?> انجام‌شده"></div>
         </div>
         <span class="blbl"><?= mb_substr($dn,0,3) ?></span>
       </div>
       <?php endforeach; ?>
     </div>
-    <div class="bchart-legend">
-      <span class="lg lg--done">انجام‌شده</span>
-      <span class="lg lg--rest">باقی‌مانده</span>
-    </div>
   </div>
 
   <!-- pending approvals -->
-  <div class="panel reveal dash-pending" data-d="2">
+  <div class="panel reveal" data-d="2">
     <div class="panel-head"><h3><?= icon('bell',20) ?> در انتظار تأیید</h3>
       <a href="<?= url('admin/students.php?status=pending') ?>" class="badge badge-gold"><?= fa_num(count($pending)) ?></a></div>
     <?php if (!$pending): ?>
-      <div class="ap-empty ap-empty--fill"><span class="ap-empty-ico"><?= icon('check-circle',26) ?></span><div><b>همه تأیید شده‌اند</b><span>درخواست جدیدی در انتظار نیست</span></div></div>
-    <?php else: ?>
-    <div class="ap-stat">
-      <div class="ap-stat-cell">
-        <b><?= fa_num(count($pending)) ?></b>
-        <span>در انتظار</span>
-      </div>
-      <div class="ap-stat-cell ap-stat-cell--ok">
-        <b><?= fa_num($stats['active']) ?></b>
-        <span>تأییدشده</span>
-      </div>
-    </div>
-    <div class="ap-list">
-    <?php foreach (array_slice($pending,0,5) as $s): ?>
-      <div class="ap-row">
-        <span class="u-ava gold"><?= e(avatar_letters($s['full_name'])) ?></span>
-        <div class="ap-info">
-          <b><?= e($s['full_name']) ?></b>
-          <span><?= e($s['field'] ?: 'رشته نامشخص') ?> · <?= time_ago($s['created_at']) ?></span>
+      <div class="empty-state" style="padding:30px"><div class="es-ico"><?= icon('check-circle',28) ?></div>همه تأیید شده‌اند 🎉</div>
+    <?php else: foreach (array_slice($pending,0,5) as $s): ?>
+      <div class="between" style="padding:11px 0;border-bottom:1px solid var(--border-soft)">
+        <div class="u-row"><span class="u-ava gold"><?= e(avatar_letters($s['full_name'])) ?></span>
+          <div><div style="font-weight:700;font-size:.9rem"><?= e($s['full_name']) ?></div><div class="muted" style="font-size:.78rem"><?= e($s['field'] ?: 'نامشخص') ?> · <?= time_ago($s['created_at']) ?></div></div>
         </div>
-        <form method="post" action="<?= url('admin/student_action.php') ?>">
+        <form method="post" action="<?= url('admin/student_action.php') ?>" style="display:inline">
           <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="action" value="approve">
-          <button class="btn btn-sage btn-sm btn-block"><?= icon('check',15) ?> تأیید</button>
+          <button class="btn btn-sage btn-sm"><?= icon('check',15) ?> تأیید</button>
         </form>
       </div>
-    <?php endforeach; ?>
-    <?php if (count($pending) > 5): ?>
-      <a href="<?= url('admin/students.php?status=pending') ?>" class="ap-more">همهٔ <?= fa_num(count($pending)) ?> درخواست <?= icon('arrow-left',15) ?></a>
-    <?php endif; ?>
-    </div>
-    <?php endif; ?>
+    <?php endforeach; endif; ?>
   </div>
 </div>
 

@@ -19,10 +19,10 @@ if ($action === 'confirm' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $results = meetings_confirm((int)$u['id'], $draftGroupId);
         if ($results['ok']) {
             $typeLabel = 'جلسه/کلاس';
-            $msg = icon('check-circle',16) . " پیش‌نویس {$typeLabel} تأیید و زمان‌بندی شد.";
-            if ($results['sent'] > 0) $msg .= " " . icon('phone',16) . " " . fa_num($results['sent']) . " پیامک ارسال شد.";
-            if ($results['failed'] > 0) $msg .= " " . icon('alert-circle',16) . " " . fa_num($results['failed']) . " پیامک خطا داد.";
-            if ($results['no_phone'] > 0) $msg .= ' ' . icon('phone-off',15) . ' ' . fa_num($results['no_phone']) . ' دانش‌آموز شماره موبایل ندارند.';
+            $msg = "✅ پیش‌نویس {$typeLabel} تأیید و زمان‌بندی شد.";
+            if ($results['sent'] > 0) $msg .= " 📱 " . fa_num($results['sent']) . " پیامک ارسال شد.";
+            if ($results['failed'] > 0) $msg .= " ⚠️ " . fa_num($results['failed']) . " پیامک خطا داد.";
+            if ($results['no_phone'] > 0) $msg .= " 📞 " . fa_num($results['no_phone']) . " دانش‌آموز شماره موبایل ندارند.";
             flash($results['failed'] === 0 && $results['no_phone'] === 0 ? 'success' : 'info', $msg);
         } else {
             flash('error', $results['error'] ?? 'خطا در تأیید');
@@ -91,8 +91,8 @@ if ($action === 'save_draft' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $msg = $existingDraftGroupId
-            ? icon('edit',15) . ' پیش‌نویس به‌روزرسانی شد. اکنون می‌توانید آن را ویرایش یا تأیید کنید.'
-            : icon('download',15) . ' پیش‌نویس با موفقیت ذخیره شد. اکنون می‌توانید آن را ویرایش، حذف یا تأیید نهایی کنید.';
+            ? '✏️ پیش‌نویس به‌روزرسانی شد. اکنون می‌توانید آن را ویرایش یا تأیید کنید.'
+            : '💾 پیش‌نویس با موفقیت ذخیره شد. اکنون می‌توانید آن را ویرایش، حذف یا تأیید نهایی کنید.';
 
         flash('success', $msg);
         redirect('admin/schedule_meeting.php');
@@ -128,11 +128,11 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
   border-radius:var(--r-xl); padding:26px; margin-bottom:24px;
   box-shadow:0 12px 36px rgba(0,0,0,.3);
 }
-.sm-hero h2{font-size:1.4rem;color:var(--gold-light);font-weight:900;margin:8px 0 6px}
+.sm-hero h2{font-size:1.4rem;color:var(--gold-light);font-weight:1000;margin:8px 0 6px}
 .sm-hero p{color:var(--text-2);font-size:.94rem;line-height:1.8;max-width:760px;margin:0}
 .sm-steps{display:flex;gap:14px;margin-top:18px;flex-wrap:wrap}
 .sm-step{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:rgba(178,148,95,.08);border:1px solid rgba(178,148,95,.18);font-size:.86rem;font-weight:800;color:var(--text-2)}
-.sm-step .num{width:28px;height:28px;border-radius:50%;background:var(--grad-gold);color:#1a1206;display:grid;place-items:center;font-weight:900;flex-shrink:0;font-size:.86rem}
+.sm-step .num{width:28px;height:28px;border-radius:50%;background:var(--grad-gold);color:#1a1206;display:grid;place-items:center;font-weight:1000;flex-shrink:0;font-size:.86rem}
 
 .sm-layout{display:grid;gap:20px;grid-template-columns:1.2fr 1fr;margin-bottom:24px}
 @media(max-width:900px){.sm-layout{grid-template-columns:1fr}}
@@ -182,7 +182,7 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
   border:2px solid var(--border);
   border-radius:28px;
   padding:20px 16px;
-  font-family:'Peyda',monospace;
+  font-family:'Vazirmatn',monospace;
   position:relative;
   min-height:340px;
 }
@@ -229,40 +229,20 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
 .draft-card .dc-students b{color:var(--gold-light);font-weight:900}
 .draft-card .dc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-soft)}
 .draft-card .dc-actions .btn{flex:1;min-height:42px;font-weight:900;font-size:.86rem;justify-content:center}
-.draft-card .dc-badge{position:absolute;top:-10px;right:14px;background:var(--grad-gold);color:#1a1206;font-size:.7rem;font-weight:900;padding:3px 10px;border-radius:99px;letter-spacing:.04em}
+.draft-card .dc-badge{position:absolute;top:-10px;right:14px;background:var(--grad-gold);color:#1a1206;font-size:.7rem;font-weight:1000;padding:3px 10px;border-radius:99px;letter-spacing:.04em}
 
 .sessions-list{display:flex;flex-direction:column;gap:10px}
 .session-row{
-  position:relative;
   background:var(--surface-2);border:1px solid var(--border-soft);
-  border-radius:var(--r-md);padding:15px 16px;
-  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;align-items:center;
+  border-radius:var(--r-md);padding:14px 16px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;
 }
-.session-row.is-cancelled{background:transparent;border-style:dashed}
-.session-row.is-cancelled .sr-title b{color:var(--text-3);text-decoration:line-through;text-decoration-thickness:1px}
 .session-row:hover{border-color:var(--border)}
 .session-row .sr-info{flex:1;min-width:240px}
-.session-row .sr-title{font-weight:800;font-size:.95rem;margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.9}
-.session-row .sr-title .badge{margin:0}
-.sr-action{
-  display:inline-flex;align-items:center;gap:5px;flex-shrink:0;
-  padding:7px 12px;border-radius:10px;font-size:.78rem;font-weight:600;
-  color:var(--text-3);background:transparent;border:1px solid var(--border-soft);
-  text-decoration:none;transition:color .16s var(--ease),border-color .16s var(--ease),background .16s var(--ease);
-}
-.sr-action:hover{color:#e39a9a;border-color:rgba(217,116,116,.4);background:rgba(217,116,116,.08)}
+.session-row .sr-title{font-weight:800;font-size:.95rem;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .session-row .sr-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--text-3)}
 .session-row .sr-meta span{display:inline-flex;align-items:center;gap:5px}
-.session-row.is-today{border-color:rgba(203,172,128,.45);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--gold)}
-.sr-today{position:absolute;top:-1px;inset-inline-start:14px;background:var(--gold);color:#141009;font-size:10px;font-weight:800;padding:2px 11px;border-radius:0 0 9px 9px;letter-spacing:.02em}
-.session-row .sr-title b{font-weight:700}
-.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:600;border:1px solid transparent;white-space:nowrap}
-.pill svg{flex-shrink:0}
-.pill--ok{background:rgba(95,174,123,.14);color:#8fd0a6;border-color:rgba(95,174,123,.28)}
-.pill--past{background:rgba(255,255,255,.05);color:var(--text-3);border-color:var(--border-soft)}
-.pill--cancel{background:rgba(217,116,116,.12);color:#e39a9a;border-color:rgba(217,116,116,.26)}
-.pill--warn{background:rgba(217,178,95,.12);color:var(--warn);border-color:rgba(217,178,95,.26)}
-.pill--muted{background:transparent;color:var(--text-faint);border-color:var(--border-soft)}
+.session-row.is-today{border-color:var(--gold);background:linear-gradient(135deg,rgba(203,172,128,.10),var(--surface-2))}
 </style>
 
 <!-- ============== HERO ============== -->
@@ -270,7 +250,7 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
   <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <span class="icon-tile" style="width:56px;height:56px;font-size:1.5rem;border-radius:16px;background:var(--gold-glass);color:var(--gold-light)"><?= icon('calendar',28) ?></span>
     <div style="flex:1;min-width:0">
-      <span class="badge badge-gold" style="font-weight:900"><?= icon('calendar',13) ?> سیستم پیش‌نویس هوشمند</span>
+      <span class="badge badge-gold" style="font-weight:900"><?= icon('sparkles',13) ?> سیستم پیش‌نویس هوشمند</span>
       <h2>جلسات مشاوره و کلاس‌های درسی</h2>
       <p>با سیستم پیش‌نویس، آزادی کامل دارید: ابتدا ذخیره کنید، ویرایش یا حذف کنید، در نهایت با یک کلیک تأیید کنید تا پیامک رسمی ارسال شود. هیچ پیامکی قبل از تأیید نهایی شما ارسال نمی‌شود.</p>
     </div>
@@ -308,7 +288,7 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
 
       <!-- نوع جلسه -->
       <div class="sm-section">
-        <div class="sm-section-label"><span class="ic"><?= icon('layers',15) ?></span> نوع جلسه</div>
+        <div class="sm-section-label"><span class="ic">🎯</span> نوع جلسه</div>
         <div class="sm-type-toggle">
           <label class="<?= (!$editDraft || $editDraft['session_type']==='consultation') ? 'active' : '' ?>">
             <input type="radio" name="session_type" value="consultation" <?= (!$editDraft || $editDraft['session_type']==='consultation') ? 'checked' : '' ?> onchange="updatePreview()">
@@ -323,14 +303,14 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
 
       <!-- دانش‌آموز -->
       <div class="sm-section">
-        <div class="sm-section-label"><span class="ic"><?= icon('users',15) ?></span> دانش‌آموز(ها) هدف</div>
+        <div class="sm-section-label"><span class="ic">👤</span> دانش‌آموز(ها) هدف</div>
 
         <!-- تک‌دانش‌آموز -->
         <select class="select" name="student_id" id="singleStudentSelect" onchange="updatePreview()" style="display:none;height:46px">
           <?php foreach ($students as $s): ?>
             <option value="<?= (int)$s['id'] ?>" data-phone="<?= !empty($s['phone']) ? '1' : '0' ?>"
               <?= ($editDraft && $editDraft['session_type']==='consultation' && count($editDraft['students'])===1 && (int)$editDraft['students'][0]['id']===(int)$s['id']) ? 'selected' : '' ?>>
-              <?= e($s['full_name']) ?><?= !empty($s['phone']) ? '' : ' (بدون موبایل)' ?>
+              <?= e($s['full_name']) ?><?= !empty($s['phone']) ? ' 📱' : ' ⚠️' ?>
             </option>
           <?php endforeach; ?>
         </select>
@@ -350,9 +330,9 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
               <span class="nm"><?= e($s['full_name']) ?></span>
               <span class="badge"><?= e($s['field'] ?: '—') ?></span>
               <?php if (!empty($s['phone'])): ?>
-                <span class="ph"><?= icon('phone',16) ?></span>
+                <span class="ph">📱</span>
               <?php else: ?>
-                <span class="ph ph-miss"><?= icon('alert-circle',16) ?> بدون موبایل</span>
+                <span class="ph ph-miss">⚠️ بدون موبایل</span>
               <?php endif; ?>
             </label>
           <?php endforeach; ?>
@@ -361,15 +341,15 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
 
       <!-- تاریخ و ساعت -->
       <div class="sm-section">
-        <div class="sm-section-label"><span class="ic"><?= icon('calendar',15) ?></span> تاریخ و ساعت</div>
+        <div class="sm-section-label"><span class="ic">📅</span> تاریخ و ساعت</div>
         <div class="grid gap-3" style="grid-template-columns:1fr 1fr">
           <div class="field" style="margin:0">
-            <label for="session_date">تاریخ <span style="color:var(--danger)">*</span></label>
+            <label for="session_date">📅 تاریخ <span style="color:var(--danger)">*</span></label>
             <input class="input" type="date" name="session_date" id="session_date" required
               value="<?= e($editDraft['session_date'] ?? date('Y-m-d')) ?>" onchange="updatePreview()" style="height:46px">
           </div>
           <div class="field" style="margin:0">
-            <label for="session_time">ساعت شروع <span style="color:var(--danger)">*</span></label>
+            <label for="session_time">🕐 ساعت شروع <span style="color:var(--danger)">*</span></label>
             <input class="input" type="time" name="session_time" id="session_time" required
               value="<?= e($editDraft['session_time'] ?? '') ?>" onchange="updatePreview()" style="height:46px">
           </div>
@@ -381,14 +361,14 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
 
       <!-- عنوان اختیاری -->
       <div class="sm-section">
-        <div class="sm-section-label"><span class="ic"><?= icon('edit',15) ?></span> عنوان <span class="muted" style="font-weight:600">(اختیاری)</span></div>
+        <div class="sm-section-label"><span class="ic">📝</span> عنوان <span class="muted" style="font-weight:600">(اختیاری)</span></div>
         <input class="input" name="title" id="title" placeholder="اگر خالی بذارید، خودکار 'جلسه مشاوره' یا 'کلاس درسی' تنظیم می‌شود"
           value="<?= e($editDraft['title'] ?? '') ?>" oninput="updatePreview()" style="height:46px">
       </div>
 
       <!-- توضیحات اختیاری -->
       <div class="sm-section">
-        <div class="sm-section-label"><span class="ic"><?= icon('note',15) ?></span> توضیحات و بستر برگزاری <span class="muted" style="font-weight:600">(اختیاری)</span></div>
+        <div class="sm-section-label"><span class="ic">📋</span> توضیحات و بستر برگزاری <span class="muted" style="font-weight:600">(اختیاری)</span></div>
         <textarea class="input" name="notes" rows="3" placeholder="مثلاً: لینگ گوگل‌میت، کلاس آنلاین، آدرس حضوری..." style="min-height:80px"><?= e($editDraft['notes'] ?? '') ?></textarea>
       </div>
 
@@ -475,9 +455,9 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
           <span class="muted">و <?= fa_num($studentCount - 4) ?> نفر دیگر</span>
         <?php endif; ?>
         <div style="margin-top:6px;font-size:.78rem;display:flex;gap:10px;flex-wrap:wrap">
-          <span class="badge badge-sage"><?= icon('phone',16) ?> <?= fa_num($willSend) ?> پیامک ارسال می‌شود</span>
+          <span class="badge badge-sage">📱 <?= fa_num($willSend) ?> پیامک ارسال می‌شود</span>
           <?php if ($wontSend > 0): ?>
-            <span class="badge" style="background:rgba(217,178,95,.14);color:var(--warn);border:1px solid rgba(217,178,95,.3)"><?= icon('alert-circle',16) ?> <?= fa_num($wontSend) ?> بدون موبایل</span>
+            <span class="badge" style="background:rgba(217,178,95,.14);color:var(--warn);border:1px solid rgba(217,178,95,.3)">⚠️ <?= fa_num($wontSend) ?> بدون موبایل</span>
           <?php endif; ?>
         </div>
       </div>
@@ -539,10 +519,10 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
         $isClass = ($s['session_type'] ?? 'consultation') === 'class';
         $hasPhone = !empty($s['student_phone']);
       ?>
-      <div class="session-row <?= $isToday ? 'is-today' : '' ?><?= $s['status']==='cancelled' ? ' is-cancelled' : '' ?>">
+      <div class="session-row <?= $isToday ? 'is-today' : '' ?>" style="<?= $s['status']==='cancelled' ? 'opacity:.5' : '' ?>">
         <?php if($isToday && $s['status']==='scheduled'): ?>
-          <div class="sr-today">
-            امروز
+          <div style="position:absolute;top:-1px;left:14px;background:var(--gold);color:#111;font-size:10px;font-weight:1000;padding:3px 12px;border-radius:0 0 10px 10px;box-shadow:0 4px 10px rgba(178,148,95,.25)">
+            امروز 🔥
           </div>
         <?php endif; ?>
 
@@ -556,20 +536,19 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
             <?php
               $smsStatus = $s['sms_status'] ?? null;
               $smsLabel = !$hasPhone ? 'بدون موبایل' : (!$smsStatus ? 'ثبت نشده' : ($smsStatus === 'sent' ? 'پیامک ارسال شد' : 'خطای پیامک'));
+              $smsBg = !$hasPhone ? 'rgba(217,178,95,.14)' : ($smsStatus === 'sent' ? 'rgba(95,174,123,.16)' : 'rgba(217,116,116,.14)');
+              $smsColor = !$hasPhone ? 'var(--warn)' : ($smsStatus === 'sent' ? 'var(--sage-light)' : 'var(--danger)');
             ?>
-            <?php $smsState = !$hasPhone || !$smsStatus ? 'muted' : ($smsStatus === 'sent' ? 'ok' : 'cancel'); ?>
-            <span class="pill pill--<?= $smsState ?>" title="<?= e($s['sms_error'] ?: $smsLabel) ?>">
-              <?= $smsStatus === 'sent' ? icon('check',11) : ($hasPhone ? icon('minus',11) : icon('minus',11)) ?>
-              <?= e($smsLabel) ?>
+            <span class="badge" title="<?= e($s['sms_error'] ?: $smsLabel) ?>" style="font-size:.7rem;background:<?= $smsBg ?>;color:<?= $smsColor ?>;border:1px solid currentColor">
+              <?= $smsStatus === 'sent' ? '✓' : ($hasPhone ? '!' : '—') ?> <?= e($smsLabel) ?>
             </span>
-            <?php $statusState = $s['status'] === 'cancelled' ? 'cancel' : ($isPast ? 'past' : 'ok'); ?>
-            <span class="pill pill--<?= $statusState ?>">
-              <?= $statusState === 'ok' ? 'تأیید شده' : ($statusState === 'past' ? 'برگزار شده' : 'لغو شده') ?>
+            <span class="badge" style="font-size:.7rem;border:none;background:<?= $s['status']==='scheduled'?($isPast?'rgba(255,255,255,.08)':'rgba(46, 68, 56, 0.2)'):'rgba(220, 53, 69, 0.15)' ?>;color:<?= $s['status']==='scheduled'?($isPast?'#8e9c96':'#9fc7a8'):'#ea868f' ?>">
+              <?= $s['status']==='scheduled'?($isPast?'برگزار شده':'تأیید شده'):'لغو شده' ?>
             </span>
           </div>
           <div class="sr-meta">
             <span><?= icon('calendar',13) ?> <?= jalali_date($s['session_date']) ?></span>
-            <span><?= icon('clock',13) ?> <?= $s['session_time'] ? '<bdi>' . fa_num(substr((string)$s['session_time'], 0, 5)) . '</bdi>' : '—' ?></span>
+            <span><?= icon('clock',13) ?> <?= $s['session_time'] ? fa_num(substr((string)$s['session_time'], 0, 5)) : '—' ?></span>
             <?php if(!empty($s['notes'])): ?>
               <span><?= icon('note',13) ?> <?= e(mb_substr($s['notes'], 0, 50)) ?></span>
             <?php endif; ?>
@@ -577,8 +556,8 @@ panel_start('برنامه‌ریزی جلسات', 'سیستم پیش‌نویس�
         </div>
 
         <?php if($s['status'] === 'scheduled' && !$isPast): ?>
-          <a href="?cancel=<?= (int)$s['id'] ?>" class="sr-action" onclick="return confirm('لغو این جلسه؟')">
-            <?= icon('close',13) ?> لغو جلسه
+          <a href="?cancel=<?= (int)$s['id'] ?>" class="btn btn-ghost btn-sm" style="color:var(--danger);border-color:rgba(220, 53, 69, .25);font-weight:800" onclick="return confirm('لغو این جلسه؟')">
+            لغو
           </a>
         <?php endif; ?>
       </div>
@@ -632,8 +611,8 @@ function buildSmsMessage(){
 
   return 'با سلام و احترام،\n\n'
     + typeLabel + ' شما در سامانه مَدار تنظیم شد.\n\n'
-    + '<?= icon('calendar',16) ?> تاریخ: ' + persianDate + '\n'
-    + '<?= icon('clock',16) ?> ساعت: ' + persianTime + '\n\n'
+    + '📅 تاریخ: ' + persianDate + '\n'
+    + '🕐 ساعت: ' + persianTime + '\n\n'
     + 'لطفاً پنل کاربری خود را در مَدار بررسی فرمایید.\n\n'
     + 'madaar-edu.ir';
 }
@@ -643,8 +622,8 @@ function updatePreview(){
   const preview = document.getElementById('smsPreview');
   if(preview){
     preview.innerHTML = msg
-      .replace(/<?= icon('calendar',16) ?>/g,'<span class="emoji"><?= icon('calendar',16) ?></span>')
-      .replace(/<?= icon('clock',16) ?>/g,'<span class="emoji"><?= icon('clock',16) ?></span>')
+      .replace(/📅/g,'<span class="emoji">📅</span>')
+      .replace(/🕐/g,'<span class="emoji">🕐</span>')
       .replace(/\n/g,'<br>');
   }
 

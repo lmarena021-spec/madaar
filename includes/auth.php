@@ -79,7 +79,6 @@ function advisor_page_catalog(): array
     return [
         'dashboard'       => ['label'=>'داشبورد', 'icon'=>'home', 'path'=>'admin/dashboard.php'],
         'students'        => ['label'=>'دانش‌آموزان', 'icon'=>'users', 'path'=>'admin/students.php'],
-        'student_info'    => ['label'=>'پروندهٔ دانش‌آموزان', 'icon'=>'id-card', 'path'=>'admin/student_info.php'],
         'plans'           => ['label'=>'برنامه‌ها و برنامه‌ریز', 'icon'=>'calendar', 'path'=>'admin/plans.php', 'aliases'=>['admin/plan_builder.php']],
         'student_reports' => ['label'=>'گزارش حرفه‌ای', 'icon'=>'edit', 'path'=>'admin/student_reports.php', 'aliases'=>['admin/student_report_pdf.php']],
         'reports'         => ['label'=>'گزارش عملکرد', 'icon'=>'chart', 'path'=>'admin/reports.php'],
@@ -88,6 +87,7 @@ function advisor_page_catalog(): array
         'exams'           => ['label'=>'آزمون‌ساز', 'icon'=>'clipboard', 'path'=>'admin/exams.php', 'aliases'=>['admin/exam_builder.php','admin/exam_results.php']],
         'internal_exam'   => ['label'=>'تحلیل آزمون', 'icon'=>'chart', 'path'=>'admin/internal_exam_reports.php'],
         'meetings'        => ['label'=>'جلسات', 'icon'=>'calendar', 'path'=>'admin/schedule_meeting.php'],
+        'online_sessions' => ['label'=>'جلسات آنلاین', 'icon'=>'video', 'path'=>'admin/online_sessions.php'],
         'messages'        => ['label'=>'پیام‌ها', 'icon'=>'message', 'path'=>'admin/messages.php'],
         'achievements'    => ['label'=>'دستاوردها', 'icon'=>'trophy', 'path'=>'admin/achievements.php'],
         'guide'           => ['label'=>'راهنما', 'icon'=>'book', 'path'=>'admin/guide.php'],
@@ -251,14 +251,6 @@ function require_chief_advisor(): void
 /* ---------- اعلان ---------- */
 function notify(int $userId, string $title, string $body = '', string $type = 'info', string $link = ''): void
 {
-    // عنوان اعلان متن خالص است؛ اگر جایی HTML/SVG داخلش رفت، اینجا پاک می‌شود
-    // تا هرگز یک تگ نیمه‌بریده در دیتابیس ذخیره نشود.
-    $title = trim(strip_tags($title));
-    $body  = trim(strip_tags($body));
-    if ($title === '') $title = 'اعلان';
-    if (mb_strlen($title) > 130) $title = mb_substr($title, 0, 129) . '…';
-    if (mb_strlen($body) > 240)  $body  = mb_substr($body, 0, 239) . '…';
-
     $st = db()->prepare('INSERT INTO notifications (user_id,title,body,type,link) VALUES (?,?,?,?,?)');
     $st->execute([$userId, $title, $body, $type, $link]);
 

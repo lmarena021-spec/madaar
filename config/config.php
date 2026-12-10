@@ -14,7 +14,7 @@ define('APP_NAME_EN', 'madaar');
 define('APP_TAGLINE', 'سامانه هوشمند برنامه‌ریزی کنکور');
 define('APP_OWNER', 'دکتر سجاد صیادی');
 define('APP_OWNER_EN', 'Dr. Sajjad Sayyadi');
-define('APP_VERSION', '2.5.0');
+define('APP_VERSION', '1.0.0');
 
 // --- مسیر پایه (اگر در زیرپوشه نصب شده تنظیم کنید، مثلا '/konkur') ---
 define('BASE_URL', rtrim((function () {

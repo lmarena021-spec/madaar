@@ -38,7 +38,7 @@ $secQs = $qBySection[(int)$sec['id']] ?? [];
         </div>
       </div>
       <div class="q-img-preview <?= $q['q_image']?'':'hidden' ?>" data-q-img-preview>
-        <?php if($q['q_image']):?><img loading="lazy" decoding="async" src="<?= url($q['q_image']) ?>" alt=""><?php endif;?>
+        <?php if($q['q_image']):?><img src="<?= url($q['q_image']) ?>" alt=""><?php endif;?>
         <button class="q-img-remove" data-q-img-remove><?= icon('close',14) ?></button>
       </div>
       <div class="q-options">

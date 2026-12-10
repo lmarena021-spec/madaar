@@ -139,30 +139,7 @@ function fa_num($n): string
     return str_replace($en, $fa, (string)$n);
 }
 
-/**
- * ایزوله‌سازی اعداد ترکیبی برای RTL.
- * «۲۲٪ · ۴/۱۸» بدون ایزوله در RTL به‌صورت «۴/۱۸ · ۲۲٪» دیده می‌شود.
- * هر قطعه‌ی عددی/درصدی که با «٪»، «/»، «:» یا «·» ترکیب می‌شود را داخل bdi بگذارید.
- */
-function num_iso(string $inner, string $dir = ''): string
-{
-    $attr = $dir !== '' ? ' dir="' . $dir . '"' : '';
-    return '<bdi' . $attr . '>' . $inner . '</bdi>';
-}
-
-/** «۲۲٪» — درصد ایزوله‌شده */
-function fa_pct($value, bool $withSign = true): string
-{
-    return num_iso(fa_num($value) . ($withSign ? '٪' : ''));
-}
-
-/** «۴/۱۸» — نسبت ایزوله‌شده (همیشه LTR چون اسلش جهت‌دار است) */
-function fa_ratio($done, $total): string
-{
-    return '<bdi dir="ltr" style="unicode-bidi:isolate">' . fa_num($done) . '/' . fa_num($total) . '</bdi>';
-}
-
-/* ---------- تاریخ شمسی (الگوریتم گریگوریجلالی) ---------- */
+/* ---------- تاریخ شمسی (الگوریتم گریگوری→جلالی) ---------- */
 function gregorian_to_jalali(int $gy, int $gm, int $gd): array
 {
     $g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
@@ -188,27 +165,6 @@ function jalali_date(string $datetime = 'now', bool $withTime = false): string
     if ($withTime) $out .= ' - ' . fa_num(date('H:i', $ts));
     return $out;
 }
-/**
- * بازهٔ تاریخ جلالی — اگر یک ماه/سال باشند تکرار نمی‌شود:
- * «۱۲ تا ۱۸ آذر ۱۴۰۵» به‌جای «۱۲ آذر ۱۴۰۵ تا ۱۸ آذر ۱۴۰۵»
- */
-function jalali_range(string $from, string $to): string
-{
-    $months = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-    $df = strtotime($from); $dt = strtotime($to);
-    if ($df === false || $dt === false) return e($from) . ' تا ' . e($to);
-    [$fy, $fm, $fd] = gregorian_to_jalali((int)date('Y',$df), (int)date('n',$df), (int)date('j',$df));
-    [$ty, $tm, $td] = gregorian_to_jalali((int)date('Y',$dt), (int)date('n',$dt), (int)date('j',$dt));
-    if ($fy === $ty && $fm === $tm) {
-        if ($fd === $td) return fa_num($fd) . ' ' . $months[$fm-1] . ' ' . fa_num($fy);
-        return fa_num($fd) . ' تا ' . fa_num($td) . ' ' . $months[$fm-1] . ' ' . fa_num($fy);
-    }
-    if ($fy === $ty) {
-        return fa_num($fd) . ' ' . $months[$fm-1] . ' تا ' . fa_num($td) . ' ' . $months[$tm-1] . ' ' . fa_num($fy);
-    }
-    return fa_num($fd) . ' ' . $months[$fm-1] . ' ' . fa_num($fy) . ' تا ' . fa_num($td) . ' ' . $months[$tm-1] . ' ' . fa_num($ty);
-}
-
 function persian_weekday(string $date): string
 {
     // 0=شنبه ... 6=جمعه
@@ -261,20 +217,7 @@ const TASK_TYPES = [
   'reading'     => ['label'=>'روزخوانی','icon'=>'glasses'],
   'exam'        => ['label'=>'آزمونک','icon'=>'clipboard'],
   'analysis'    => ['label'=>'تحلیل آزمون','icon'=>'chart'],
-  'special'     => ['label'=>'واحد ویژه','icon'=>'leaf'],
+  'special'     => ['label'=>'واحد ویژه','icon'=>'sparkles'],
   'mock'        => ['label'=>'آزمون','icon'=>'clipboard'],
   'custom'      => ['label'=>'دلخواه','icon'=>'star'],
 ];
-
-/**
- * یکسان‌سازی «ی/ك» عربی و فاصله‌های تکراری برای مقایسه‌ی امن متن فارسی.
- * (کاراکترهای عربی و فارسی ظاهراً یکسان‌اند ولی byte متفاوت دارند.)
- */
-function fa_norm(?string $v): string
-{
-    $v = (string)$v;
-    $v = str_replace(["ي", "ى"], "ی", $v);   // ی/ى عربی  ی فارسی
-    $v = str_replace("ك", "ک", $v);           // ک عربی  ک فارسی
-    $v = preg_replace('/\s+/u', ' ', $v) ?? $v;
-    return trim($v);
-}

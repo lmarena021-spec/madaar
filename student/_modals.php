@@ -3,7 +3,7 @@
 <div class="modal-backdrop" id="taskStatusModal">
   <div class="modal status-modal">
     <div class="modal-head">
-      <h3><span id="smIcon"><?= icon('check',15) ?></span> ثبت وضعیت تسک</h3>
+      <h3><span id="smIcon">✓</span> ثبت وضعیت تسک</h3>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
     </div>
     <input type="hidden" id="smTaskId">
@@ -30,11 +30,11 @@
     <div class="field" id="smFeelingWrap" style="display:none">
       <label>حست نسبت به این تسک چی بود؟ <span class="muted">(اجباری برای تسک‌های خواندنی)</span></label>
       <div class="task-feelings">
-        <button type="button" data-feeling="great"><?= icon('smile',16) ?><span>عالی</span></button>
-        <button type="button" data-feeling="good"><?= icon('smile',16) ?><span>خوب</span></button>
-        <button type="button" data-feeling="hard">‍<span>سخت</span></button>
-        <button type="button" data-feeling="tired"><span>خسته</span></button>
-        <button type="button" data-feeling="bad"><span>بد</span></button>
+        <button type="button" data-feeling="great">😄<span>عالی</span></button>
+        <button type="button" data-feeling="good">🙂<span>خوب</span></button>
+        <button type="button" data-feeling="hard">😵‍💫<span>سخت</span></button>
+        <button type="button" data-feeling="tired">😴<span>خسته</span></button>
+        <button type="button" data-feeling="bad">😣<span>بد</span></button>
       </div>
     </div>
 

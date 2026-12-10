@@ -461,7 +461,7 @@
     env.classList.add('mobile-booklet-mode');
     const sw = document.createElement('div');
     sw.className = 'mobile-exam-switch';
-    sw.innerHTML = `<button type="button" data-mobile-exam-mode="booklet" class="active">${MI('note',15)} دفترچه سوالات</button><button type="button" data-mobile-exam-mode="answer">${MI('target',15)} پاسخ‌برگ <span id="mobileAnsweredMini">۰/${faNum(total)}</span></button>`;
+    sw.innerHTML = `<button type="button" data-mobile-exam-mode="booklet" class="active">📄 دفترچه سوالات</button><button type="button" data-mobile-exam-mode="answer">🎯 پاسخ‌برگ <span id="mobileAnsweredMini">۰/${faNum(total)}</span></button>`;
     document.querySelector('.exam-bar')?.insertAdjacentElement('afterend', sw);
     sw.addEventListener('click', e => {
       const btn = e.target.closest('[data-mobile-exam-mode]'); if (!btn) return;
@@ -561,28 +561,28 @@
   const desktopTourSteps = [
     {
       title:'دفترچه سوالات',
-      ico:MI('note',15),
+      ico:'📄',
       text:'سوالات آزمون در این بخش نمایش داده می‌شود. برای دیدن قسمت‌های مختلف برگه، آن را با موس بکشید. برای بزرگ‌تر یا کوچک‌تر کردن برگه از دکمه‌های بزرگ‌نمایی و کوچک‌نمایی استفاده کنید.',
       targetSelector:'.booklet-viewer-panel',
       mode:'booklet'
     },
     {
       title:'نمایش فایل با مرورگر',
-      ico:MI('note',15),
+      ico:'🗎',
       text:'اگر نوشته‌ها، تصویر یا PDF درست نمایش داده نشد، دکمه «نمایش با مرورگر» را بزنید. با این کار فایل با نمایشگر خود مرورگر باز می‌شود.',
       targetSelector:'#pdfCompatBtn',
       mode:'booklet'
     },
     {
       title:'پاسخ‌برگ',
-      ico:MI('target',15),
+      ico:'🎯',
       text:'برای پاسخ دادن، در ردیف هر سوال روی گزینه ۱، ۲، ۳ یا ۴ بزنید. پاسخ شما به صورت خودکار ذخیره می‌شود. اگر درباره سوالی مطمئن نیستید، می‌توانید علامت پرچم را بزنید.',
       targetSelector:'.bubble-sheet-panel',
       mode:'answer'
     },
     {
       title:'ثبت نهایی آزمون',
-      ico:MI('check-circle',15),
+      ico:'✅',
       text:'پس از پایان پاسخ‌دادن، دکمه «ثبت» را بزنید. قبل از ثبت نهایی، تعداد پاسخ‌های داده‌شده، سوال‌های بی‌پاسخ و سوال‌های علامت‌دار نمایش داده می‌شود.',
       targetSelector:'.exam-bar',
       mode:'answer'
@@ -591,35 +591,35 @@
   const mobileTourSteps = [
     {
       title:'انتخاب بخش موردنظر',
-      ico:MI('repeat',16),
+      ico:'↔️',
       text:'در بالای صفحه دو دکمه وجود دارد: «دفترچه سوالات» برای دیدن سوال‌ها و «پاسخ‌برگ» برای وارد کردن جواب‌ها. هر زمان لازم بود، با این دو دکمه بین سوالات و پاسخ‌برگ جابه‌جا شوید.',
       targetSelector:'.mobile-exam-switch',
       mode:'booklet'
     },
     {
       title:'دیدن سوالات',
-      ico:MI('note',15),
+      ico:'📄',
       text:'برای دیدن قسمت‌های مختلف برگه، انگشت خود را روی برگه بگذارید و بکشید. برای بزرگ‌نمایی یا کوچک‌نمایی می‌توانید از دو انگشت یا دکمه‌های ابزار استفاده کنید.',
       targetSelector:'.booklet-viewer-panel',
       mode:'booklet'
     },
     {
       title:'اگر فایل درست نمایش داده نشد',
-      ico:MI('note',15),
+      ico:'🗎',
       text:'اگر نوشته‌ها، تصویر یا PDF به‌هم‌ریخته بود، دکمه «نمایش با مرورگر» را بزنید. در موبایل، فایل در صفحه جدید مرورگر باز می‌شود تا بتوانید آن را راحت‌تر ببینید.',
       targetSelector:'#pdfCompatBtn',
       mode:'booklet'
     },
     {
       title:'وارد کردن پاسخ‌ها',
-      ico:MI('target',15),
+      ico:'🎯',
       text:'دکمه «پاسخ‌برگ» را بزنید. سپس در ردیف هر سوال، گزینه موردنظر خود را انتخاب کنید. برای پاک کردن پاسخ، از دکمه ضربدر همان ردیف استفاده کنید.',
       targetSelector:'.bubble-sheet-panel',
       mode:'answer'
     },
     {
       title:'ثبت نهایی',
-      ico:MI('check-circle',15),
+      ico:'✅',
       text:'وقتی پاسخ‌دادن تمام شد، دکمه «ثبت» را بزنید. پس از تأیید نهایی، آزمون ثبت می‌شود و امکان تغییر پاسخ‌ها وجود ندارد.',
       targetSelector:'.exam-bar',
       mode:'answer'
@@ -628,19 +628,19 @@
   const standardDesktopTourSteps = [
     {
       title:'صورت سوال',
-      ico:MI('edit',15),
+      ico:'📝',
       text:'هر سوال به صورت جداگانه نمایش داده می‌شود. متن سوال را بخوانید و گزینه موردنظر خود را انتخاب کنید. پاسخ شما به صورت خودکار ذخیره می‌شود.',
       targetSelector:'.exam-q.active'
     },
     {
       title:'حرکت بین سوال‌ها',
-      ico:MI('arrow-left',16),
+      ico:'➡️',
       text:'برای رفتن به سوال بعدی یا قبلی، از دکمه‌های پایین صفحه استفاده کنید. دکمه فهرست سوالات، وضعیت سوال‌های پاسخ‌داده، بی‌پاسخ و علامت‌دار را نشان می‌دهد.',
       targetSelector:'.exam-nav'
     },
     {
       title:'ثبت نهایی آزمون',
-      ico:MI('check-circle',15),
+      ico:'✅',
       text:'پس از پایان پاسخ‌دادن، دکمه ثبت را بزنید. قبل از ثبت نهایی، خلاصه وضعیت پاسخ‌ها نمایش داده می‌شود.',
       targetSelector:'.exam-bar'
     }
@@ -648,19 +648,19 @@
   const standardMobileTourSteps = [
     {
       title:'خواندن سوال',
-      ico:MI('edit',15),
+      ico:'📝',
       text:'هر بار یک سوال نمایش داده می‌شود. سوال را بخوانید و گزینه موردنظر خود را لمس کنید. پاسخ به صورت خودکار ذخیره می‌شود.',
       targetSelector:'.exam-q.active'
     },
     {
       title:'رفتن به سوال‌های دیگر',
-      ico:MI('arrow-left',16),
+      ico:'➡️',
       text:'برای دیدن سوال بعدی یا قبلی، از دکمه‌های پایین صفحه استفاده کنید. با دکمه فهرست سوالات می‌توانید وضعیت همه سوال‌ها را ببینید.',
       targetSelector:'.exam-nav'
     },
     {
       title:'ثبت نهایی',
-      ico:MI('check-circle',15),
+      ico:'✅',
       text:'وقتی پاسخ‌دادن تمام شد، دکمه ثبت را بزنید. قبل از ثبت نهایی، خلاصه پاسخ‌ها نمایش داده می‌شود.',
       targetSelector:'.exam-bar'
     }
@@ -924,7 +924,7 @@
         setTimeout(()=>{ if(btn){ btn.disabled=false; } doSubmit(retryCount+1); }, 1200);
         return;
       }
-      if(btn) { btn.disabled=false; btn.innerHTML=MI('check',15) + ' ثبت نهایی و مشاهده کارنامه'; }
+      if(btn) { btn.disabled=false; btn.innerHTML='✓ ثبت نهایی و مشاهده کارنامه'; }
       const msg = (e && (e.error||e.message)) || 'خطا در ثبت نهایی';
       toast(msg+' — دوباره تلاش کنید','error', 5000);
     }

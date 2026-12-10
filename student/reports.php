@@ -30,6 +30,8 @@ $formDisabled = $isLocked || !$canSubmitNow;
 $snap = $report['snapshot'] ?? [];
 $adv = $report['advanced'] ?? [];
 $snap += ['progress_percent'=>0,'full'=>0,'partial'=>0,'missed'=>0,'study_hours'=>0,'tests_done'=>0,'target_tests'=>0,'extra_tests'=>0,'by_subject'=>[]];
+$showInsight = advisor_feature_enabled((int)($u['advisor_id'] ?? 0), 'insight_enabled');
+$analysis = $showInsight ? report_build_analysis((int)$u['id'], $type, $start, $end, $snap, $adv) : null;
 $prevDate = $type==='monthly' ? date('Y-m-d', strtotime($start.' -1 month')) : ($type==='weekly' ? date('Y-m-d', strtotime($start.' -7 day')) : date('Y-m-d', strtotime($start.' -1 day')));
 $nextDate = $type==='monthly' ? date('Y-m-d', strtotime($start.' +1 month')) : ($type==='weekly' ? date('Y-m-d', strtotime($start.' +7 day')) : date('Y-m-d', strtotime($start.' +1 day')));
 $pending = report_pending_items((int)$u['id']);
@@ -44,7 +46,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
 <div class="between wrap gap-3 mb-6" style="background:var(--surface-1); padding:16px 24px; border-radius:var(--r-md); border:1px solid var(--border);">
   <div class="flex items-center gap-3">
     <?= icon('chart', 20, 'text-gold') ?>
-    <b style="font-size: 1.05rem; color: var(--text);">خروجی چاپی عملکرد این بازه:</b>
+    <b style="font-size: 1.05rem; color: var(--text);">خروجی چاپی عملکرد و تحلیل هوشمند مَدار:</b>
   </div>
   <div class="flex items-center gap-3 wrap">
     <a href="<?= url('admin/student_report_pdf.php?student=' . $u['id'] . '&type=' . $type) ?>" target="_blank" class="btn btn-gold flex items-center gap-2 shadow-lg" style="font-weight: 900;">
@@ -72,19 +74,58 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
 </div>
 
 <div class="report-hero panel mb-4">
-  <div><span class="muted">گزارش دوره</span><h2>عملکرد <?= e(report_type_label($type)) ?></h2><p>ساخته‌شده از کارهای همین بازه.</p></div>
+  <div><span class="muted">گزارش خودکار سیستم</span><h2>عملکرد <?= e(report_type_label($type)) ?></h2><p>این بخش به‌صورت خودکار از عملکرد همین بازه ساخته شده و همیشه قابل پیگیری است.</p></div>
   <div class="report-score"><b><?= fa_num($snap['progress_percent']) ?>٪</b><span>پیشرفت وزنی</span></div>
 </div>
 
 
+<?php if($showInsight && $analysis): ?>
+<div class="panel insight-closed mb-4">
+  <div><b><?= icon('sparkles',18) ?> تحلیل هوشمند مَدار <span class="beta-pill">بتا</span></b><span>خلاصه و پیشنهادهای دقیق این بازه آماده است.</span></div>
+  <button class="btn btn-gold btn-sm" type="button" data-modal="insightModal">مشاهده تحلیل</button>
+</div>
+<div class="modal-backdrop" id="insightModal">
+  <div class="modal insight-modal">
+    <div class="modal-head"><h3><?= icon('sparkles',20) ?> تحلیل هوشمند مَدار <span class="beta-pill">بتا</span></h3><button class="modal-close" data-close><?= icon('close',18) ?></button></div>
+    <div class="insight-score-head" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--border-soft);padding:18px 24px;border-radius:var(--r-lg);margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="background:var(--gold-glass);color:var(--gold);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;box-shadow:0 0 16px rgba(217,178,95,0.2)">
+          <?= fa_num($analysis['overall']) ?>٪
+        </div>
+        <div style="text-align:r">
+          <div style="font-size:.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;font-weight:700">شاخص بازدهی و کیفیت مطالعاتی</div>
+          <div style="font-size:1.1rem;font-weight:900;color:var(--text-1);margin-top:2px">نمره ارزیابی کلی سیستم</div>
+        </div>
+      </div>
+      
+      <div style="text-align:l">
+        <div style="font-size:.78rem;color:var(--text-3)">ارزیابی وضعیت برنامه:</div>
+        <span class="badge badge-gold" style="font-size:1rem;padding:6px 16px;font-weight:800;margin-top:4px;display:inline-block">
+          <?= e($analysis['overall_label']) ?>
+        </span>
+      </div>
+    </div>
+    <p class="insight-summary"><?= e($analysis['summary']) ?></p>
+    <div class="insight-grid">
+      <?php foreach(['execution'=>'اجرای برنامه','consistency'=>'ثبات','tests'=>'تست‌زنی','study_quality'=>'کیفیت مطالعه','recovery'=>'خواب و انرژی','subject_balance'=>'تعادل درس‌ها','distraction_control'=>'کنترل حاشیه'] as $k=>$lbl): $v=(int)($analysis['scores'][$k]??0); ?>
+      <div class="insight-metric"><span><?= e($lbl) ?></span><b><?= fa_num($v) ?>٪</b><div class="progress"><span style="width:<?= min(100,$v) ?>%"></span></div></div>
+      <?php endforeach; ?>
+    </div>
+    <?php if($analysis['alerts']): ?><div class="insight-alerts"><?php foreach($analysis['alerts'] as $al): ?><div class="ia <?= e($al['level']) ?>"><b><?= e($al['title']) ?></b><span><?= e($al['text']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
+    <div class="insight-recs"><b>پیشنهادهای عملی</b><ul><?php foreach($analysis['recommendations'] as $rec): ?><li><?= e($rec) ?></li><?php endforeach; ?></ul></div>
+    <?php if(!empty($analysis['action_plan'])): ?><div class="insight-recs action"><b>نقشه اقدام کوتاه</b><ul><?php foreach($analysis['action_plan'] as $rec): ?><li><?= e($rec) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+    <?php if(!empty($analysis['method_notes'])): ?><div class="insight-method"><b><?= icon('book',16) ?> پشتوانه تحلیلی</b><?php foreach($analysis['method_notes'] as $note): ?><span><?= e($note) ?></span><?php endforeach; ?></div><?php endif; ?>
+  </div>
+</div>
+<?php endif; ?>
 
 <div class="stat-cards mb-4">
-  <div class="panel stat"><span class="icon-tile sage"><?= icon('check',15) ?></span><div><div class="v"><?= fa_num($snap['full']) ?></div><div class="k">کامل</div></div></div>
-  <div class="panel stat"><span class="icon-tile"><?= icon('circle',12) ?></span><div><div class="v"><?= fa_num($snap['partial']) ?></div><div class="k">ناقص</div></div></div>
-  <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a"><?= icon('x',24) ?></span><div><div class="v"><?= fa_num($snap['missed']) ?></div><div class="k">قرمز</div></div></div>
+  <div class="panel stat"><span class="icon-tile sage">✓</span><div><div class="v"><?= fa_num($snap['full']) ?></div><div class="k">کامل</div></div></div>
+  <div class="panel stat"><span class="icon-tile">●</span><div><div class="v"><?= fa_num($snap['partial']) ?></div><div class="k">ناقص</div></div></div>
+  <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a">×</span><div><div class="v"><?= fa_num($snap['missed']) ?></div><div class="k">قرمز</div></div></div>
   <div class="panel stat"><span class="icon-tile sage"><?= icon('clock',22) ?></span><div><div class="v"><?= fa_num($snap['study_hours']) ?></div><div class="k">ساعت مؤثر</div></div></div>
   <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)"><?= icon('check',20) ?></span><div><div class="v"><?= fa_num($snap['tests_done']) ?></div><div class="k">تست زده‌شده</div></div></div>
-  <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)"><?= icon('plus',24) ?></span><div><div class="v"><?= fa_num($snap['extra_tests']) ?></div><div class="k">تست اضافه</div></div></div>
+  <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)">+</span><div><div class="v"><?= fa_num($snap['extra_tests']) ?></div><div class="k">تست اضافه</div></div></div>
 </div>
 
 <div class="panel mb-4">
@@ -92,7 +133,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
   <?php if(empty($snap['by_subject'])): ?><div class="empty-state">داده‌ای برای این بازه نیست</div><?php else: ?>
   <div class="report-subjects">
     <?php foreach($snap['by_subject'] as $name=>$r): $pct=$r['tasks']?round($r['score']/$r['tasks']*100):0; ?>
-    <div class="report-subj"><b><?= e($name) ?></b><span><bdi><?= fa_num($pct) ?>٪</bdi> · <bdi><?= fa_num($r['tests']) ?></bdi> تست · <bdi><?= fa_num(round($r['minutes']/60,1)) ?></bdi> ساعت</span><div class="progress"><span style="width:<?= min(125,$pct) ?>%"></span></div></div>
+    <div class="report-subj"><b><?= e($name) ?></b><span><?= fa_num($pct) ?>٪ · <?= fa_num($r['tests']) ?> تست · <?= fa_num(round($r['minutes']/60,1)) ?> ساعت</span><div class="progress"><span style="width:<?= min(125,$pct) ?>%"></span></div></div>
     <?php endforeach; ?>
   </div>
   <?php endif; ?>
@@ -103,7 +144,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
   <?php if($isLocked): ?>
     <div class="alert alert-error" style="margin: 16px 0; background: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.2); color: #ea868f; padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px;">
       <?= icon('lock', 20) ?>
-      <span style="font-weight: bold; font-size: 13.5px;"><?= icon('alert-circle',16) ?> این گزارش قفل شده است! مهلت ثبت روزانه، هفتگی و ماهانه فقط تا ساعت ۲۴ ددلاین همان گزارش است.</span>
+      <span style="font-weight: bold; font-size: 13.5px;">⚠️ این گزارش قفل شده است! مهلت ثبت روزانه، هفتگی و ماهانه فقط تا ساعت ۲۴ ددلاین همان گزارش است.</span>
     </div>
   <?php elseif(!$canSubmitNow): ?>
     <div class="alert alert-info" style="margin: 16px 0; background: rgba(203,172,128,.1); border: 1px solid rgba(203,172,128,.22); color: var(--gold-light); padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px;">

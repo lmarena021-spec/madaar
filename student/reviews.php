@@ -94,7 +94,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
   </div>
 
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
-    <span class="icon-tile" style="background:rgba(217,178,95,0.15);color:var(--gold);width:48px;height:48px"><?= icon('repeat',24) ?></span>
+    <span class="icon-tile" style="background:rgba(217,178,95,0.15);color:var(--gold);width:48px;height:48px"><?= icon('sparkles',24) ?></span>
     <div>
       <div class="v" style="font-size:1.8rem;font-weight:900"><?= fa_num($retrievalScore) ?>٪</div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:700">شاخص موفقیت بازیابی</div>
@@ -154,12 +154,12 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
         </span>
       </div>
 
-      <h3 style="font-size:1.25rem;font-weight:900;color:var(--text-1);margin-bottom:12px;line-height:1.7;word-break:break-word;overflow-wrap:break-word;white-space:normal"><?= e($r['topic_title']) ?></h3>
+      <h3 style="font-size:1.2۵rem;font-weight:900;color:var(--text-1);margin-bottom:12px;line-height:1.7;word-break:break-word;overflow-wrap:break-word;white-space:normal"><?= e($r['topic_title']) ?></h3>
       
       <div class="muted mt-auto" style="font-size:.88rem;line-height:1.7;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <?php if($r['profile_label']): ?>
           <span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-1);padding:4px 10px;border-radius:6px;font-weight:700">
-            <?= icon('repeat',14) ?> <?= e($r['profile_label']) ?>
+            <?= icon('sparkles',14) ?> <?= e($r['profile_label']) ?>
           </span>
         <?php endif; ?>
         
@@ -178,7 +178,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
         <span class="muted" style="font-weight:700">موعد: <b style="color:var(--text-1)"><?= jalali_date($r['due_date']) ?></b></span>
         <?php if($late > 0): ?>
           <span style="color:var(--danger);font-weight:900;background:rgba(217,116,116,0.15);padding:4px 10px;border-radius:6px">
-            <?= icon('alert-circle',16) ?> <?= fa_num($late) ?> روز تأخیر
+            ⚠️ <?= fa_num($late) ?> روز تأخیر
           </span>
         <?php endif; ?>
       </div>
@@ -208,24 +208,24 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
   </div>
   
   <?php if($scope==='due'): ?>
-    <h3 id="esTitle" style="font-size:1.4rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">همه‌چیز مرتب است؛ هیچ مروری برای امروز عقب نمانده</h3>
-    <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.95rem;line-height:1.6">
+    <h3 id="esTitle" style="font-size:1.4۵rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">همه‌چیز مرتب است! هیچ مروری برای امروز عقب نمانده 🎉</h3>
+    <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.9۵rem;line-height:1.6">
       به‌محض اینکه تسک‌های خواندنی یا کتاب درسی برنامه‌ات را کامل کنی، موتور هوشمند بازیابی فاصله‌دار، زمان‌های بعدی مرور را بر اساس منحنی فراموشی در این بخش برایت چیده و یادآوری می‌کند.
     </p>
     <a href="<?= url('student/plan.php') ?>" class="btn btn-gold btn-lg text-c" style="display:inline-flex;align-items:center;gap:10px;padding:14px 32px;font-weight:900;font-size:1.05rem">
       <?= icon('calendar',20) ?> رفتن به برنامه‌ی هفتگی و اجرای تسک‌ها
     </a>
   <?php elseif($scope==='upcoming'): ?>
-    <h3 id="esTitle" style="font-size:1.4rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هیچ مرور فاصله‌داری برای روزهای آینده زمان‌بندی نشده است</h3>
-    <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.95rem;line-height:1.6">
+    <h3 id="esTitle" style="font-size:1.4۵rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هیچ مرور فاصله‌داری برای روزهای آینده زمان‌بندی نشده است 📅</h3>
+    <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.9۵rem;line-height:1.6">
       هنگامی که مباحث جدیدی را مطالعه و کامل کنی، فواصل بعدی مرور (مانند ۳ روز، ۷ روز یا ۱۶ روز بعد) بر اساس ماهیت هر درس در این بخش قرار می‌گیرند.
     </p>
     <a href="<?= url('student/plan.php') ?>" class="btn btn-sage btn-lg text-c" style="display:inline-flex;align-items:center;gap:10px;padding:14px 32px;font-weight:900;font-size:1.05rem">
       <?= icon('book',20) ?> شروع مطالعه‌ی مطالب جدید
     </a>
   <?php else: ?>
-    <h3 id="esTitle" style="font-size:1.4rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هنوز هیچ آیتم مروری را به پایان نرسانده‌ای <?= icon('repeat',16) ?></h3>
-    <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.95rem;line-height:1.6">
+    <h3 id="esTitle" style="font-size:1.4۵rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هنوز هیچ آیتم مروری را به پایان نرسانده‌ای ✨</h3>
+    <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.9۵rem;line-height:1.6">
       تمامی مرورهــایی که از تب «موعد امروز» انجام داده و تایید می‌کنی، در این تب ذخیره و بایگانی می‌شوند تا بتوانی روند تثبیت مطالب را بررسی کنی.
     </p>
     <a href="?scope=due" class="btn btn-gold btn-lg text-c" style="display:inline-flex;align-items:center;gap:10px;padding:14px 32px;font-weight:900;font-size:1.05rem">
@@ -271,7 +271,7 @@ function runFilterAndSearch() {
     if (emptyState) {
       emptyState.classList.remove('hidden');
       if (currentSubjFilter !== 'all' || query) {
-        if (esTitle) esTitle.textContent = `هیچ مروری با فیلتر «${currentSubjFilter !== 'all' ? currentSubjFilter : query}» یافت نشد <?= icon('search',16) ?>`;
+        if (esTitle) esTitle.textContent = `هیچ مروری با فیلتر «${currentSubjFilter !== 'all' ? currentSubjFilter : query}» یافت نشد 🔍`;
         if (esDesc) esDesc.textContent = 'می‌توانی فیلتر درس را روی «همه درس‌ها» بگذاری یا متن جستجو را پاک کنی.';
       }
     }

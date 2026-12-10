@@ -391,8 +391,8 @@ function sms_build_meeting_message(string $title, string $date, ?string $time, s
 
     return "با سلام و احترام،\n\n"
          . "{$typeLabel} شما در سامانه مَدار تنظیم شد.\n\n"
-         . "<?= icon('calendar',16) ?> تاریخ: {$persianDate}\n"
-         . "<?= icon('clock',16) ?> ساعت: {$persianTime}\n\n"
+         . "📅 تاریخ: {$persianDate}\n"
+         . "🕐 ساعت: {$persianTime}\n\n"
          . "لطفاً پنل کاربری خود را در مَدار بررسی فرمایید.\n\n"
          . "madaar-edu.ir";
 }

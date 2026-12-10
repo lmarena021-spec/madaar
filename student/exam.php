@@ -69,7 +69,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
       <a href="<?= url('student/exams.php') ?>" class="btn btn-ghost btn-sm flex gap-1" style="color:var(--text-2);align-items:center"><?= icon('arrow-right',16) ?> خروج</a>
       <a href="<?= url('student/exam_pdf.php?id=' . $examId) ?>" target="_blank" class="btn btn-ghost btn-sm flex gap-1" style="border-color:var(--sage); color:var(--sage-light); font-weight:bold; align-items:center" title="دریافت یا نمایش PDF سوالات"><?= icon('clipboard',16) ?> <span>PDF</span></a>
       <div class="eb-title" style="font-size:1.2rem;font-weight:900;color:var(--gold-light)"><?= e($exam['title']) ?></div>
-      <div class="eb-sub badge badge-sage"><span id="answeredCount" style="font-weight:900">۰</span> / <bdi><?= fa_num($totalQ) ?></bdi> پاسخ‌داده</div>
+      <div class="eb-sub badge badge-sage"><span id="answeredCount" style="font-weight:900">۰</span> / <?= fa_num($totalQ) ?> پاسخ‌داده</div>
     </div>
     
     <div class="flex gap-3" style="align-items:center">
@@ -128,7 +128,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
         </div>
         
         <div class="booklet-scroll-area <?= $firstSheet['type']==='pdf'?'pdf-mode':'' ?>" id="bookletScrollArea" data-type="<?= e($firstSheet['type']) ?>" style="flex:1;overflow:hidden;padding:24px;background:#060a08;position:relative;cursor:grab;user-select:none;display:flex;align-items:center;justify-content:center">
-          <img loading="lazy" decoding="async" id="bookletImg" class="<?= $firstSheet['type']==='pdf'?'hidden':'' ?>" src="<?= $firstSheet['type']==='image' ? e($firstSheet['url']) : '' ?>" alt="Exam Booklet Sheet" style="max-width:none;max-height:none;transition:transform 0.08s ease;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,0.8);position:absolute;transform:translate(0px, 0px) scale(1)">
+          <img id="bookletImg" class="<?= $firstSheet['type']==='pdf'?'hidden':'' ?>" src="<?= $firstSheet['type']==='image' ? e($firstSheet['url']) : '' ?>" alt="Exam Booklet Sheet" style="max-width:none;max-height:none;transition:transform 0.08s ease;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,0.8);position:absolute;transform:translate(0px, 0px) scale(1)">
           <div id="bookletPdf" class="booklet-pdf-canvas-wrap <?= $firstSheet['type']==='pdf'?'':'hidden' ?>" data-src="<?= $firstSheet['type']==='pdf' ? e($firstSheet['url']) : '' ?>">
             <canvas id="bookletPdfCanvas"></canvas>
             <iframe id="bookletNativePdf" class="booklet-native-pdf hidden" title="نمایش سازگار PDF" loading="lazy" scrolling="auto" referrerpolicy="same-origin"></iframe>
@@ -166,7 +166,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
           ?>
             <div class="bubble-row-item<?= $isCancelled ? ' cancelled-question' : '' ?>" data-q="<?= (int)$q['id'] ?>" data-gnum="<?= $qi+1 ?>" data-cancelled="<?= $isCancelled ? '1':'0' ?>" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:10px 20px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 4px 12px rgba(0,0,0,0.1);position:relative;<?= $isCancelled?'flex-wrap:wrap':'' ?>"> 
               <?php if($isCancelled): ?>
-              <div class="cancelled-question-label" style="width:100%"><?= icon('x',15) ?> این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
+              <div class="cancelled-question-label" style="width:100%">✕ این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
               <?php endif; ?>
               
               <div class="flex gap-3" style="align-items:center">
@@ -218,9 +218,9 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
             <button class="eq-flag <?= $fl?'on':'' ?>" data-flag data-tip="علامت برای مرور" <?= !empty($q['is_cancelled'])?'disabled':'' ?>><?= icon('flag',16) ?></button>
           </div>
           <?php if(!empty($q['is_cancelled'])): ?>
-          <div class="cancelled-question-label" style="margin-bottom:12px"><?= icon('x',15) ?> این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
+          <div class="cancelled-question-label" style="margin-bottom:12px">✕ این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
           <?php endif; ?>
-          <?php if($q['q_image']):?><div class="eq-image"><img loading="lazy" decoding="async" src="<?= url($q['q_image']) ?>" alt="" loading="lazy"></div><?php endif;?>
+          <?php if($q['q_image']):?><div class="eq-image"><img src="<?= url($q['q_image']) ?>" alt="" loading="lazy"></div><?php endif;?>
           <div class="eq-text"><?= nl2br(e($q['q_text'] ?: '—')) ?></div>
           <div class="eq-options">
             <?php for($o=1;$o<=4;$o++): if($q['opt'.$o]===null || $q['opt'.$o]==='') continue; ?>
@@ -270,7 +270,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
 <div id="examOnboardingTourOverlay" class="exam-tour-overlay hidden" aria-modal="true" role="dialog">
   <div class="exam-tour-card panel">
     <div class="exam-tour-top">
-      <span class="badge badge-gold"><?= icon('clipboard',16) ?> راهنمای آزمون</span>
+      <span class="badge badge-gold"><?= icon('sparkles',16) ?> راهنمای آزمون</span>
       <button type="button" class="btn btn-ghost btn-sm skip-tour-btn" id="skipTourBtn" title="بستن راهنما">×</button>
     </div>
     <div class="tour-content">
@@ -295,7 +295,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
       <h3 style="font-size:1.3rem;font-weight:900;color:var(--text-1);display:flex;align-items:center;gap:10px"><?= icon('check-circle',22) ?> ثبت نهایی و پایان آزمون</h3>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
     </div>
-    <p class="muted" style="margin-bottom:18px;font-size:.95rem;line-height:1.6">آیا از ثبت نهایی پاسخ‌برگ خود مطمئن هستید؟ پس از ثبت، خروجی‌های تحلیلی و ترازسنج کنکور آماده می‌شوند.</p>
+    <p class="muted" style="margin-bottom:18px;font-size:.9۵rem;line-height:1.6">آیا از ثبت نهایی پاسخ‌برگ خود مطمئن هستید؟ پس از ثبت، خروجی‌های تحلیلی و ترازسنج کنکور آماده می‌شوند.</p>
     
     <div class="submit-summary between" style="background:var(--surface-2);padding:16px 24px;border-radius:12px;border:1px solid var(--border-soft)">
       <div class="ss-item text-c"><span class="v" id="ssAnswered" style="font-size:1.6rem;font-weight:900;color:var(--sage)">۰</span><div class="k muted mt-1" style="font-size:.8rem;font-weight:bold">پاسخ‌داده</div></div>
