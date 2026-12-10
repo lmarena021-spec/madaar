@@ -39,7 +39,7 @@ panel_start('برنامه من', $plan ? (jalali_date($weekStart) . ' تا ' . j
 </div>
 
 <?php if (!$plan): ?>
-  <div class="panel"><div class="empty-state"><div class="es-ico"><?= icon('calendar',34) ?></div><p>برای این هفته برنامه‌ای منتشر نشده</p><p class="muted" style="font-size:.85rem">مشاورت به‌زودی برنامه‌ات را آماده می‌کند 🌱</p></div></div>
+  <div class="panel"><div class="empty-state"><div class="es-ico"><?= icon('calendar',34) ?></div><p>برای این هفته برنامه‌ای منتشر نشده</p><p class="muted" style="font-size:.85rem">مشاورت به‌زودی برنامه‌ات را آماده می‌کند</p></div></div>
 <?php else: ?>
 
 <!-- day tabs -->

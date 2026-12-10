@@ -224,7 +224,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
       <?= icon('book',20) ?> شروع مطالعه‌ی مطالب جدید
     </a>
   <?php else: ?>
-    <h3 id="esTitle" style="font-size:1.4۵rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هنوز هیچ آیتم مروری را به پایان نرسانده‌ای ✨</h3>
+    <h3 id="esTitle" style="font-size:1.4۵rem;font-weight:900;margin-bottom:12px;color:var(--text-1)">هنوز هیچ آیتم مروری را به پایان نرسانده‌ای</h3>
     <p id="esDesc" class="muted" style="max-width:520px;margin:0 auto 28px;font-size:.9۵rem;line-height:1.6">
       تمامی مرورهــایی که از تب «موعد امروز» انجام داده و تایید می‌کنی، در این تب ذخیره و بایگانی می‌شوند تا بتوانی روند تثبیت مطالب را بررسی کنی.
     </p>

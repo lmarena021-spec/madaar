@@ -57,15 +57,15 @@ $smartAdvice = [];
 if ($total === 0) {
     $smartAdvice = ['title'=>'داده جهت ارزیابی کافی نیست','text'=>'آزمون فاقد پاسخ‌برگ یا سوال ثبت‌شده است.','class'=>'info'];
 } elseif ($wrong === 0 && $correct > 0) {
-    $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی! 🏆','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
+    $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی!','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
 } elseif ($konkurPct >= $actualAvgPct && $precision >= 75) {
-    $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین 🌟','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
+    $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
 } elseif ($wrong > $correct) {
-    $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط! ⚠️','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
+    $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط!','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
 } elseif ($blank > $total * 0.5) {
-    $smartAdvice = ['title'=>'نیاز به ارتقاء سرعت و حل تست‌های آموزشی بیشتر ⚡','text'=>'شما به بیش از نیمی از سوالات آزمون پاسخ نداده‌اید. هرچند از نمره منفی جلوگیری شده، اما برای کسب نمرات برتر باید سرعت انتقال و تسلط خود را افزایش دهید.','class'=>'warn'];
+    $smartAdvice = ['title'=>'نیاز به ارتقاء سرعت و حل تست‌های آموزشی بیشتر','text'=>'شما به بیش از نیمی از سوالات آزمون پاسخ نداده‌اید. هرچند از نمره منفی جلوگیری شده، اما برای کسب نمرات برتر باید سرعت انتقال و تسلط خود را افزایش دهید.','class'=>'warn'];
 } else {
-    $smartAdvice = ['title'=>'نیازمند بازنگری در شیوه مطالعه و مدیریت زمان ⚠️','text'=>'پیشنهاد فوری: خطاهای خود را ریشه‌یابی کرده و قبل از شرکت در آزمون بعدی، حداقل ۳۰ تست آموزشی با تحلیل تک‌به‌تک انجام دهید.','class'=>'warn'];
+    $smartAdvice = ['title'=>'نیازمند بازنگری در شیوه مطالعه و مدیریت زمان','text'=>'پیشنهاد فوری: خطاهای خود را ریشه‌یابی کرده و قبل از شرکت در آزمون بعدی، حداقل ۳۰ تست آموزشی با تحلیل تک‌به‌تک انجام دهید.','class'=>'warn'];
 }
 
 // استخراج آسیب‌شناسی‌های ثبت‌شده از دیتابیس
@@ -276,7 +276,7 @@ function printSolution() {
 
 <div class="screen-actions">
   <button class="btn flex items-center gap-2" onclick="printSolution()">
-    <span>🖨️ چاپ / ذخیره PDF کارنامه واقعی و پاسخنامه کلیدی</span>
+    <span>چاپ / ذخیره PDF کارنامه واقعی و پاسخنامه کلیدی</span>
   </button>
   <a class="btn ghost" href="<?= url('student/exam_result.php?attempt=' . $att['id']) ?>">بازگشت به کارنامه آنلاین</a>
   <span class="hint">قالب آماری واقعی مَدار · طراحی‌شده جهت پرینت سریع، تمیز و اقتصادی</span>
@@ -325,19 +325,19 @@ function printSolution() {
     <!-- ماتریس عملکرد خام -->
     <div class="stats-matrix">
       <div class="stat-box">
-        <span class="k">پاسخ صحیح ✓</span>
+        <span class="k">پاسخ صحیح</span>
         <b class="v green"><?= fa_num($correct) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">پاسخ غلط ✗ (منفی)</span>
+        <span class="k">پاسخ غلط (منفی)</span>
         <b class="v red"><?= fa_num($wrong) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">بی‌پاسخ ⚪ (نزده)</span>
+        <span class="k">بی‌پاسخ  (نزده)</span>
         <b class="v slate"><?= fa_num($blank) ?></b>
       </div>
       <div class="stat-box">
-        <span class="k">ضریب دقت 🎯</span>
+        <span class="k">ضریب دقت </span>
         <b class="v gold"><?= fa_num($precision) ?>٪</b>
       </div>
     </div>
@@ -369,7 +369,7 @@ function printSolution() {
     <div class="answer-key-tables-container" style="margin-top: 14mm;">
       <?php if (!$showAnswers): ?>
         <div class="card text-center py-12">
-          <div style="font-size: 36px; color: var(--danger); margin-bottom: 12px;">🔒</div>
+          <div style="font-size: 36px; color: var(--danger); margin-bottom: 12px;"></div>
           <h3 style="font-size: 20px; color: var(--dark); margin-bottom: 6px;">پاسخنامه کلیدی قفل است</h3>
           <p style="font-size: 14px; color: var(--muted); margin: 0;">دسترسی به پاسخنامه‌ی این آزمون توسط مشاور (دکتر سجاد صیادی) غیرفعال شده است.</p>
         </div>
@@ -385,7 +385,7 @@ function printSolution() {
               <div class="lesson-stats">
                 <span class="green">✓ صحیح: <?= fa_num($secInfo['correct']) ?></span>
                 <span class="red">✗ غلط: <?= fa_num($secInfo['wrong']) ?></span>
-                <span style="background:#e8ece9; color:var(--dark)">⚪ نزده: <?= fa_num($secInfo['blank']) ?></span>
+                <span style="background:#e8ece9; color:var(--dark)"> نزده: <?= fa_num($secInfo['blank']) ?></span>
                 <span class="gold font-mono">درصد: <?= fa_num($secInfo['percent']) ?>٪</span>
               </div>
             </div>
@@ -407,7 +407,7 @@ function printSolution() {
                   $stLabel = match($st) {
                       'correct' => '✓ صحیح',
                       'wrong'   => '✗ غلط',
-                      default   => '⚪ نزده'
+                      default   => ' نزده'
                   };
               ?>
                 <div class="key-cell <?= $stClass ?>">

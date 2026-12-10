@@ -237,7 +237,7 @@ function printBooklet() {
 
 <div class="screen-actions">
   <button class="btn flex items-center gap-2" onclick="printBooklet()">
-    <span>🖨️ چاپ / ذخیره PDF دفترچه سوالات</span>
+    <span>چاپ / ذخیره PDF دفترچه سوالات</span>
   </button>
   <a class="btn ghost" href="<?= url('student/exams.php') ?>">بازگشت به لیست آزمون‌ها</a>
   <span class="hint">قالب اختصاصی و برداری مَدار · طراحی‌شده با سیستم صفحه‌بندی پیشرفته</span>
