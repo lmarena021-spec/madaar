@@ -51,11 +51,11 @@
 
 /* ---- stat cards ---- */
 .stat-cards { display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:24px; align-items:stretch; }
-.stat { display:flex; align-items:stretch; gap:14px; height:100%; }
-.stat .icon-tile { width:52px; height:52px; border-radius:15px; align-self:center; }
-.stat .v { font-size:1.7rem; font-weight:800; line-height:1.1; align-self:center; }
-.stat .k { font-size:.84rem; color:var(--text-3); align-self:center; }
-.stat .trend { font-size:.74rem; font-weight:700; margin-top:2px; align-self:center; }
+.stat { display:flex; flex-direction:column; justify-content:flex-start; align-items:flex-start; height:100%; }
+.stat > .v { margin-top: 18px; }
+.stat > .trend + .v { margin-top: 0; }
+.stat .icon-tile { width:52px; height:52px; border-radius:15px; }
+.stat .k { font-size:.84rem; color:var(--text-3); margin-top:4px; }
 .trend.up { color: var(--success); } .trend.down { color: var(--danger); }
 
 /* ---- panel grid ---- */
