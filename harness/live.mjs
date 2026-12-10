@@ -67,7 +67,18 @@ mirror(ROOT, MIRROR);
     'function verify_csrf(): bool\n{',
     "function verify_csrf(): bool\n{\n    if (getenv('MADAR_DEV_FIXED_CSRF')) return true;   // فقط محیط تست"
   );
-  if (patched !== a) await writeFile(ap, patched);
+  // کوکی در iframe پیش‌نمایش:
+  // پیش‌نمایش Arena داخل iframe با دامنهٔ متفاوت باز می‌شود. مرورگرها
+  // کوکی SameSite=Lax را در چنین iframe‌ای ذخیره نمی‌کنند، پس نشست
+  // ورود گم می‌شود و کاربر دوباره به صفحهٔ لاگین برمی‌گردد.
+  // SameSite=None لازم است، ولی مرورگر آن را فقط با Secure می‌پذیرد.
+  // پس هر دو را به همان $secure خود اپ گره می‌زنیم:
+  //   https (پیش‌نمایش) → SameSite=None + Secure  ← در iframe کار می‌کند
+  //   http  (تست محلی)  → SameSite=Lax  بدون Secure
+  const cookieFixed = patched
+    .split("'samesite' => 'Lax'").join("'samesite' => $secure ? 'None' : 'Lax'");
+  await writeFile(ap, cookieFixed);
+  console.log('[live] کوکی: https→None+Secure · http→Lax');
 }
 
 // db.php شیم‌شده (تنها فایلی که symlink نیست)
@@ -129,6 +140,13 @@ function refreshPhp() {
 const server = createServer(async (req, res) => {
   const u = new URL(req.url, `http://localhost:${PORT}/`);
   const rel = u.pathname === '/' ? '/index.php' : u.pathname;
+  const t0 = Date.now();
+  const hasCookie = /MADAR_SESS=/.test(String(req.headers.cookie || ''));
+  res.on('finish', () => {
+    if (rel.endsWith('.php')) {
+      console.log(`[${res.statusCode}] ${req.method} ${rel} ${hasCookie ? 'cookie✓' : 'cookie✗'} ${Date.now()-t0}ms`);
+    }
+  });
   const fp = join(MIRROR, normalize(decodeURIComponent(rel)).replace(/^(\.\.(\/|\\|$))+/, ''));
 
   try {
@@ -156,9 +174,11 @@ $_SERVER["SCRIPT_NAME"]=${JSON.stringify(rel)};
 $_SERVER["PHP_SELF"]=${JSON.stringify(rel)};
 $_SERVER["QUERY_STRING"]=${JSON.stringify(u.search.replace(/^\?/,''))};
 $_SERVER["REQUEST_METHOD"]=${JSON.stringify(req.method)};
-$_SERVER["HTTP_HOST"]="localhost:${PORT}";
-$_SERVER["SERVER_PORT"]="${PORT}";
-$_SERVER["HTTPS"]="off";
+$_SERVER["HTTP_HOST"]=${JSON.stringify(String(req.headers["x-forwarded-host"] || req.headers.host || ("localhost:"+PORT)))};
+$_SERVER["HTTP_X_FORWARDED_PROTO"]=${JSON.stringify(String(req.headers["x-forwarded-proto"] || "http"))};
+if ($_SERVER["HTTP_X_FORWARDED_PROTO"] === "https") { $_SERVER["HTTPS"]="on"; }
+$_SERVER["SERVER_PORT"]=${JSON.stringify(String(req.headers["x-forwarded-port"] || String(PORT)))};
+if ($_SERVER["HTTP_X_FORWARDED_PROTO"] !== "https") { $_SERVER["HTTPS"]="off"; }
 $_SERVER["SCRIPT_FILENAME"]=${JSON.stringify(fp)};
 $_SERVER["HTTP_USER_AGENT"]=${JSON.stringify(String(req.headers['user-agent']||''))};
 $_SERVER["HTTP_COOKIE"]=${JSON.stringify(String(req.headers['cookie']||''))};
