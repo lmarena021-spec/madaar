@@ -169,10 +169,6 @@ $dry   = ($action === 'update' && isset($_POST['dry']));
 
 if ($action === 'update') {
     try {
-        if ($token === '') {
-            throw new RuntimeException('توکن خالی است. اول ذخیره‌اش کن.');
-        }
-
         // ۱) آخرین کامیت
         $r = gh("https://api.github.com/repos/$repo/commits/" . rawurlencode($branch), $token);
         if ($r['code'] !== 200) {
@@ -315,14 +311,19 @@ if ($action === 'update') {
     </div>
   <?php endif ?>
 
-  <?php if ($token === ''): ?>
+  <?php if ($token === '' && !isset($_GET['token'])): ?>
     <div class="card">
-      <b>۱. توکن گیت‌هاب</b>
+      <b>آماده است</b>
       <div class="hint">
-        چون ریپو <b>خصوصی</b> است، بدون توکن نمی‌شود دانلود کرد.
-        <a href="https://github.com/settings/tokens/new?scopes=repo&description=Madar+Updater"
-           target="_blank" rel="noopener">ساخت توکن →</a>
-        (فقط تیک <code>repo</code> کافی است)
+        ریپو عمومی است، پس <b>هیچ توکنی لازم نیست</b>.
+        پایین «به‌روزرسانی» را بزن.
+      </div>
+    </div>
+  <?php elseif ($token === ''): ?>
+    <div class="card">
+      <b>توکن (اختیاری)</b>
+      <div class="hint">
+        فقط اگر ریپو خصوصی شد یا به محدودیت نرخ گیت‌هاب خوردی لازم است.
       </div>
       <div style="height:14px"></div>
       <form method="post">
@@ -342,7 +343,8 @@ if ($action === 'update') {
         در گیت نیست. اگر این فایل را پاک کنی، دوباره همین فرم می‌آید.
       </div>
     </div>
-  <?php else: ?>
+  <?php endif ?>
+  <?php if ($token !== '' || !isset($_GET['token'])): ?>
     <div class="card">
       <b>به‌روزرسانی</b>
       <div class="hint">
@@ -362,7 +364,11 @@ if ($action === 'update') {
         <button class="btn main">به‌روزرسانی کن</button>
       </form>
       <div class="hint" style="margin-top:16px">
-        <a href="?reset=1" onclick="return confirm('توکن پاک شود؟')">تغییر یا پاک کردن توکن</a>
+        <?php if ($token !== ''): ?>
+          <a href="?reset=1" onclick="return confirm('توکن پاک شود؟')">پاک کردن توکن</a>
+        <?php else: ?>
+          <a href="?token=1">افزودن توکن (اختیاری)</a>
+        <?php endif ?>
       </div>
     </div>
   <?php endif ?>
