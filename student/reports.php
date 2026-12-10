@@ -46,11 +46,11 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
 <div class="between wrap gap-3 mb-6" style="background:var(--surface-1); padding:16px 24px; border-radius:var(--r-md); border:1px solid var(--border);">
   <div class="flex items-center gap-3">
     <?= icon('chart', 20, 'text-gold', 'inherit') ?>
-    <b style="font-size: 1.05rem; color: var(--text);">خروجی چاپی عملکرد و تحلیل هوشمند مَدار:</b>
+    <b style="font-size: 1.05rem; color: var(--text);">خروجی چاپی این گزارش:</b>
   </div>
   <div class="flex items-center gap-3 wrap">
     <a href="<?= url('admin/student_report_pdf.php?student=' . $u['id'] . '&type=' . $type) ?>" target="_blank" class="btn btn-gold flex items-center gap-2 shadow-lg" style="font-weight: 900;">
-      <?= icon('pie', 18) ?> <span>دریافت PDF گزارش پیشرفته و تحلیل مَدار</span>
+      <?= icon('pie', 18) ?> <span>دریافت PDF گزارش پیشرفته</span>
     </a>
   </div>
 </div>

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/online_sessions.php';
 require_once __DIR__ . '/../includes/panel_layout.php';
 
+online_sessions_page_guard();
 boot_session();
 require_role('student');
 $u = current_user();

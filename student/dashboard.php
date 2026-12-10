@@ -46,6 +46,7 @@ require_once __DIR__ . '/../includes/online_sessions.php';
 online_sessions_schema_ready();
 $liveOnlineSessions = [];
 try {
+    if (ONLINE_SESSIONS_RETIRED) throw new RuntimeException('online sessions retired');
     $stmt = db()->prepare('SELECT s.*, u.full_name advisor_name FROM online_sessions s
         JOIN session_participants p ON p.session_id=s.id AND p.student_id=?
         JOIN users u ON u.id=s.advisor_id

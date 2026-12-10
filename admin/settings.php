@@ -285,6 +285,8 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
       <?= icon('sparkles',20) ?> ب) فرماندهی ماژول‌های هوشمند، ماتریس آزمون‌ها و گیمیفیکیشن (Enterprise Modules)
     </h4>
 
+    <?php /* امکانات تحلیل هوشمند بازنشسته شده‌اند (retired_features). برای برگرداندن، این بلوک را از حالت if خارج کنید. */ ?>
+    <?php if (false): ?>
     <div class="panel mb-4" style="background:linear-gradient(135deg,rgba(203,172,128,.10),rgba(107,136,114,.06));border:1px solid rgba(203,172,128,.26);padding:18px;border-radius:16px">
       <h4 style="color:var(--gold-light);font-weight:1000;margin-bottom:12px"><?= icon('sparkles',18) ?> تحلیل‌های هوشمند مَدار <span class="badge badge-gold">Beta</span></h4>
       <div class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
@@ -292,6 +294,7 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
         <label class="panel between flex" style="align-items:center;background:var(--surface-1);border:1px solid var(--border-soft);padding:14px;border-radius:12px"><span><b>تحلیل آزمون آزمایشی/کنکور <span class="badge badge-gold">بتا</span></b><br><small class="muted">تحلیل آزمون‌های قلمچی، سنجش، ماز و...</small></span><span class="switch"><input type="checkbox" name="mock_analysis_enabled" value="1" <?= ($pset['mock_analysis_enabled']??'1')==='1'?'checked':'' ?>><span class="slider"></span></span></label>
       </div>
     </div>
+    <?php endif; ?>
 
     <div class="enterprise-modules-grid grid gap-3 mb-4" style="grid-template-columns:repeat(auto-fit, minmax(280px, 1fr))">
       

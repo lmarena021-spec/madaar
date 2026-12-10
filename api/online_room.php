@@ -15,6 +15,7 @@ ini_set('log_errors', '1');
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/online_sessions.php';
 require_once __DIR__ . '/../includes/helpers.php';
+online_sessions_page_guard();
 
 // شروع session
 if (session_status() !== PHP_SESSION_ACTIVE) {

@@ -248,7 +248,21 @@ function suggest_task_defaults(int $advisorId, ?int $unitIndex = null, ?int $sub
 }
 
 
+/**
+ * امکاناتی که بازنشسته شده‌اند و برای هیچ مشاوری روشن نمی‌شوند.
+ * کد و فایل‌ها دست‌نخورده می‌مانند تا برگرداندنشان ساده باشد:
+ * فقط کلید را از این لیست بردارید.
+ */
+function retired_features(): array
+{
+    return [
+        'insight_enabled',        // تحلیل هوشمند گزارش پیشرفته (بتا)
+        'mock_analysis_enabled',  // تحلیل هوشمند آزمون آزمایشی/کنکور (بتا)
+    ];
+}
+
 function advisor_feature_enabled(int $advisorId, string $key): bool {
+    if (in_array($key, retired_features(), true)) return false;
     $cfg = advisor_settings($advisorId);
     return ($cfg[$key] ?? '1') === '1';
 }

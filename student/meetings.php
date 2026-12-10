@@ -37,6 +37,7 @@ panel_start('جلسات مشاوره من', 'برنامه جلسات همفکر�
 // نمایش کلاس‌های آنلاین LIVE و زمان‌بندی‌شده
 require_once __DIR__ . '/../includes/online_sessions.php';
 try {
+    if (ONLINE_SESSIONS_RETIRED) throw new RuntimeException('online sessions retired');
     online_sessions_schema_ready();
     $onlineSessions = online_sessions_for_student((int)$u['id']);
     $liveOnline = array_values(array_filter($onlineSessions, fn($s) => ($s['status'] ?? '') === 'live'));

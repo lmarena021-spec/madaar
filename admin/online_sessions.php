@@ -5,6 +5,7 @@ require_once __DIR__ . '/../includes/online_sessions.php';
 require_once __DIR__ . '/../includes/panel_layout.php';
 require_once __DIR__ . '/../includes/log.php';
 
+online_sessions_page_guard();
 boot_session();
 require_role('advisor', 'admin');
 $u = current_user();

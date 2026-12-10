@@ -102,6 +102,7 @@ try {
 // بنر کلاس‌های آنلاین LIVE یا زمان‌بندی‌شده امروز
 require_once __DIR__ . '/../includes/online_sessions.php';
 try {
+    if (ONLINE_SESSIONS_RETIRED) throw new RuntimeException('online sessions retired');
     online_sessions_schema_ready();
     $liveClasses = online_sessions_for_advisor((int)$u['id']);
     $liveNow = array_filter($liveClasses, fn($s) => ($s['status'] ?? '') === 'live');

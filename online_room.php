@@ -13,6 +13,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/online_sessions.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/icons.php';
+online_sessions_page_guard();
 
 boot_session();
 

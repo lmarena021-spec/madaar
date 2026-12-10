@@ -10,6 +10,7 @@ header("Permissions-Policy: camera=(self \"https://meet.jit.si\"), microphone=(s
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/online_sessions.php';
 require_once __DIR__ . '/../includes/helpers.php';
+online_sessions_page_guard();
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     boot_session();

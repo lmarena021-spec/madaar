@@ -6,6 +6,31 @@ require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/helpers.php';
 
 /**
+ * جلسات آنلاین بازنشسته شده است (فقط نقاط ورود بسته می‌شوند).
+ * تابع‌ها و جدول‌ها دست‌نخورده می‌مانند تا داشبورد و صفحهٔ جلسات
+ * که همین هسته را می‌خوانند سالم بمانند. بازگرداندن = true به false.
+ */
+if (!defined('ONLINE_SESSIONS_RETIRED')) {
+    define('ONLINE_SESSIONS_RETIRED', true);
+}
+
+/** گاردِ نقاط ورود: صفحه/API جلسات آنلاین را کامل می‌بندد. */
+if (!function_exists('online_sessions_page_guard')) {
+    function online_sessions_page_guard(): void {
+        if (!ONLINE_SESSIONS_RETIRED) return;
+        http_response_code(404);
+        if (!headers_sent()) header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+           . '<title>یافت نشد · مَدار</title></head><body style="font-family:Tahoma,sans-serif;'
+           . 'background:#0c1512;color:#eef2ee;display:grid;place-items:center;height:100vh;margin:0">'
+           . '<div style="text-align:center"><h1 style="font-size:1.4rem">این بخش در دسترس نیست</h1>'
+           . '<p style="color:#7f8d86"><a href="/" style="color:#cbac80">بازگشت به خانه</a></p></div>'
+           . '</body></html>';
+        exit;
+    }
+}
+
+/**
  * ساخت جداول جلسات آنلاین - هر جدول مستقل
  * اگر یکی fail بشه، بقیه همچنان امتحان می‌شوند
  */
