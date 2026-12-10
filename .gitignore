@@ -22,3 +22,7 @@ Thumbs.db
 
 # اجرا محلی (node_modules سنگین است)
 local/node_modules/
+
+# تنظیمات محلی به‌روزرسان (توکن — هرگز کامیت نشود)
+local-update.json
+_backup/
