@@ -19,3 +19,6 @@ config/local.php
 *.log
 .DS_Store
 Thumbs.db
+
+# اجرا محلی (node_modules سنگین است)
+local/node_modules/

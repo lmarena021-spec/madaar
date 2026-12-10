@@ -1,0 +1,17 @@
+{
+  "name": "madar-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "اجرای محلی مَدار — فقط Node، بدون XAMPP",
+  "scripts": {
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "@php-wasm/node": "^3.1.68",
+    "@php-wasm/universal": "^3.1.68"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
