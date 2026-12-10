@@ -261,7 +261,7 @@ function printBooklet() {
     <div class="cover-hero">
       <div class="card hero">
         <h1><?= e($exam['title']) ?></h1>
-        <p><?= e($exam['subtitle'] ?: 'سنجش آمادگی و تسلط تحصیلی') ?></p>
+        <p><?= e(($exam['subtitle'] ?? '') ?: 'سنجش آمادگی و تسلط تحصیلی') ?></p>
         <div style="margin-top: 14px; display: flex; gap: 8px;">
           <span class="sec-badge" style="background: var(--gold);">آزمون استاندارد مَدار</span>
           <span class="sec-badge" style="background: var(--dark);">ویژه آمادگی کنکور</span>

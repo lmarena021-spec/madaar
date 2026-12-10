@@ -149,7 +149,7 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
   <div class="task-list">
     <?php foreach($dt as $t): $stt=task_status($t); $fi=feeling_info($t['student_feeling']??null); ?>
     <div class="s-task <?= $stt==='full'?'done':e($stt) ?>">
-      <span class="st-check icon-tile <?= $stt==='full'?'sage':'' ?>" style="width:38px;height:38px;border-radius:12px"><?= $stt==='full'?'✓':($stt==='partial'?'●':($stt==='missed'?'×':'…')) ?></span>
+      <span class="st-check icon-tile <?= $stt==='full'?'sage':'' ?>" style="width:38px;height:38px;border-radius:12px"><?= icon(['full'=>'status-full','partial'=>'status-partial','missed'=>'status-missed'][$stt] ?? 'status-pending', 18) ?></span>
       <div class="st-body">
         <div class="st-title"><?= e($t['title']) ?>
           <?php if($t['subj_name']):?><span class="st-subj" style="background:<?= e($t['subj_color']) ?>22;color:<?= e($t['subj_color']) ?>"><?= e($t['subj_name']) ?></span><?php endif;?>

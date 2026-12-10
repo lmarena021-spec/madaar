@@ -140,8 +140,10 @@ function task_status_badge(array $t): string
 {
     $s = task_status($t);
     $label = TASK_STATUS_LABELS[$s] ?? $s;
-    $icon = ['full'=>'✓','partial'=>'●','missed'=>'×','pending'=>'…'][$s] ?? '…';
-    return '<span class="task-status-badge ts-'.$s.'"><b>'.$icon.'</b> '.e($label).'</span>';
+    $ic = ['full'=>'status-full','partial'=>'status-partial','missed'=>'status-missed','pending'=>'status-pending'][$s] ?? 'status-pending';
+    // models.php زودتر از icons.php لود می‌شود؛ اگر تابع آماده نبود، نشانک ساده
+    $mark = function_exists('icon') ? icon($ic, 13) : '';
+    return '<span class="task-status-badge ts-'.$s.'"><b>'.$mark.'</b> '.e($label).'</span>';
 }
 
 /* ---------- دانش‌آموزان یک مشاور ---------- */
@@ -520,7 +522,7 @@ function award_achievement(int $studentId, int $achId, ?int $by = null): bool
     $ins->execute([$studentId, $achId, $by]);
     $a = db()->prepare('SELECT title FROM achievements WHERE id=?'); $a->execute([$achId]);
     $title = (string)$a->fetchColumn();
-    notify($studentId, 'دستاورد جدید! 🏆', 'نشان «' . $title . '» را کسب کردی.', 'trophy', 'student/achievements.php');
+    notify($studentId, 'دستاورد جدید!', 'نشان «' . $title . '» را کسب کردی.', 'trophy', 'student/achievements.php');
     return true;
 }
 

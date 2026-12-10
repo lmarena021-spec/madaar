@@ -192,6 +192,7 @@ $_SERVER["REQUEST_URI"]=${JSON.stringify(rel+u.search)};
 $_SERVER["SCRIPT_NAME"]=${JSON.stringify(rel)};
 $_SERVER["PHP_SELF"]=${JSON.stringify(rel)};
 $_SERVER["QUERY_STRING"]=${JSON.stringify(u.search.replace(/^\?/,''))};
+if ($_SERVER["QUERY_STRING"] !== "") { parse_str($_SERVER["QUERY_STRING"], $_GET); }
 $_SERVER["REQUEST_METHOD"]=${JSON.stringify(req.method)};
 $_SERVER["HTTP_HOST"]=${JSON.stringify(String(req.headers["x-forwarded-host"] || req.headers.host || ("localhost:"+PORT)))};
 $_SERVER["HTTP_X_FORWARDED_PROTO"]=${JSON.stringify(String(req.headers["x-forwarded-proto"] || "http"))};

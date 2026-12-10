@@ -32,9 +32,9 @@
       const d = await api(window.API_TASKS, { method:'POST', body: { action:'set_status', id: row.dataset.id, ...payload } });
       row.style.opacity = '';
       applyResult(row, d);
-      if (d.status==='full') { toast('عالی! کامل ثبت شد ✅','success',1800); confetti(); }
+      if (d.status==='full') { toast('عالی! کامل ثبت شد','success',1800); confetti(); }
       else if (d.status==='partial') toast('ثبت شد؛ ناقص هم نصف امتیاز دارد ●','info',1900);
-      else if (d.status==='missed') toast('عدم اجرا ثبت شد ✕','error',1700);
+      else if (d.status==='missed') toast('عدم اجرا ثبت شد','error',1700);
       if (d.needs_report && d.report_url) {
         // فقط وقتی همه تسک‌های امروز تعیین‌وضعیت شدن
         const allTasks = document.querySelectorAll('.s-task');
@@ -131,11 +131,13 @@
     const range = smEl('smRange');
     const unitEl = smEl('smUnit');
 
-    if (target > 0) {
+    // «انجام نشد» یعنی هیچ کاری نشده — کارت تعداد اصلاً لازم نیست
+    if (target > 0 && status !== 'missed') {
       amountWrap.style.display = '';
       smEl('smTargetText').textContent = 'هدف: ' + faNum(target) + ' ' + unit;
       if (unitEl) unitEl.textContent = unit;
       const currentDone = parseInt(row.dataset.done) || 0;
+      // کامل: از هدف شروع کن (اغلب بیشتر زده) · ناقص: از کاری که تا حالا کرده
       const val = status === 'full'
         ? Math.max(target, currentDone || target)
         : Math.max(0, currentDone || Math.ceil(target / 2));
@@ -147,6 +149,8 @@
       amountWrap.style.display = 'none';
       if (unitEl) unitEl.textContent = '';
       count.value = status === 'full' ? 1 : 0;
+      // max اسلایدر را از تسک قبلی پاک نکن — وگرنه دسته از محدوده بیرون می‌زند
+      range.max = 1;
       range.value = count.value;
     }
     refreshGoal();
@@ -172,6 +176,16 @@
       setTimeout(()=>{ count.focus(); count.select(); }, 220);
     }
   }
+
+  /* ---- باز کردن مودال با کلیک روی یکی از سه دکمهٔ وضعیت ---- */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-status-action]');
+    if (!btn) return;
+    const row = btn.closest('.s-task');
+    if (!row) return;
+    e.preventDefault();
+    openStatusModal(row, btn.dataset.statusAction);
+  });
 
   /* ---- بستن: کلاس بدنه پاک شود ---- */
   function closeStatusModal(){
@@ -307,7 +321,7 @@
     const b = e.target.closest('.mood-btn'); if(!b) return;
     document.querySelectorAll('.mood-btn').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
-    try { await api(window.API_MOOD,{method:'POST',body:{mood:b.dataset.mood}}); toast('حالت ثبت شد 🌿','success',1400); }
+    try { await api(window.API_MOOD,{method:'POST',body:{mood:b.dataset.mood}}); toast('حالت ثبت شد','success',1400); }
     catch(e){}
   });
 
@@ -323,11 +337,11 @@
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);display:grid;place-items:center;animation:fadeIn .3s ease';
     overlay.innerHTML = `
       <div style="background:linear-gradient(145deg,#1a2f25,#0c1512);border:2px solid var(--gold,#cbac80);border-radius:24px;padding:32px 28px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:slideUp .4s ease">
-        <div style="font-size:3rem;margin-bottom:12px">🎉</div>
+        <div style="color:#cbac80;margin-bottom:14px;display:flex;justify-content:center">${JS_ICON.party}</div>
         <h3 style="font-size:1.25rem;font-weight:900;color:#e0c595;margin-bottom:8px">آفرین! همه تسک‌های امروز رو زدی!</h3>
         <p style="font-size:.9rem;color:#8aa791;margin-bottom:24px;line-height:1.7">حالا وقتشه گزارش روزانه‌ات رو پر کنی تا مشاورت عملکردت رو ببینه و بهت بازخورد بده.</p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-          <a href="${url}" style="background:linear-gradient(135deg,#cbac80,#a8935f);color:#0c1512;padding:12px 28px;border-radius:14px;font-weight:900;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px">📝 پر کردن گزارش</a>
+          <a href="${url}" style="background:linear-gradient(135deg,#cbac80,#a8935f);color:#0c1512;padding:12px 28px;border-radius:14px;font-weight:900;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px">${JS_ICON.pencil} پر کردن گزارش</a>
           <button onclick="document.getElementById('reportPromptOverlay').remove()" style="background:rgba(255,255,255,.08);color:#8aa791;padding:12px 20px;border-radius:14px;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:.9rem">بعداً</button>
         </div>
       </div>`;
@@ -362,10 +376,10 @@
     banner.id = 'nightWarningBanner';
     banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#2d1810,#1a0e08);border-bottom:3px solid #ff6b35;padding:16px 20px;display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;animation:slideDown .4s ease;box-shadow:0 4px 20px rgba(255,107,53,.25)';
     banner.innerHTML = `
-      <span style="font-size:2rem">⚠️</span>
+      <span style="color:#ff9a6c;display:flex">${JS_ICON.alert}</span>
       <div style="text-align:center">
         <div style="font-weight:900;font-size:15px;color:#ff9a6c">مشتی! ${faNum(count)} تسک امروزتو هنوز نزدی!</div>
-        <div style="font-size:13px;color:#cca88a;margin-top:3px">اگه <b>۱ ساعت دیگه</b> (ساعت ۱۲ شب) پر نکنی، گزارش امروز قفل می‌شه و دیگه نمی‌تونی ثبتش کنی 🔒</div>
+        <div style="font-size:13px;color:#cca88a;margin-top:3px">اگه <b>۱ ساعت دیگه</b> (ساعت ۱۲ شب) پر نکنی، گزارش امروز قفل می‌شه و دیگه نمی‌تونی ثبتش کنی ${JS_ICON.lock}</div>
       </div>
       <button onclick="this.closest('#nightWarningBanner').remove()" style="background:rgba(255,107,53,.2);border:1px solid rgba(255,107,53,.4);color:#ff9a6c;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px">فهمیدم</button>
     `;

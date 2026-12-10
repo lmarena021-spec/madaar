@@ -194,7 +194,7 @@
     }
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
-      toast('اعلان‌های وب‌اپ فعال شد 🔔', 'success');
+      toast('اعلان‌های وب‌اپ فعال شد', 'success');
       document.querySelectorAll('[data-notif-enable]').forEach(b => b.closest('.notif-permission')?.remove());
       // بلافاصله یک‌بار چک کن
       pollNotifications();

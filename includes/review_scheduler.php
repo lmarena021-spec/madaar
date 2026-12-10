@@ -240,7 +240,7 @@ function review_due_notifications(int $studentId): int
     foreach ($rows as $r) {
         $days = (int)$r['interval_days'];
         $msg = $days===1 ? 'یک روز از مطالعه این مبحث گذشته؛ مرور کوتاه کمک می‌کند تثبیت شود.' : ($days===7 ? 'یک هفته از مطالعه این مبحث گذشته؛ وقت مرور فاصله‌دار است.' : ($days===10 ? 'ده روز از مطالعه این مبحث گذشته؛ مرور الان جلوی فراموشی را می‌گیرد.' : 'سی روز از مطالعه این مبحث گذشته؛ مرور جمع‌بندی انجام بده.'));
-        notify($studentId, 'وقت مرور «'.$r['topic_title'].'» 🔁', $msg, 'review', 'student/reviews.php');
+        notify($studentId, 'وقت مرور «'.$r['topic_title'].'»', $msg, 'review', 'student/reviews.php');
         $up->execute([$r['id']]);
         $n++;
     }

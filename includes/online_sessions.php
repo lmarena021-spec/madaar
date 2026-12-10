@@ -275,7 +275,7 @@ function online_session_create(int $advisorId, string $title, ?string $descripti
                 $ins->execute([$sessionId, $sid]);
                 // اعلان به دانش‌آموز
                 $timeText = $scheduledAt ? ' در ' . jalali_date(date('Y-m-d', strtotime($scheduledAt))) . ' ساعت ' . fa_num(date('H:i', strtotime($scheduledAt))) : '';
-                notify($sid, '🎥 جلسه آنلاین جدید', 'جلسه آنلاین «' . $title . '» توسط مشاور شما برنامه‌ریزی شد' . $timeText . '. برای ورود به پنل مَدار مراجعه کنید.', 'video', 'student/online_sessions.php');
+                notify($sid, 'جلسه آنلاین جدید', 'جلسه آنلاین «' . $title . '» توسط مشاور شما برنامه‌ریزی شد' . $timeText . '. برای ورود به پنل مَدار مراجعه کنید.', 'video', 'student/online_sessions.php');
             }
         } catch (Throwable $e) {
             error_log('Participants insert failed: ' . $e->getMessage());
@@ -397,9 +397,9 @@ function online_session_start(int $sessionId, int $advisorId): bool {
         $stmt->execute([$sessionId, (int)$session['advisor_id']]);
         $changed = $stmt->rowCount() > 0;
         if ($changed) {
-            session_chat_send($sessionId, $advisorId, (string)($session['advisor_name'] ?? 'مشاور'), 'system', 'کلاس شروع شد ✅', 'system');
+            session_chat_send($sessionId, $advisorId, (string)($session['advisor_name'] ?? 'مشاور'), 'system', 'کلاس شروع شد', 'system');
             foreach (online_session_participants($sessionId) as $p) {
-                notify((int)$p['student_id'], 'کلاس آنلاین شروع شد 🔴', 'کلاس «' . $session['title'] . '» اکنون فعال است.', 'video', 'online_room.php?session=' . $sessionId);
+                notify((int)$p['student_id'], 'کلاس آنلاین شروع شد', 'کلاس «' . $session['title'] . '» اکنون فعال است.', 'video', 'online_room.php?session=' . $sessionId);
             }
         }
         return $changed || (($session['status'] ?? '') === 'live');
@@ -436,7 +436,7 @@ function online_session_cancel(int $sessionId, int $advisorId): bool {
         $stmt = db()->prepare('SELECT student_id FROM session_participants WHERE session_id=?');
         $stmt->execute([$sessionId]);
         foreach ($stmt->fetchAll() as $p) {
-            notify((int)$p['student_id'], '❌ جلسه آنلاین لغو شد', 'جلسه آنلاین توسط مشاور لغو گردید.', 'video', 'student/online_sessions.php');
+            notify((int)$p['student_id'], 'جلسه آنلاین لغو شد', 'جلسه آنلاین توسط مشاور لغو گردید.', 'video', 'student/online_sessions.php');
         }
         return true;
     } catch (Throwable $e) {

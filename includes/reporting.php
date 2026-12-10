@@ -765,7 +765,7 @@ function report_lock_past_daily_reports(int $studentId): void
                     ->execute([$studentId, $s, $e, $json_snap, $json_adv]);
                     
                 // Notify the advisor
-                notify($advisorId, '⚠️ عدم ثبت گزارش روزانه', $student['full_name'] . ' گزارش روزانه خود را برای تاریخ ' . jalali_date($s) . ' تا پایان شب تکمیل نکرد و سیستم آن را قفل نمود.', 'chart', 'admin/student_reports.php?student=' . $studentId . '&type=daily');
+                notify($advisorId, 'عدم ثبت گزارش روزانه', $student['full_name'] . ' گزارش روزانه خود را برای تاریخ ' . jalali_date($s) . ' تا پایان شب تکمیل نکرد و سیستم آن را قفل نمود.', 'chart', 'admin/student_reports.php?student=' . $studentId . '&type=daily');
             } else {
                 // If a report exists but is still in draft state
                 $adv = $r['advanced_json'] ? (json_decode($r['advanced_json'], true) ?: []) : [];
@@ -777,7 +777,7 @@ function report_lock_past_daily_reports(int $studentId): void
                         ->execute([$json_adv, $r['id']]);
                         
                     // Notify the advisor
-                    notify($advisorId, '⚠️ عدم ثبت گزارش روزانه', $student['full_name'] . ' گزارش روزانه خود را برای تاریخ ' . jalali_date($s) . ' تا پایان شب تکمیل نکرد و سیستم آن را قفل نمود.', 'chart', 'admin/student_reports.php?student=' . $studentId . '&type=daily');
+                    notify($advisorId, 'عدم ثبت گزارش روزانه', $student['full_name'] . ' گزارش روزانه خود را برای تاریخ ' . jalali_date($s) . ' تا پایان شب تکمیل نکرد و سیستم آن را قفل نمود.', 'chart', 'admin/student_reports.php?student=' . $studentId . '&type=daily');
                 }
             }
         }

@@ -173,6 +173,9 @@
   padding: 0;                       /* پدینگ به بخش‌ها منتقل شد */
   overflow: hidden;                 /* خود بدنه اسکرول می‌کند */
   max-height: min(92vh, 760px);
+  transition: transform .32s cubic-bezier(.32,.72,0,1),
+              opacity .2s linear;
+  will-change: transform;
 }
 .status-modal { max-width: 480px; }
 
@@ -440,13 +443,10 @@
 }
 
 @media (max-width:600px){
-  .s-task { padding:13px 12px; gap:10px; border-radius:18px; }
+  .s-task { padding:13px 12px; gap:10px; border-radius:18px; flex-wrap:wrap; }
   .task-actions { flex-direction:row; order:2; width:100%; margin-top:10px; }
-  .task-action { flex:1; height:42px; border-radius:14px; font-size:1.25rem; }
-  .s-task { flex-wrap:wrap; }
+  .task-action { flex:1; height:42px; border-radius:14px; }
   .st-body { flex-basis:100%; order:1; }
-  .status-modal { max-width:calc(100vw - 22px); }
-  .task-feelings { grid-template-columns:repeat(3,1fr); }
 }
 
 /* admin detailed reports */

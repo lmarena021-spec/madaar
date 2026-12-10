@@ -4,3 +4,5 @@ shots/
 __pycache__/
 *.db
 *.db-journal
+package.json
+package-lock.json

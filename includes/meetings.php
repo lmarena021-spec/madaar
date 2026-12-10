@@ -283,7 +283,7 @@ function meetings_confirm(int $advisorId, string $draftGroupId): array {
         $timeText = $rowTime !== '' ? ' ساعت ' . fa_num(substr($rowTime, 0, 5)) : '';
         $typeLabel = $sessionType === 'class' ? 'کلاس درسی' : 'جلسه مشاوره';
         $body = ($sessionType === 'class' ? 'یک کلاس درسی' : 'یک جلسه مشاوره') . ' با عنوان «' . $title . '» برای تاریخ ' . jalali_date($rowDate) . $timeText . ' توسط ' . $advName . ' تنظیم شد.';
-        notify($studentId, '📅 ' . $typeLabel . ' جدید برنامه‌ریزی شد', $body, 'calendar', 'student/meetings.php');
+        notify($studentId, $typeLabel . ' جدید برنامه‌ریزی شد', $body, 'calendar', 'student/meetings.php');
 
         $detail = [
             'student_id' => $studentId,
@@ -366,10 +366,10 @@ function meetings_cancel(int $meetingId, int $userId, string $role): bool {
     $typeLabel = ($meeting['session_type'] ?? 'consultation') === 'class' ? 'کلاس درسی' : 'جلسه مشاوره';
 
     if ($role === 'advisor') {
-        notify((int)$meeting['student_id'], '❌ لغو ' . $typeLabel, $typeLabel . ' شما با عنوان «' . $meeting['title'] . '» برای تاریخ ' . $dateFormatted . $timeFormatted . ' توسط مشاور لغو گردید.', 'calendar', 'student/meetings.php');
+        notify((int)$meeting['student_id'], 'لغو ' . $typeLabel, $typeLabel . ' شما با عنوان «' . $meeting['title'] . '» برای تاریخ ' . $dateFormatted . $timeFormatted . ' توسط مشاور لغو گردید.', 'calendar', 'student/meetings.php');
     } else {
         $studentName = db()->query('SELECT full_name FROM users WHERE id='.(int)$meeting['student_id'])->fetchColumn() ?: 'دانش‌آموز';
-        notify((int)$meeting['advisor_id'], '❌ انصراف دانش‌آموز از ' . $typeLabel, 'دانش‌آموز ' . $studentName . ' ' . $typeLabel . ' خود را برای تاریخ ' . $dateFormatted . $timeFormatted . ' لغو کرد.', 'calendar', 'admin/student_reports.php');
+        notify((int)$meeting['advisor_id'], 'انصراف دانش‌آموز از ' . $typeLabel, 'دانش‌آموز ' . $studentName . ' ' . $typeLabel . ' خود را برای تاریخ ' . $dateFormatted . $timeFormatted . ' لغو کرد.', 'calendar', 'admin/student_reports.php');
     }
     return true;
 }

@@ -40,15 +40,15 @@ function render_result(array $rep, bool $showAnswers = true): void
     if ($total === 0) {
         $smartAdvice = ['title'=>'داده جهت ارزیابی کافی نیست','text'=>'آزمون فاقد پاسخ‌برگ یا سوال ثبت‌شده است.','class'=>'info'];
     } elseif ($wrong === 0 && $correct > 0) {
-        $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی! 🏆','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
+        $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی!','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
     } elseif ($konkurPct >= $actualAvgPct && $precision >= 75) {
-        $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین 🌟','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
+        $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
     } elseif ($wrong > $correct) {
-        $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط! ⚠️','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
+        $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط!','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
     } elseif ($blank > $total * 0.5) {
-        $smartAdvice = ['title'=>'نیاز به ارتقاء سرعت و حل تست‌های آموزشی بیشتر ⚡','text'=>'شما به بیش از نیمی از سوالات آزمون پاسخ نداده‌اید. هرچند از نمره منفی جلوگیری شده، اما برای کسب نمرات برتر باید سرعت انتقال و تسلط خود را افزایش دهید.','class'=>'warn'];
+        $smartAdvice = ['title'=>'نیاز به ارتقاء سرعت و حل تست‌های آموزشی بیشتر','text'=>'شما به بیش از نیمی از سوالات آزمون پاسخ نداده‌اید. هرچند از نمره منفی جلوگیری شده، اما برای کسب نمرات برتر باید سرعت انتقال و تسلط خود را افزایش دهید.','class'=>'warn'];
     } else {
-        $smartAdvice = ['title'=>'نیازمند بازنگری در شیوه مطالعه و مدیریت زمان ⚠️','text'=>'پیشنهاد فوری: خطاهای خود را ریشه‌یابی کرده و قبل از شرکت در آزمون بعدی، حداقل ۳۰ تست آموزشی با تحلیل تک‌به‌تک انجام دهید.','class'=>'warn'];
+        $smartAdvice = ['title'=>'نیازمند بازنگری در شیوه مطالعه و مدیریت زمان','text'=>'پیشنهاد فوری: خطاهای خود را ریشه‌یابی کرده و قبل از شرکت در آزمون بعدی، حداقل ۳۰ تست آموزشی با تحلیل تک‌به‌تک انجام دهید.','class'=>'warn'];
     }
 
     $sheetPath = $exam['sheet_path'] ?? null;
@@ -123,7 +123,7 @@ function render_result(array $rep, bool $showAnswers = true): void
 <!-- ===== RAW PERFORMANCE METRICS ===== -->
 <div class="stat-cards mb-4" style="grid-template-columns:repeat(auto-fit, minmax(200px, 1fr))">
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
-    <span class="icon-tile sage" style="width:48px;height:48px;font-size:1.4rem">✓</span>
+    <span class="icon-tile sage" style="width:48px;height:48px;font-size:1.4rem"><?= icon('check',24) ?></span>
     <div>
       <div class="v" style="font-size:1.8rem;font-weight:900;color:var(--sage)"><?= fa_num($correct) ?></div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:800">پاسخ صحیح</div>
@@ -131,7 +131,7 @@ function render_result(array $rep, bool $showAnswers = true): void
   </div>
 
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
-    <span class="icon-tile" style="background:rgba(217,116,116,0.18);color:#ff9a9a;width:48px;height:48px;font-size:1.4rem">✗</span>
+    <span class="icon-tile" style="background:rgba(217,116,116,0.18);color:#ff9a9a;width:48px;height:48px;font-size:1.4rem"><?= icon('close',24) ?></span>
     <div>
       <div class="v" style="font-size:1.8rem;font-weight:900;color:var(--danger)"><?= fa_num($wrong) ?></div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:800">پاسخ غلط (نمره منفی)</div>
@@ -139,7 +139,7 @@ function render_result(array $rep, bool $showAnswers = true): void
   </div>
 
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
-    <span class="icon-tile" style="background:rgba(255,255,255,0.1);color:var(--text-3);width:48px;height:48px;font-size:1.4rem">⚪</span>
+    <span class="icon-tile" style="background:rgba(255,255,255,0.1);color:var(--text-3);width:48px;height:48px;font-size:1.4rem"><?= icon('minus-circle',24) ?></span>
     <div>
       <div class="v" style="font-size:1.8rem;font-weight:900;color:var(--text-1)"><?= fa_num($blank) ?></div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:800">سوال بی‌پاسخ (نزده)</div>
@@ -181,9 +181,9 @@ function render_result(array $rep, bool $showAnswers = true): void
   </h3>
   <div class="flex gap-1 wrap ans-filters-group" style="background:var(--surface-2);padding:4px;border-radius:999px;border:1px solid var(--border-soft)">
     <button type="button" class="ans-filter-btn active badge" data-filter="all" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none">همه‌ی سوالات</button>
-    <button type="button" class="ans-filter-btn badge" data-filter="correct" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none;color:var(--success)">✓ صحیح‌ها</button>
-    <button type="button" class="ans-filter-btn badge" data-filter="wrong" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none;color:var(--danger)">✗ غلط‌ها</button>
-    <button type="button" class="ans-filter-btn badge" data-filter="blank" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none;color:var(--text-3)">⚪ نزده‌ها</button>
+    <button type="button" class="ans-filter-btn badge" data-filter="correct" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none;color:var(--success);display:inline-flex;align-items:center;gap:5px"><?= icon('check',13) ?> صحیح‌ها</button>
+    <button type="button" class="ans-filter-btn badge" data-filter="wrong" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none;color:var(--danger);display:inline-flex;align-items:center;gap:5px"><?= icon('close',13) ?> غلط‌ها</button>
+    <button type="button" class="ans-filter-btn badge" data-filter="blank" style="padding:6px 14px;cursor:pointer;font-weight:800;border:none;color:var(--text-3);display:inline-flex;align-items:center;gap:5px"><?= icon('minus-circle',13) ?> نزده‌ها</button>
   </div>
 </div>
 
@@ -202,7 +202,7 @@ function render_result(array $rep, bool $showAnswers = true): void
     $stBadgeBg = match($st) { 'correct'=>'rgba(95,174,123,0.18)', 'wrong'=>'rgba(217,116,116,0.18)', default=>'var(--surface-3)' };
     $stBadgeTxt = match($st) { 'correct'=>'var(--success)', 'wrong'=>'var(--danger)', default=>'var(--text-2)' };
     $stBadgeBd = match($st) { 'correct'=>'rgba(95,174,123,0.4)', 'wrong'=>'rgba(217,116,116,0.4)', default=>'var(--border)' };
-    $stBadgeLbl = match($st) { 'correct'=>'✓ پاسخ صحیح', 'wrong'=>'✗ پاسخ غلط', default=>'⚪ بی‌پاسخ (نزده)' };
+    $stBadgeLbl = match($st) { 'correct'=>'پاسخ صحیح', 'wrong'=>'پاسخ غلط', default=>'بی‌پاسخ (نزده)' };
   ?>
     <article class="ans-q-item panel mb-4 reveal flex" data-qid="<?= (int)$q['id'] ?>" data-state="<?= e($st) ?>" style="flex-direction:column;background:var(--surface-1);border:1px solid var(--border-soft);padding:26px;border-radius:var(--r-lg);position:relative">
       
@@ -246,7 +246,7 @@ function render_result(array $rep, bool $showAnswers = true): void
             <div class="opt-pill flex gap-2" style="background:<?= $oBg ?>;color:<?= $oTxt ?>;border:1px solid <?= $oBd ?>;padding:8px 14px;border-radius:10px;align-items:center;font-weight:900;font-size:.9rem;<?= ($isCor || $isSel)?'box-shadow:0 0 16px '.$oBg.'44':'' ?>">
               <span style="font-family:monospace;background:rgba(0,0,0,0.3);padding:2px 8px;border-radius:6px;font-size:.85rem"><?= $o ?></span>
               <span style="direction:rtl;text-align:right;flex:1;word-break:break-word;overflow-wrap:break-word;white-space:normal;font-size:.85rem;line-height:1.5">
-                <?= e($q['opt'.$o] ?? ($isCor ? '✓ کلید صحیح' : ($isSel ? '✗ پاسخ شما' : 'گزینه '.$o))) ?>
+                <?= e($q['opt'.$o] ?? ($isCor ? 'کلید صحیح' : ($isSel ? 'پاسخ شما' : 'گزینه '.$o))) ?>
               </span>
             </div>
           <?php endfor; ?>
@@ -261,16 +261,16 @@ function render_result(array $rep, bool $showAnswers = true): void
               <?= icon('sparkles',18) ?> ریشه‌یابی و آسیب‌شناسی (چرا این تست <?= $st==='wrong'?'اشتباه زده شد':'نزده ماند' ?>؟)
             </b>
             <span class="save-diag-status badge <?= $dReason?'badge-sage':'' ?>" style="font-size:.8rem;padding:4px 10px;font-weight:900">
-              <?= $dReason ? '✓ علت ثبت شده' : 'انتخاب نشده' ?>
+              <?= $dReason ? 'علت ثبت شده' : 'انتخاب نشده' ?>
             </span>
           </div>
 
           <div class="flex wrap gap-2 diag-reasons-group">
             <?php foreach([
-              'بی‌دقتی / شتاب‌زدگی' => '⚠️ بی‌دقتی / شتاب‌زدگی',
-              'نقص علمی / ضعف مفهوم' => '📖 ضعف علمی / نقص مفهوم',
-              'فراموشی فرمول یا نکته' => '❓ فراموشی فرمول یا نکته',
-              'دام طراح سوال' => '🕸️ دام طراح سوال',
+              'بی‌دقتی / شتاب‌زدگی' => 'بی‌دقتی / شتاب‌زدگی',
+              'نقص علمی / ضعف مفهوم' => 'ضعف علمی / نقص مفهوم',
+              'فراموشی فرمول یا نکته' => 'فراموشی فرمول یا نکته',
+              'دام طراح سوال' => 'دام طراح سوال',
               'کمبود وقت / استرس' => '⏳ کمبود وقت / استرس'
             ] as $dk => $dlbl): ?>
               <button type="button" class="diag-reason-btn badge" data-dreason="<?= e($dk) ?>" style="padding:8px 14px;font-size:.8۵rem;cursor:pointer;font-weight:800;background:<?= $dReason===$dk?'var(--info)':'var(--surface-1)' ?>;color:<?= $dReason===$dk?'#fff':'var(--text-2)' ?>;border:1px solid var(--border-soft);border-radius:8px;transition:all 0.15s">
@@ -280,10 +280,10 @@ function render_result(array $rep, bool $showAnswers = true): void
           </div>
 
           <div class="flex wrap gap-2 mt-2 pt-2 between" style="border-top:1px solid rgba(255,255,255,0.05);align-items:center">
-            <span class="muted" style="font-size:.85rem;font-weight:700">💡 نکته‌ی طلایی:</span>
+            <span class="muted" style="font-size:.85rem;font-weight:700">نکته‌ی طلایی:</span>
             <input class="input diag-takeaway-input" value="<?= $dTakeaway ?>" placeholder="قاعده کنکوری یا نکته‌ای که از این سوال یاد گرفتی را بنویس..." style="flex:1;min-width:240px;height:40px;background:var(--surface-1);border-radius:8px;margin:0;font-size:.9rem;font-weight:bold">
             <button type="button" class="btn text-c save-diagnostic-btn" style="background:var(--info);color:#fff;height:40px;font-weight:900;padding:0 20px;font-size:.9rem">
-              ✓ ثبت تحلیل
+              <?= icon('check',14) ?> ثبت تحلیل
             </button>
           </div>
         </div>
@@ -347,8 +347,8 @@ function render_result(array $rep, bool $showAnswers = true): void
 
         try {
           await api(TA_API, { method: 'POST', body: { action: 'save_diagnostic', attempt_id: attId, question_id: qid, diagnostic_reason: dReason, diagnostic_takeaway: dTakeaway } });
-          toast('علت اشتباه با موفقیت ثبت شد 🎯', 'success');
-          if (statusBadge) { statusBadge.textContent = '✓ علت ثبت شد'; statusBadge.classList.add('badge-sage'); }
+          toast('علت اشتباه با موفقیت ثبت شد', 'success');
+          if (statusBadge) { statusBadge.textContent = 'علت ثبت شد'; statusBadge.classList.add('badge-sage'); }
         } catch(err) {
           toast(err.error || 'خطا در ثبت علت اشتباه', 'error');
           if (statusBadge) { statusBadge.textContent = 'خطا در ثبت'; }
@@ -365,11 +365,11 @@ function render_result(array $rep, bool $showAnswers = true): void
 
       try {
         await api(TA_API, { method: 'POST', body: { action: 'save_diagnostic', attempt_id: attId, question_id: qid, diagnostic_reason: activeR, diagnostic_takeaway: dTakeaway } });
-        toast('نکته آموزشی با موفقیت ثبت شد 🌟', 'success');
-        btn.disabled = false; btn.innerHTML = '✓ ثبت تحلیل';
+        toast('نکته آموزشی با موفقیت ثبت شد', 'success');
+        btn.disabled = false; btn.innerHTML = '<?= icon('check',14) ?> ثبت تحلیل';
       } catch(err) {
         toast(err.error || 'خطا در ثبت', 'error');
-        btn.disabled = false; btn.innerHTML = '✓ ثبت تحلیل';
+        btn.disabled = false; btn.innerHTML = '<?= icon('check',14) ?> ثبت تحلیل';
       }
     });
   });
