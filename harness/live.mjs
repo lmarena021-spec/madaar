@@ -76,10 +76,15 @@ await copyFile(join(ROOT,'harness/shim_db.php'), join(MIRROR,'includes/db.php'))
 // BASE_URL قابل‌کنترل
 const cfgPath = join(MIRROR,'config/config.php');
 const cfg = await readFile(join(ROOT,'config/config.php'),'utf8');
-const needle = "define('BASE_URL', rtrim((function () {";
-if (cfg.includes(needle)) {
+const BOILER = "define('BASE_URL', rtrim((function () {";
+const INSIDE = "define('BASE_URL', rtrim((function () {\n"
+             + "    // محیط تست: BASE_URL نسبی تا آدرس‌ها از همان دامنه‌ای بیایند\n"
+             + "    // که صفحه از آن باز شده (پیش‌نمایش Arena به localhost دسترسی ندارد)\n"
+             + "    $__b = getenv('MADAR_HARNESS_BASE');\n"
+             + "    if ($__b !== false) return rtrim($__b, '/');";
+if (cfg.includes(BOILER)) {
   await rm(cfgPath, { force:true });
-  await writeFile(cfgPath, cfg.replace(needle, needle + "\n    if (getenv('MADAR_HARNESS_BASE')) return rtrim(getenv('MADAR_HARNESS_BASE'),'/');", 1));
+  await writeFile(cfgPath, cfg.replace(BOILER, () => INSIDE));
 }
 
 // یک runtime مشترک تا سشن بین درخواست‌ها بماند.
@@ -105,7 +110,10 @@ function refreshPhp() {
       const p = join(dir, name);
       const st = statSync(p);
       if (st.isDirectory()) walk(p);
-      else if (name.endsWith('.php') && !p.endsWith('/includes/db.php') && !p.endsWith('/includes/auth.php')) {
+      else if (name.endsWith('.php')
+               && !p.endsWith('/includes/db.php')
+               && !p.endsWith('/includes/auth.php')
+               && !p.endsWith('/config/config.php')) {
         const rel = relative(MIRROR, p);
         const src = join(ROOT, rel);
         try {
