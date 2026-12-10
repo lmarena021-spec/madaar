@@ -52,7 +52,7 @@ panel_start('دانش‌آموزان', fa_num(count($students)) . ' دانش‌�
       <?php if($s['grade']):?><span class="badge"><?= e($s['grade']) ?></span><?php endif;?>
       <span class="badge"><?= icon('fire',12) ?> <?= fa_num($s['streak']) ?></span>
       <?php $m = current_mood_info($s); if($m): ?>
-      <span class="badge" style="border-color:<?= e($m['color']) ?>55"><?= $m['emoji'] ?> <?= e($m['label']) ?></span>
+      <span class="badge" style="border-color:<?= e($m['color']) ?>55"><?= icon($m['icon'] ?? 'smile', 14) ?> <?= e($m['label']) ?></span>
       <?php endif; ?>
     </div>
     <div>

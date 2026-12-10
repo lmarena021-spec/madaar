@@ -86,6 +86,19 @@ mirror(ROOT, MIRROR);
   console.log('[live] کوکی: https→None+Secure · http→Lax');
 }
 
+
+// JSON API ها بدنه را از php://input می‌خوانند که در wasm خالی است.
+// این patch فقط در آینه اعمال می‌شود و روی هاست واقعی وجود ندارد.
+{
+  const hp = join(MIRROR, 'includes/helpers.php');
+  const h = await readFile(hp, 'utf8');
+  const patched = h.replace(
+    "function body_json(): array\n{\n    $raw = file_get_contents('php://input');",
+    "function body_json(): array\n{\n    $raw = file_get_contents('php://input');\n    if ($raw === '' || $raw === false) { $__f='/tmp/madar_body.json'; if (is_file($__f)) { $raw = (string)file_get_contents($__f); @unlink($__f); } }"
+  );
+  if (patched !== h) { await writeFile(hp, patched); console.log('[live] body_json: fallback فایل فعال شد'); }
+}
+
 // db.php شیم‌شده (تنها فایلی که symlink نیست)
 await rm(join(MIRROR,'includes/db.php'), { force:true });
 await copyFile(join(ROOT,'harness/shim_db.php'), join(MIRROR,'includes/db.php'));
@@ -129,6 +142,7 @@ function refreshPhp() {
       else if (name.endsWith('.php')
                && !p.endsWith('/includes/db.php')
                && !p.endsWith('/includes/auth.php')
+               && !p.endsWith('/includes/helpers.php')
                && !p.endsWith('/config/config.php')) {
         const rel = relative(MIRROR, p);
         const src = join(ROOT, rel);
@@ -187,9 +201,19 @@ if ($_SERVER["HTTP_X_FORWARDED_PROTO"] !== "https") { $_SERVER["HTTPS"]="off"; }
 $_SERVER["SCRIPT_FILENAME"]=${JSON.stringify(fp)};
 $_SERVER["HTTP_USER_AGENT"]=${JSON.stringify(String(req.headers['user-agent']||''))};
 $_SERVER["HTTP_COOKIE"]=${JSON.stringify(String(req.headers['cookie']||''))};
+$_SERVER["CONTENT_TYPE"]=${JSON.stringify(String(req.headers['content-type']||''))};
+$_SERVER["HTTP_X_CSRF_TOKEN"]=${JSON.stringify(String(req.headers['x-csrf-token']||''))};
 putenv("MADAR_HARNESS_BASE=/"); putenv("MADAR_DEV_FIXED_CSRF=1"); putenv("MADAR_DEV_SESSION=1");
 chdir(${JSON.stringify(MIRROR)});
-if (${JSON.stringify(body||'')} !== '') parse_str(${JSON.stringify(body||'')}, $_POST);
+$__body = ${JSON.stringify(body||'')};
+if ($__body !== '') {
+    // JSON API ها بدنه را از php://input می‌خوانند، فرم‌ها از $_POST
+    if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+        @file_put_contents('/tmp/madar_body.json', $__body);
+    } else {
+        parse_str($__body, $_POST);
+    }
+}
 // --- حالت توسعه: سشن قابل پیش‌بینی و CSRF ثابت ---
 // php-wasm برای هر درخواست runtime تازه می‌سازد، پس سشن بین درخواست‌ها
 // گم می‌شود و هر فرم ۴۱۹ می‌خورد. این دو خط آن را برای محیط لوکال درست

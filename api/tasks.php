@@ -475,19 +475,19 @@ case 'set_status': {
     if (in_array($status, ['full','partial'], true)) { review_create_for_task($id); }
     
     $statusPersian = match($status) {
-        'full'    => 'کامل انجام شد ✅',
-        'partial' => 'ناقص (تا حدودی) ●',
-        'missed'  => 'انجام نشد (از دست رفت) ✕',
+        'full'    => 'کامل انجام شد',
+        'partial' => 'ناقص (تا حدودی)',
+        'missed'  => 'انجام نشد (از دست رفت)',
         default   => 'در انتظار انجام …'
     };
-    log_activity($me, 'task_status_updated', 'task', $id, ['عنوان' => $t['title'], 'وضعیت تسک' => $statusPersian, 'درصد کورس' => $coursePercent !== null ? "$coursePercent٪" : '-']);
+    log_activity($me, 'task_status_updated', 'task', $id, ['عنوان' => $t['title'], 'وضعیت تسک' => $statusPersian, 'درصد کورس' => $coursePercent !== null ? "{$coursePercent}٪" : '-']);
 
     if ($status === 'full') {
         touch_streak($me);
-        notify((int)$t['advisor_id'],'تسک کامل انجام شد ✅', ($u['full_name'].' «'.$t['title'].'» را کامل انجام داد.'),'check','admin/reports.php?student='.$me);
+        notify((int)$t['advisor_id'],'تسک کامل انجام شد', ($u['full_name'].' «'.$t['title'].'» را کامل انجام داد.'),'check','admin/reports.php?student='.$me);
         evaluate_achievements($me);
     } elseif ($status === 'partial') {
-        notify((int)$t['advisor_id'],'تسک ناقص ثبت شد ●', ($u['full_name'].' «'.$t['title'].'» را ناقص انجام داد.'),'info','admin/reports.php?student='.$me);
+        notify((int)$t['advisor_id'],'تسک ناقص ثبت شد', ($u['full_name'].' «'.$t['title'].'» را ناقص انجام داد.'),'info','admin/reports.php?student='.$me);
     } elseif ($status === 'missed') {
         notify((int)$t['advisor_id'],'تسک قرمز شد ✕', ($u['full_name'].' «'.$t['title'].'» را انجام نداده ثبت کرد.'),'warning','admin/reports.php?student='.$me);
     }

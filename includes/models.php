@@ -14,11 +14,11 @@ const TASK_STATUS_LABELS = [
     'missed'  => 'عدم اجرا',
 ];
 const TASK_FEELINGS = [
-    'great' => ['emoji'=>'😄','label'=>'عالی'],
-    'good'  => ['emoji'=>'🙂','label'=>'خوب'],
-    'hard'  => ['emoji'=>'😵‍💫','label'=>'سخت بود'],
-    'tired' => ['emoji'=>'😴','label'=>'خسته‌کننده'],
-    'bad'   => ['emoji'=>'😣','label'=>'بد/نامفهوم'],
+    'great' => ['icon'=>'feel-great','label'=>'عالی'],
+    'good'  => ['icon'=>'feel-good','label'=>'خوب'],
+    'hard'  => ['icon'=>'feel-hard','label'=>'سخت بود'],
+    'tired' => ['icon'=>'feel-tired','label'=>'خسته‌کننده'],
+    'bad'   => ['icon'=>'feel-bad','label'=>'بد/نامفهوم'],
 ];
 function task_status_schema_ready(): bool
 {
@@ -465,12 +465,13 @@ function user_mood_schema_ready(): bool
 }
 
 /* ======================= mood ======================= */
+// به‌جای ایموجی، نام آیکون SVG نگه می‌داریم تا همه‌جا با icon() رندر شود
 const MOODS = [
-  'happy'    => ['emoji'=>'😄','label'=>'عالی','color'=>'#5fae7b'],
-  'ok'       => ['emoji'=>'🙂','label'=>'خوب','color'=>'#8aa791'],
-  'meh'      => ['emoji'=>'😐','label'=>'معمولی','color'=>'#cbac80'],
-  'tired'    => ['emoji'=>'😴','label'=>'خسته','color'=>'#d9b25f'],
-  'stressed' => ['emoji'=>'😣','label'=>'پراسترس','color'=>'#d97474'],
+  'happy'    => ['icon'=>'feel-great','label'=>'عالی','color'=>'#5fae7b'],
+  'ok'       => ['icon'=>'feel-good','label'=>'خوب','color'=>'#8aa791'],
+  'meh'      => ['icon'=>'sunrise','label'=>'معمولی','color'=>'#cbac80'],
+  'tired'    => ['icon'=>'feel-tired','label'=>'خسته','color'=>'#d9b25f'],
+  'stressed' => ['icon'=>'feel-bad','label'=>'پراسترس','color'=>'#d97474'],
 ];
 function mood_info(?string $key): ?array
 {

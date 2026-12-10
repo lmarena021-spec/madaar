@@ -148,25 +148,296 @@
 .task-action { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; border:1px solid var(--border-soft); background:var(--surface-2); color:var(--text-2); font-size:1.15rem; font-weight:900; cursor:pointer; transition:.18s var(--ease); line-height:1; }
 .task-action:hover { transform:translateY(-1px); border-color:var(--border); }
 .task-action.full { color:#5fae7b; }
-.task-action.partial { color:#0b0b0b; background:rgba(255,255,255,.75); }
+.task-action.partial { color:var(--text-2); background:transparent; }
 .task-action.missed { color:#d97474; }
+.task-action svg { display:block; pointer-events:none; }
+.task-action.partial.active svg path:first-child { opacity:.45; }
 .task-action.full.active { background:#5fae7b; color:#07120b; border-color:#5fae7b; box-shadow:0 8px 22px rgba(95,174,123,.22); }
 .task-action.partial.active { background:#050505; color:#fff; border-color:#050505; box-shadow:0 8px 22px rgba(0,0,0,.28); }
+.task-action.partial.active svg path:first-child { opacity:1; }
 .task-action.missed.active { background:#d97474; color:#160505; border-color:#d97474; box-shadow:0 8px 22px rgba(217,116,116,.22); }
 .st-status-text { font-size:.68rem; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-3); font-weight:900; }
 .s-task.done .st-status-text { background:rgba(95,174,123,.14); color:#85d89f; }
 .s-task.partial .st-status-text { background:#050505; color:#fff; }
 .s-task.missed .st-status-text { background:rgba(217,116,116,.16); color:#ff9a9a; }
 .st-feel { font-size:.76rem; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-2); }
-.status-modal { max-width:460px; }
-.status-modal .field { margin-bottom:14px; }
-.status-modal label { display:block; font-size:.82rem; font-weight:800; color:var(--text-2); margin-bottom:8px; }
-.course-control { display:flex; gap:12px; align-items:center; position:relative; }
-.course-suffix { font-weight:900; color:var(--gold-light); margin-right:-6px; }
-.task-feelings { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
-.task-feelings button { min-height:58px; border-radius:14px; border:1px solid var(--border-soft); background:var(--surface-2); color:var(--text-2); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:1.35rem; transition:.18s var(--ease); }
-.task-feelings button span { font-size:.68rem; font-weight:800; }
-.task-feelings button:hover, .task-feelings button.active { border-color:var(--gold); background:var(--gold-glass); color:var(--gold-light); transform:translateY(-1px); }
+/* ==========================================================================
+   مودال ثبت وضعیت تسک  —  بازطراحی موبایل‌اول
+   ساختار: هدر ثابت · بدنهٔ اسکرول‌شو · دکمهٔ ثابت پایین
+   در موبایل به «شیت پایینی» تبدیل می‌شود تا با شست راحت باشد.
+   ========================================================================== */
+.status-modal,
+.note-modal {
+  display: flex;
+  flex-direction: column;
+  padding: 0;                       /* پدینگ به بخش‌ها منتقل شد */
+  overflow: hidden;                 /* خود بدنه اسکرول می‌کند */
+  max-height: min(92vh, 760px);
+}
+.status-modal { max-width: 480px; }
+
+/* ---- دستگیرهٔ کشیدن (فقط موبایل دیده می‌شود) ---- */
+.sheet-grip {
+  display: none;
+  padding: 10px 0 2px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sheet-grip span {
+  width: 42px; height: 4px; border-radius: 999px;
+  background: var(--border); display: block;
+}
+
+/* ---- هدر ---- */
+.sm-head {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 0; padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0; background: inherit;
+}
+.sm-head-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.sm-status-badge {
+  width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--gold-glass); color: var(--gold-light);
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+.sm-status-badge.is-full    { background: rgba(95,174,123,.16);  color: #85d89f; }
+.sm-status-badge.is-partial { background: rgba(203,172,128,.16); color: var(--gold-light); }
+.sm-status-badge.is-missed  { background: rgba(217,116,116,.16); color: #ff9a9a; }
+.sm-title {
+  font-size: 1.02rem; font-weight: 900; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; line-height: 1.5;
+}
+.sm-sub { font-size: .72rem; color: var(--text-3); font-weight: 700; }
+.sm-head .modal-close { flex-shrink: 0; margin-top: 2px; }
+
+/* ---- بدنه ---- */
+.sm-body {
+  padding: 16px 22px 8px;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+}
+
+/* ---- کارت‌های بخش ---- */
+.sm-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 16px 16px;
+  margin-bottom: 12px;
+}
+.sm-card:last-child { margin-bottom: 4px; }
+.sm-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.sm-card-ico {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--surface-3); color: var(--text-2);
+}
+.sm-card-title { flex: 1; min-width: 0; line-height: 1.5; }
+.sm-card-title b { display: block; font-size: .86rem; font-weight: 900; color: var(--text); }
+.sm-card-title small { display: block; font-size: .7rem; color: var(--text-3); font-weight: 700; }
+.sm-card-val {
+  font-size: 1.1rem; font-weight: 900; color: var(--gold-light);
+  font-variant-numeric: tabular-nums; flex-shrink: 0;
+}
+
+/* ---- استپر تعداد ---- */
+.sm-stepper {
+  display: grid; grid-template-columns: 52px 1fr 52px;
+  gap: 10px; align-items: stretch;
+}
+.sm-step {
+  border: 1px solid var(--border-soft); background: var(--surface-3);
+  color: var(--text); border-radius: 14px; cursor: pointer;
+  display: grid; place-items: center;
+  transition: background .15s var(--ease), transform .1s var(--ease), border-color .15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sm-step:hover { border-color: var(--gold); color: var(--gold-light); }
+.sm-step:active { transform: scale(.94); background: var(--gold-glass); }
+.sm-step-mid {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border-soft);
+  border-radius: 14px; padding: 6px 10px; min-height: 52px;
+}
+.sm-step-input {
+  width: 100%; min-width: 0; border: 0; background: transparent;
+  color: var(--text); text-align: center;
+  font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  outline: none; -moz-appearance: textfield;
+}
+.sm-step-input::-webkit-outer-spin-button,
+.sm-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sm-step-unit {
+  font-size: .72rem; color: var(--text-3); font-weight: 800;
+  flex-shrink: 0; white-space: nowrap;
+}
+
+/* ---- نوار هدف ---- */
+.sm-goal { margin-top: 12px; }
+.sm-goal-bar {
+  height: 7px; border-radius: 999px; background: var(--surface-3);
+  overflow: hidden; position: relative;
+}
+.sm-goal-bar i {
+  display: block; height: 100%; width: 0;
+  border-radius: 999px;
+  background: var(--grad-gold);
+  transition: width .35s var(--ease), background .25s;
+}
+.sm-goal-bar i.reached { background: linear-gradient(90deg,#5fae7b,#85d89f); }
+.sm-goal-bar i.over    { background: linear-gradient(90deg,#5fae7b,#a8e6b8); }
+.sm-goal-legend {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 7px; font-size: .7rem; font-weight: 800; color: var(--text-3);
+}
+.sm-goal-legend #smGoalPct { font-variant-numeric: tabular-nums; }
+.sm-goal-target { color: var(--text-2); }
+
+/* ---- اسلایدر ---- */
+.sm-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 30px; background: transparent; margin-top: 12px;
+  outline: none; cursor: pointer; touch-action: pan-y;
+}
+.sm-range::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 999px; background: var(--surface-3);
+}
+.sm-range::-moz-range-track {
+  height: 8px; border-radius: 999px; background: var(--surface-3);
+}
+.sm-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 26px; height: 26px; border-radius: 50%; margin-top: -9px;
+  background: var(--grad-gold); border: 3px solid var(--surface-2);
+  box-shadow: 0 3px 12px rgba(0,0,0,.4); cursor: pointer;
+  transition: transform .12s var(--ease);
+}
+.sm-range::-webkit-slider-thumb:active { transform: scale(1.15); }
+.sm-range::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--grad-gold); border: 3px solid var(--surface-2);
+  box-shadow: 0 3px 12px rgba(0,0,0,.4); cursor: pointer;
+}
+.sm-range-course::-webkit-slider-thumb { background: linear-gradient(135deg,#8aa791,#a8c4b0); }
+.sm-range-course::-moz-range-thumb     { background: #8aa791; }
+
+/* ---- پریست‌های درصد ---- */
+.sm-presets {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 6px; margin-top: 12px;
+}
+.sm-presets button {
+  min-height: 38px; border-radius: 11px;
+  border: 1px solid var(--border-soft); background: var(--surface-3);
+  color: var(--text-2); font-size: .74rem; font-weight: 800;
+  cursor: pointer; transition: .15s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sm-presets button:hover  { border-color: var(--gold); color: var(--gold-light); }
+.sm-presets button.active {
+  background: var(--gold-glass); border-color: var(--gold);
+  color: var(--gold-light); font-weight: 900;
+}
+.sm-presets button:active { transform: scale(.95); }
+
+/* ---- حال و احساس ---- */
+.sm-feelings { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.sm-feelings button {
+  min-height: 74px; border-radius: 15px;
+  border: 1.5px solid var(--border-soft); background: var(--surface);
+  color: var(--text-2); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; padding: 8px 2px;
+  transition: .18s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sm-feel-ico { display: grid; place-items: center; line-height: 0; transition: transform .18s var(--ease); }
+.sm-feelings button span:last-child { font-size: .68rem; font-weight: 800; white-space: nowrap; }
+.sm-feelings button:hover { border-color: var(--gold); color: var(--gold-light); }
+.sm-feelings button:hover .sm-feel-ico { transform: translateY(-2px) scale(1.06); }
+.sm-feelings button.active {
+  border-color: var(--gold); background: var(--gold-glass);
+  color: var(--gold-light); box-shadow: 0 0 0 3px rgba(203,172,128,.12);
+}
+.sm-feelings button.active .sm-feel-ico { transform: scale(1.1); }
+.sm-feelings button:active { transform: scale(.95); }
+
+/* ---- اکشن پایین ---- */
+.sm-actions {
+  padding: 14px 22px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-soft);
+  background: inherit; flex-shrink: 0;
+}
+.sm-confirm { min-height: 50px; font-size: .95rem; font-weight: 900; border-radius: 15px; }
+
+/* ---- مودال یادداشت هم همان زبان طراحی ---- */
+.note-modal .modal-head { margin: 0; padding: 18px 22px 12px; }
+.note-modal textarea { min-height: 120px; }
+.note-modal .btn { margin: 0 22px calc(18px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 44px); }
+.note-modal .muted { padding-inline: 22px; }
+
+/* =========================== موبایل =========================== */
+@media (max-width: 600px) {
+  /* شیت پایینی: از پایین می‌آید، گوشه‌های بالا گرد */
+  .modal-backdrop:has(.status-modal),
+  .modal-backdrop:has(.note-modal) { padding: 0; align-items: flex-end; }
+
+  .status-modal,
+  .note-modal {
+    max-width: 100% !important;
+    width: 100%;
+    max-height: 93vh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    transform: translateY(100%);
+  }
+  .modal-backdrop.open .status-modal,
+  .modal-backdrop.open .note-modal { transform: translateY(0); }
+
+  .sheet-grip { display: flex; }
+
+  .sm-head { padding: 6px 18px 12px; }
+  .sm-body { padding: 12px 18px 6px; }
+  .sm-actions { padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+  .sm-card { padding: 13px 14px 14px; border-radius: 16px; }
+  .sm-stepper { grid-template-columns: 48px 1fr 48px; }
+  .sm-step-mid { min-height: 50px; }
+  .sm-step-input { font-size: 1.45rem; }
+
+  /* ۵ گزینه در موبایل خیلی باریک می‌شود — ۳ تا بالا، ۲ تا وسط */
+  .sm-feelings { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .sm-feelings button { grid-column: span 2; min-height: 68px; }
+  .sm-feelings button:nth-child(4),
+  .sm-feelings button:nth-child(5) { grid-column: span 3; }
+
+  .sm-presets button { min-height: 42px; font-size: .72rem; }
+  .sm-confirm { min-height: 52px; }
+  .sm-range { height: 34px; }
+  .sm-range::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -10px; }
+}
+
+/* صفحه‌های خیلی کوتاه (موبایل افقی) */
+@media (max-height: 520px) {
+  .status-modal, .note-modal { max-height: 96vh; }
+  .sm-card { padding: 10px 12px 12px; margin-bottom: 8px; }
+  .sm-card-head { margin-bottom: 10px; }
+  .sm-feelings button { min-height: 56px; }
+  .sm-step-mid { min-height: 44px; }
+}
+
+/* احترام به کاربرانی که انیمیشن کمتر می‌خواهند */
+@media (prefers-reduced-motion: reduce) {
+  .status-modal, .note-modal, .modal-backdrop,
+  .sm-range::-webkit-slider-thumb, .sm-feelings button { transition: none !important; }
+}
 
 @media (max-width:600px){
   .s-task { padding:13px 12px; gap:10px; border-radius:18px; }

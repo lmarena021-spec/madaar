@@ -11,7 +11,7 @@ $now = time();
 panel_start('آزمون‌ها', 'آزمون‌های تو', 'student', 'exams', ['student.css']);
 ?>
 <?php if (!$exams): ?>
-  <div class="panel"><div class="empty-state"><div class="es-ico"><?= icon('clipboard',34) ?></div><p>فعلاً آزمونی منتشر نشده 🌱</p><p class="muted" style="font-size:.84rem">به‌محض انتشار آزمون توسط مشاور، اینجا نمایش داده می‌شود.</p></div></div>
+  <div class="panel"><div class="empty-state"><div class="es-ico"><?= icon('clipboard',34) ?></div><p>فعلاً آزمونی منتشر نشده</p><p class="muted" style="font-size:.84rem">به‌محض انتشار آزمون توسط مشاور، اینجا نمایش داده می‌شود.</p></div></div>
 <?php else: ?>
 <div class="exam-grid">
   <?php foreach ($exams as $e):

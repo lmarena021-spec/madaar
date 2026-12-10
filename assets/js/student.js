@@ -52,75 +52,214 @@
     }
   }
 
-  function openStatusModal(row, status){
-    pendingRow = row; selectedFeeling = row.dataset.feeling || '';
-    const target = parseInt(row.dataset.target) || 0;
-    const title = row.querySelector('.st-title-main')?.textContent.trim() || row.querySelector('.st-title')?.textContent.trim() || 'تسک';
-    document.getElementById('smTaskId').value = row.dataset.id;
-    document.getElementById('smStatus').value = status;
-    document.getElementById('smTitle').textContent = title;
-    document.getElementById('smIcon').textContent = status==='full' ? '✓' : '●';
+  /* ---------------- مودال ثبت وضعیت ---------------- */
+  const STATUS_META = {
+    full:    { icon:'status-full',    label:'اجرای کامل',   sub:'چه خوب! چند تا زدی؟' },
+    partial: { icon:'status-partial', label:'اجرای ناقص',   sub:'بخشی انجام شد — چقدرش؟' },
+    missed:  { icon:'status-missed',  label:'عدم اجرا',     sub:'امروز انجامش ندی' },
+  };
 
-    const amountWrap = document.getElementById('smAmountWrap');
-    const count = document.getElementById('smCount');
-    const range = document.getElementById('smRange');
+  function smEl(id){ return document.getElementById(id); }
+
+  /** نوار پیشرفت نسبت به هدف */
+  function refreshGoal(){
+    const count = smEl('smCount'), fill = smEl('smGoalFill'),
+          pctEl = smEl('smGoalPct'), tgtEl = smEl('smGoalTarget'),
+          range = smEl('smRange');
+    if (!count || !fill) return;
+    const target = parseInt(pendingRow?.dataset.target || '0', 10) || 0;
+    const unit   = pendingRow?.dataset.targetUnit || '';
+    const val    = Math.max(0, parseInt(count.value || '0', 10) || 0);
+
+    fill.classList.remove('reached','over');
     if (target > 0) {
-      amountWrap.style.display = '';
-      document.getElementById('smTargetText').textContent = 'از '+faNum(target)+' '+(row.dataset.targetUnit||'');
-      const currentDone = parseInt(row.dataset.done)||0;
-      const val = status==='full' ? Math.max(target, currentDone || target) : Math.max(1, currentDone || Math.ceil(target/2));
-      const softMax = Math.max(target * 3, val, target + 50);
-      count.removeAttribute('max'); range.max = softMax; count.value = val; range.value = Math.min(val, softMax);
+      const pct = Math.min(100, Math.round((val / target) * 100));
+      fill.style.width = pct + '%';
+      if (val >= target) fill.classList.add(val > target ? 'over' : 'reached');
+      if (pctEl) pctEl.textContent = faNum(pct) + '٪ از هدف';
+      if (tgtEl) tgtEl.textContent = 'هدف: ' + faNum(target) + ' ' + unit;
     } else {
-      amountWrap.style.display = 'none'; count.value = status==='full' ? 1 : 0; range.value = count.value;
+      fill.style.width = val > 0 ? '100%' : '0%';
+      if (val > 0) fill.classList.add('reached');
+      if (pctEl) pctEl.textContent = val > 0 ? 'انجام شد' : 'انجام نشده';
+      if (tgtEl) tgtEl.textContent = '';
     }
-
-    const course = document.getElementById('smCourse');
-    const courseRange = document.getElementById('smCourseRange');
-    const cp = row.dataset.course ? parseInt(row.dataset.course) : (status==='full' ? 100 : 50);
-    course.value = cp; courseRange.value = cp;
-
-    const needsFeeling = feelingTypes.includes(row.dataset.type || '');
-    document.getElementById('smFeelingWrap').style.display = needsFeeling ? '' : 'none';
-    document.querySelectorAll('[data-feeling]').forEach(b=>b.classList.toggle('active', b.dataset.feeling===selectedFeeling));
-
-    openModal('taskStatusModal');
-    setTimeout(()=>course.focus(), 180);
+    // اسلایدر را با شمارنده هم‌گام نگه دار
+    if (range) {
+      const softMax = parseInt(range.max || '0', 10) || val || 1;
+      if (val > softMax) { range.max = val; }
+      range.value = Math.min(val, parseInt(range.max, 10));
+    }
   }
 
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-status-action]');
-    if (!btn) return;
-    const row = btn.closest('.s-task');
-    const status = btn.dataset.statusAction;
-    if (status === 'missed') {
-      sendStatus(row, {status:'missed', done_count:0, course_percent:0});
-      return;
+  /** درصد کورس: اسلایدر + عدد مخفی + پریست‌ها */
+  function setCourse(v){
+    v = Math.max(0, Math.min(100, parseInt(v || '0', 10) || 0));
+    const num = smEl('smCourse'), range = smEl('smCourseRange'), out = smEl('smCourseOut');
+    if (num) num.value = v;
+    if (range) range.value = v;
+    if (out) out.textContent = faNum(v) + '٪';
+    document.querySelectorAll('.sm-presets button').forEach(b=>{
+      b.classList.toggle('active', parseInt(b.dataset.course,10) === v);
+    });
+  }
+
+  function openStatusModal(row, status){
+    pendingRow = row;
+    selectedFeeling = row.dataset.feeling || '';
+
+    const target = parseInt(row.dataset.target) || 0;
+    const unit   = row.dataset.targetUnit || '';
+    const title  = row.querySelector('.st-title-main')?.textContent.trim()
+                || row.querySelector('.st-title')?.textContent.trim() || 'تسک';
+
+    smEl('smTaskId').value = row.dataset.id;
+    smEl('smStatus').value = status;
+    smEl('smTitle').textContent = title;
+
+    const meta = STATUS_META[status] || STATUS_META.full;
+    const badge = smEl('smStatusBadge');
+    if (badge) {
+      badge.innerHTML = window.__SM_ICONS__?.[meta.icon] || '';
+      badge.className = 'sm-status-badge is-' + status;
     }
-    openStatusModal(row, status);
+    smEl('smSubtitle').textContent = meta.sub;
+
+    // ---- تعداد ----
+    const amountWrap = smEl('smAmountWrap');
+    const count = smEl('smCount');
+    const range = smEl('smRange');
+    const unitEl = smEl('smUnit');
+
+    if (target > 0) {
+      amountWrap.style.display = '';
+      smEl('smTargetText').textContent = 'هدف: ' + faNum(target) + ' ' + unit;
+      if (unitEl) unitEl.textContent = unit;
+      const currentDone = parseInt(row.dataset.done) || 0;
+      const val = status === 'full'
+        ? Math.max(target, currentDone || target)
+        : Math.max(0, currentDone || Math.ceil(target / 2));
+      const softMax = Math.max(target * 3, val, target + 50);
+      count.removeAttribute('max');
+      count.value = val;
+      range.max = softMax;
+    } else {
+      amountWrap.style.display = 'none';
+      if (unitEl) unitEl.textContent = '';
+      count.value = status === 'full' ? 1 : 0;
+      range.value = count.value;
+    }
+    refreshGoal();
+
+    // ---- کورس ----
+    const cp = row.dataset.course ? parseInt(row.dataset.course)
+             : (status === 'full' ? 100 : 50);
+    setCourse(cp);
+
+    // ---- حال ----
+    const needsFeeling = feelingTypes.includes(row.dataset.type || '');
+    smEl('smFeelingWrap').style.display = needsFeeling ? '' : 'none';
+    document.querySelectorAll('[data-feeling]').forEach(b=>{
+      b.classList.toggle('active', b.dataset.feeling === selectedFeeling);
+    });
+
+    openModal('taskStatusModal');
+    document.body.classList.add('sm-open');
+
+    // فوکوس را روی دکمهٔ اصلی نگذار (کیبورد موبایل باز می‌شود)
+    // فقط در دسکتاپ شمارنده را انتخاب کن
+    if (window.matchMedia('(min-width: 601px)').matches) {
+      setTimeout(()=>{ count.focus(); count.select(); }, 220);
+    }
+  }
+
+  /* ---- بستن: کلاس بدنه پاک شود ---- */
+  function closeStatusModal(){
+    closeModal('taskStatusModal');
+    document.body.classList.remove('sm-open');
+  }
+  document.querySelectorAll('#taskStatusModal [data-close]').forEach(b=>{
+    b.addEventListener('click', closeStatusModal);
+  });
+  document.getElementById('taskStatusModal')?.addEventListener('click', e=>{
+    if (e.target.id === 'taskStatusModal') closeStatusModal();
+  });
+  document.addEventListener('keydown', e=>{
+    if (e.key === 'Escape' && document.getElementById('taskStatusModal')?.classList.contains('open')) {
+      closeStatusModal();
+    }
   });
 
-  document.getElementById('smRange')?.addEventListener('input', e=>{ document.getElementById('smCount').value=e.target.value; });
-  document.getElementById('smCount')?.addEventListener('input', e=>{ const r=document.getElementById('smRange'); if(parseInt(e.target.value||0)>parseInt(r.max||0)) r.max=e.target.value; r.value=e.target.value; });
-  document.getElementById('smCourseRange')?.addEventListener('input', e=>{ document.getElementById('smCourse').value=e.target.value; });
-  document.getElementById('smCourse')?.addEventListener('input', e=>{ document.getElementById('smCourseRange').value=e.target.value; });
-  document.addEventListener('click', e=>{
-    const b=e.target.closest('[data-feeling]'); if(!b) return;
-    selectedFeeling=b.dataset.feeling;
-    document.querySelectorAll('[data-feeling]').forEach(x=>x.classList.toggle('active', x===b));
+  /* ---- استپر + / - ---- */
+  document.querySelectorAll('#taskStatusModal .sm-step').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const count = smEl('smCount');
+      const cur = parseInt(count.value || '0', 10) || 0;
+      const next = Math.max(0, cur + parseInt(btn.dataset.step, 10));
+      count.value = next;
+      refreshGoal();
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
   });
-  document.getElementById('smConfirm')?.addEventListener('click', async ()=>{
+
+  /* ---- اسلایدر ↔ شمارنده ---- */
+  smEl('smRange')?.addEventListener('input', e=>{
+    smEl('smCount').value = e.target.value;
+    refreshGoal();
+  });
+  smEl('smCount')?.addEventListener('input', refreshGoal);
+
+  /* ---- کورس ---- */
+  smEl('smCourseRange')?.addEventListener('input', e=> setCourse(e.target.value));
+  smEl('smCourse')?.addEventListener('input', e=> setCourse(e.target.value));
+  document.querySelectorAll('.sm-presets button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      setCourse(b.dataset.course);
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
+  });
+
+  /* ---- حال ---- */
+  document.addEventListener('click', e=>{
+    const b = e.target.closest('[data-feeling]');
+    if (!b) return;
+    selectedFeeling = b.dataset.feeling;
+    document.querySelectorAll('[data-feeling]').forEach(x=>{
+      x.classList.toggle('active', x === b);
+    });
+    if (navigator.vibrate) navigator.vibrate(10);
+  });
+
+  /* ---- ثبت ---- */
+  smEl('smConfirm')?.addEventListener('click', async ()=>{
     if (!pendingRow) return;
-    const status = document.getElementById('smStatus').value;
+    const status = smEl('smStatus').value;
     const target = parseInt(pendingRow.dataset.target) || 0;
-    const count = target > 0 ? document.getElementById('smCount').value : (status==='full'?1:0);
-    const course = document.getElementById('smCourse').value;
-    if (course === '' || parseInt(course)<0 || parseInt(course)>100) return toast('درصد کورس را بین ۰ تا ۱۰۰ وارد کن','error');
-    if (target > 0 && (count === '' || parseInt(count)<0)) return toast('تعداد انجام‌شده معتبر نیست','error');
-    if (feelingTypes.includes(pendingRow.dataset.type||'') && !selectedFeeling) return toast('حست را برای این تسک انتخاب کن','error');
-    closeModal('taskStatusModal');
-    await sendStatus(pendingRow, {status, done_count:count, course_percent:course, student_feeling:selectedFeeling});
+    const count  = target > 0 ? smEl('smCount').value : (status === 'full' ? 1 : 0);
+    const course = smEl('smCourse').value;
+    const btn    = smEl('smConfirm');
+
+    if (course === '' || parseInt(course) < 0 || parseInt(course) > 100) {
+      return toast('درصد کورس را بین ۰ تا ۱۰۰ وارد کن', 'error');
+    }
+    if (target > 0 && (count === '' || parseInt(count) < 0)) {
+      return toast('تعداد انجام‌شده معتبر نیست', 'error');
+    }
+    if (feelingTypes.includes(pendingRow.dataset.type || '') && !selectedFeeling) {
+      return toast('حست را برای این تسک انتخاب کن', 'error');
+    }
+
+    btn.disabled = true;
+    closeStatusModal();
+    const row = pendingRow;
     pendingRow = null;
+    await sendStatus(row, { status, done_count: count, course_percent: course, student_feeling: selectedFeeling });
+    btn.disabled = false;
+  });
+
+  /* ---- کلید Enter در شمارنده = ثبت ---- */
+  smEl('smCount')?.addEventListener('keydown', e=>{
+    if (e.key === 'Enter') { e.preventDefault(); smEl('smConfirm')?.click(); }
   });
 
   function updateProgress() {

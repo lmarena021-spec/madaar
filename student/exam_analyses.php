@@ -47,7 +47,7 @@ panel_start('تحلیل آزمون‌ها', 'میز کار هوشمند ریشه
 <div class="greet-card reveal in" style="margin-bottom: 24px; background: linear-gradient(135deg, #182a20, #0c1512); border: 1px solid rgba(178, 148, 95, 0.35);">
   <div class="between" style="align-items: center; flex-wrap: wrap; gap: 16px;">
     <div>
-      <div class="gc-sub">پنل هوشمند مَدار 🧠</div>
+      <div class="gc-sub">پنل هوشمند مَدار</div>
       <h2 style="margin-top: 4px; color: var(--gold-light);">کدام آزمون را تحلیل کنیم؟</h2>
       <p class="muted" style="font-size: 13.5px; margin-top: 6px; line-height: 1.6; max-width: 600px;">
         رتبه‌های برتر کنکور معتقدند «ارزش تحلیل آزمون از خود آزمون بیشتر است». مَدار به شما کمک می‌کند تمام خطاهای علمی و بی‌دقتی‌های رفتاری خود را ریشه‌یابی کرده و برای هفته‌های بعد نقشه اقدام بسازید.
@@ -130,7 +130,7 @@ panel_start('تحلیل آزمون‌ها', 'میز کار هوشمند ریشه
   <?php if (empty($latestAnalyses)): ?>
     <div class="empty-state">
       <div class="es-ico"><?= icon('chart', 32) ?></div>
-      <p>هنوز تحلیلی ثبت نکرده‌اید 🌱</p>
+      <p>هنوز تحلیلی ثبت نکرده‌اید</p>
       <p class="muted" style="font-size: 12px;">پس از اولین آزمون، تحلیل آن را در مَدار ثبت کنید تا در این بخش نمایش داده شود.</p>
     </div>
   <?php else: ?>

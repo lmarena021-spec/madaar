@@ -25,7 +25,7 @@ panel_start('دستاوردها', 'نشان‌های افتخار تو', 'studen
   <div class="between wrap gap-4">
     <div class="flex gap-4" style="align-items:center">
       <div class="ring-wrap"><div class="ring" data-p="<?= $total?round($earnedCount/$total*100):0 ?>" style="--p:0"><span><?= fa_num($earnedCount) ?>/<?= fa_num($total) ?></span></div></div>
-      <div><h3 style="font-size:1.2rem">آفرین <?= e(explode(' ',(string)$u['full_name'])[0]) ?>! 🎉</h3>
+      <div><h3 style="font-size:1.2rem">آفرین <?= e(explode(' ',(string)$u['full_name'])[0]) ?>!</h3>
         <p class="muted"><?php if($total):?><?= fa_num($earnedCount) ?> نشان از <?= fa_num($total) ?> نشان را کسب کرده‌ای.<?php else:?>هنوز نشانی تعریف نشده است.<?php endif;?></p></div>
     </div>
     <span class="badge badge-gold" style="padding:9px 16px"><?= icon('fire',15) ?> <?= fa_num($streak) ?> روز استریک</span>
@@ -33,7 +33,7 @@ panel_start('دستاوردها', 'نشان‌های افتخار تو', 'studen
 </div>
 
 <?php if (!$all): ?>
-  <div class="panel"><div class="empty-state"><div class="es-ico"><?= icon('trophy',34) ?></div><p>هنوز دستاوردی تعریف نشده است 🌱</p><p class="muted" style="font-size:.85rem">مشاورت به‌زودی نشان‌ها را اضافه می‌کند.</p></div></div>
+  <div class="panel"><div class="empty-state"><div class="es-ico"><?= icon('trophy',34) ?></div><p>هنوز دستاوردی تعریف نشده است</p><p class="muted" style="font-size:.85rem">مشاورت به‌زودی نشان‌ها را اضافه می‌کند.</p></div></div>
 <?php else: ?>
 <div class="ach-grid">
   <?php foreach ($all as $i=>$a):

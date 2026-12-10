@@ -166,7 +166,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
           ?>
             <div class="bubble-row-item<?= $isCancelled ? ' cancelled-question' : '' ?>" data-q="<?= (int)$q['id'] ?>" data-gnum="<?= $qi+1 ?>" data-cancelled="<?= $isCancelled ? '1':'0' ?>" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:10px 20px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 4px 12px rgba(0,0,0,0.1);position:relative;<?= $isCancelled?'flex-wrap:wrap':'' ?>"> 
               <?php if($isCancelled): ?>
-              <div class="cancelled-question-label" style="width:100%">✕ این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
+              <div class="cancelled-question-label" style="width:100%">این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
               <?php endif; ?>
               
               <div class="flex gap-3" style="align-items:center">
@@ -218,7 +218,7 @@ page_head('آزمون: ' . $exam['title'], '', ['exam.css']);
             <button class="eq-flag <?= $fl?'on':'' ?>" data-flag data-tip="علامت برای مرور" <?= !empty($q['is_cancelled'])?'disabled':'' ?>><?= icon('flag',16) ?></button>
           </div>
           <?php if(!empty($q['is_cancelled'])): ?>
-          <div class="cancelled-question-label" style="margin-bottom:12px">✕ این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
+          <div class="cancelled-question-label" style="margin-bottom:12px">این سوال حذف شد — در نمره محاسبه نمی‌شود</div>
           <?php endif; ?>
           <?php if($q['q_image']):?><div class="eq-image"><img src="<?= url($q['q_image']) ?>" alt="" loading="lazy"></div><?php endif;?>
           <div class="eq-text"><?= nl2br(e($q['q_text'] ?: '—')) ?></div>

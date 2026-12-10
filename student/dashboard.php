@@ -62,14 +62,14 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 <div class="panel" style="background: linear-gradient(135deg, rgba(95,174,123,.12), rgba(12,21,18,.92)); border: 2px solid var(--success); border-radius: 18px; padding: 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 24px rgba(95,174,123,.2); animation: pulse Glow 2s infinite alternate;">
   <div style="display: flex; align-items: center; gap: 14px;">
     <div style="background: var(--success); color: #0c1512; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">
-      🔴
+      <?= icon('dot',12) ?>
     </div>
     <div>
       <span style="font-size: 11px; color: var(--success); font-weight: 1000; text-transform: uppercase;">
         جلسه آنلاین فعال · LIVE
       </span>
       <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;">
-        🎥 «<?= e($los['title']) ?>»
+        <?= icon('video',15) ?> «<?= e($los['title']) ?>»
       </h3>
       <p class="muted" style="font-size: 12.5px; margin-top: 2px;">
         توسط <?= e($los['advisor_name']) ?> · کد: <code style="background:rgba(0,0,0,.3);padding:1px 6px;border-radius:4px"><?= e($los['jitsi_room_name']) ?></code>
@@ -85,16 +85,16 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 <?php foreach($todayMeetings as $tm):
   $tmIsClass = ($tm['session_type'] ?? 'consultation') === 'class';
   $tmTypeLabel = $tmIsClass ? 'کلاس درسی' : 'جلسه مشاوره';
-  $tmTypeEmoji = $tmIsClass ? '👥' : '👤';
+  $tmTypeIcon = $tmIsClass ? icon('users-2', 15) : icon('user-2', 15);
 ?>
 <div class="panel alert-pulse" style="background: linear-gradient(135deg, #1c2823, #0c1512); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 20px rgba(178,148,95,0.15); animation: pulse Glow 2s infinite alternate;">
   <div style="display: flex; align-items: center; gap: 14px;">
     <div style="background: rgba(178, 148, 95, 0.15); color: var(--gold-light); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">
-      🔔
+      <?= icon('bell',15) ?>
     </div>
     <div>
       <span style="font-size: 11px; color: var(--gold-light); font-weight: 900; text-transform: uppercase;">
-        هشدار <?= $tmTypeLabel ?> امروز <?= $tmTypeEmoji ?>
+        هشدار <?= $tmTypeLabel ?> امروز <?= $tmTypeIcon ?>
       </span>
       <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;">
         <?= $tmTypeLabel ?>: «<?= e($tm['title']) ?>»
@@ -110,7 +110,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 <div class="greet-card reveal in">
   <div class="between" style="align-items:flex-start">
     <div>
-      <div class="gc-sub"><?= e($greet) ?> 👋</div>
+      <div class="gc-sub"><?= e($greet) ?> <?= icon('wave', 18) ?></div>
       <h2><?= e($first) ?> عزیز</h2>
     </div>
     <span class="badge" style="background:rgba(12,21,18,.25);color:#0c1512;border:none"><?= icon('fire',15) ?> <?= fa_num($u['streak']) ?> روز پیاپی</span>
@@ -122,8 +122,12 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
   <div class="mood-wrap">
     <span class="mood-label">حال امروزت چطوره؟</span>
     <div class="mood-row" id="moodRow">
-      <?php foreach (['😄'=>'happy','🙂'=>'ok','😐'=>'meh','😴'=>'tired','😣'=>'stressed'] as $emo=>$key): ?>
-      <button class="mood-btn <?= $todayMood===$key?'active':'' ?>" data-mood="<?= $key ?>" type="button"><?= $emo ?></button>
+      <?php
+      // آیکون اختصاصی جای ایموجی — هم‌خانواده با آیکون‌های مودال
+      $moodIcons = ['happy'=>'feel-great','ok'=>'feel-good','meh'=>'sunrise','tired'=>'feel-tired','stressed'=>'feel-bad'];
+      foreach ($moodIcons as $key => $ico): ?>
+      <button class="mood-btn <?= $todayMood===$key?'active':'' ?>" data-mood="<?= $key ?>" type="button"
+              aria-label="<?= e(MOODS[$key]['label'] ?? $key) ?>"><?= icon($ico, 26) ?></button>
       <?php endforeach; ?>
     </div>
   </div>
@@ -134,7 +138,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 
 <?php if($webNotifEnabled): ?>
 <div class="panel notif-permission mb-4" style="display:none">
-  <div><b>🔔 اعلان مرورها را فعال کن</b><span>برای اینکه وب‌اپ زمان مرورهای مهم را روی گوشی یادآوری کند، اجازه اعلان را فعال کن.</span></div>
+  <div><b><?= icon('bell', 17) ?> اعلان مرورها را فعال کن</b><span>برای اینکه وب‌اپ زمان مرورهای مهم را روی گوشی یادآوری کند، اجازه اعلان را فعال کن.</span></div>
   <button class="btn btn-gold btn-sm" type="button" data-notif-enable>فعال‌سازی اعلان</button>
 </div>
 <script>if('Notification' in window && Notification.permission==='default') document.currentScript.previousElementSibling.style.display='flex';</script>
@@ -142,7 +146,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 
 <?php if(($reviewCounts['due'] ?? 0) > 0): ?>
 <div class="panel review-due-banner reveal" data-d="1" style="margin-bottom:18px">
-  <div><b>🔁 وقت مرور فاصله‌دار</b><span><?= fa_num($reviewCounts['due']) ?> مبحث برای مرور آماده است.</span></div>
+  <div><b><?= icon('repeat', 17) ?> وقت مرور فاصله‌دار</b><span><?= fa_num($reviewCounts['due']) ?> مبحث برای مرور آماده است.</span></div>
   <a class="btn btn-gold btn-sm" href="<?= url('student/reviews.php') ?>">مشاهده مرورها</a>
 </div>
 <?php endif; ?>
@@ -156,13 +160,13 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
     <a href="<?= url('student/plan.php') ?>" class="btn btn-ghost btn-sm">هفته کامل <?= icon('arrow-left',15) ?></a>
   </div>
   <?php if (!$todayTasks): ?>
-    <div class="empty-state"><div class="es-ico"><?= icon('inbox',30) ?></div><p>برای امروز تسکی ثبت نشده 🌱</p><p class="muted" style="font-size:.84rem">از یک روز استراحت لذت ببر یا برنامه‌ی کامل هفته را ببین.</p></div>
+    <div class="empty-state"><div class="es-ico"><?= icon('inbox',30) ?></div><p>برای امروز تسکی ثبت نشده</p><p class="muted" style="font-size:.84rem">از یک روز استراحت لذت ببر یا برنامه‌ی کامل هفته را ببین.</p></div>
   <?php else: ?>
     <?php $todayMissed = count(array_filter($todayTasks, fn($t)=>task_status($t)==='missed')); ?>
     <?php if (($todayDone + $todayPartial + $todayMissed) < $todayTotal): ?>
-    <div class="hint-bar"><?= icon('info',16) ?><span>از سه دکمه‌ی <b>✓ کامل</b>، <b>● ناقص</b> یا <b>× عدم اجرا</b> استفاده کن. <?= fa_num($todayTotal-$todayDone-$todayPartial-$todayMissed) ?> تسک مونده!</span></div>
+    <div class="hint-bar"><?= icon('info',16) ?><span>از سه دکمه‌ی <b>کامل</b>، <b>ناقص</b> یا <b>عدم اجرا</b> استفاده کن. <?= fa_num($todayTotal-$todayDone-$todayPartial-$todayMissed) ?> تسک مونده!</span></div>
     <?php else: ?>
-    <div class="hint-bar done"><?= icon('check-circle',16) ?><span>عالیه! همه‌ی تسک‌های امروز رو زدی 🎉</span></div>
+    <div class="hint-bar done"><?= icon('check-circle',16) ?><span>عالیه! همه‌ی تسک‌های امروز رو زدی</span></div>
     <?php endif; ?>
     <div class="task-list" id="todayTasks">
       <?php foreach ($todayTasks as $t): ?>
@@ -201,6 +205,13 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
   window.NOTIF_URL = '<?= url('api/notifications.php') ?>';
   window.NOTIF_READ_URL = '<?= url('api/notifications.php?read=1') ?>';
   window.API_MOOD = '<?= url('api/mood.php') ?>';
+
+  // آیکون‌های SVG برای بدنهٔ مودال (بج وضعیت) — از همان مجموعهٔ includes/icons.php
+  window.__SM_ICONS__ = {
+    'status-full':    <?= json_encode(icon('status-full', 20), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+    'status-partial': <?= json_encode(icon('status-partial', 20), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+    'status-missed':  <?= json_encode(icon('status-missed', 20), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+  };
 
   // ===== لایو داشبورد — آپدیت خودکار هر ۲ ثانیه =====
   (function(){
@@ -279,15 +290,15 @@ function student_task_card(array $t): string {
     $typeLabel = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
     $subjTag = $t['subj_name'] ? '<span class="st-subj" style="background:'.e($color).'22;color:'.e($color).'">'.e($t['subj_name']).'</span>' : '';
     $feel = feeling_info($t['student_feeling'] ?? null);
-    $feelTag = $feel ? '<span class="st-feel">'.$feel['emoji'].' '.e($feel['label']).'</span>' : '';
+    $feelTag = $feel ? '<span class="st-feel">'.icon($feel['icon'] ?? 'smile', 13).' '.e($feel['label']).'</span>' : '';
     $fb = $t['advisor_feedback'] ? '<div class="st-feedback"><span class="ico">'.icon('message',15).'</span><span><b>بازخورد مشاور:</b> '.e($t['advisor_feedback']).'</span></div>' : '';
     $noteBlock = $t['student_note']
       ? '<div class="st-note-box"><span class="st-note-text" data-raw="'.e($t['student_note']).'">'.icon('note',13).' '.e($t['student_note']).'</span> <button class="st-note-edit" data-note="'.(int)$t['id'].'">ویرایش</button></div>'
       : '<button class="st-note-btn" data-note="'.(int)$t['id'].'">'.icon('note',14).' افزودن یادداشت</button>';
     $actions = '<div class="task-actions" aria-label="ثبت وضعیت">'
-      .'<button type="button" class="task-action full '.($status==='full'?'active':'').'" data-status-action="full" title="اجرای کامل">✓</button>'
-      .'<button type="button" class="task-action partial '.($status==='partial'?'active':'').'" data-status-action="partial" title="اجرای ناقص">●</button>'
-      .'<button type="button" class="task-action missed '.($status==='missed'?'active':'').'" data-status-action="missed" title="عدم اجرا">×</button>'
+      .'<button type="button" class="task-action full '.($status==='full'?'active':'').'" data-status-action="full" title="اجرای کامل" aria-label="اجرای کامل">'.icon('status-full',19).'</button>'
+      .'<button type="button" class="task-action partial '.($status==='partial'?'active':'').'" data-status-action="partial" title="اجرای ناقص" aria-label="اجرای ناقص">'.icon('status-partial',19).'</button>'
+      .'<button type="button" class="task-action missed '.($status==='missed'?'active':'').'" data-status-action="missed" title="عدم اجرا" aria-label="عدم اجرا">'.icon('status-missed',19).'</button>'
       .'</div>';
     return '<div class="s-task '.($status==='full'?'done':$status).'" data-id="'.(int)$t['id'].'" data-status="'.$status.'" data-type="'.e($t['task_type']).'" data-target="'.($t['target_count']!==null?(int)$t['target_count']:'').'" data-target-unit="'.e($t['target_unit'] ?? '').'" data-done="'.(int)$t['done_count'].'" data-course="'.(isset($t['course_percent'])&&$t['course_percent']!==null?(int)$t['course_percent']:'').'" data-feeling="'.e($t['student_feeling'] ?? '').'">'
       .$actions

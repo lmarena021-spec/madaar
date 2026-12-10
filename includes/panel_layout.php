@@ -118,12 +118,12 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
         <?php if ($role === 'admin' || $role === 'advisor'): ?>
       <?php if (($u['role'] ?? '') !== 'advisor' || advisor_can_access_page((int)$u['id'], 'guide')): ?>
       <a href="<?= url('admin/guide.php') ?>" class="btn btn-ghost btn-sm flex items-center gap-1.5" style="font-weight: 900; border: 1px solid var(--gold); border-radius: 12px; height: 38px; color: var(--gold-light);">
-        📖 <span>راهنما</span>
+        <?= icon('book-open', 17) ?> <span>راهنما</span>
       </a>
       <?php endif; ?>
         <?php else: ?>
       <a href="<?= url('student/guide.php') ?>" class="btn btn-ghost btn-sm flex items-center gap-1.5" style="font-weight: 900; border: 1px solid var(--sage); border-radius: 12px; height: 38px; color: var(--sage-light);">
-        📖 <span>راهنما</span>
+        <?= icon('book-open', 17) ?> <span>راهنما</span>
       </a>
         <?php endif; ?>
         <a href="<?= url($role==='admin'?'admin/messages.php':'student/messages.php') ?>" class="tb-btn" data-tip="پیام‌ها"><?= icon('message',20) ?><?php if($msgCount>0):?><span class="dot"></span><?php endif;?></a>
@@ -149,7 +149,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
     ?>
       <div class="panel report-due-global <?= $isUrgentReport ? 'urgent' : '' ?>" style="margin-bottom:18px;border:1px solid <?= $isUrgentReport ? 'rgba(255,107,53,.45)' : 'var(--gold)' ?>;background:<?= $isUrgentReport ? 'linear-gradient(135deg,rgba(255,107,53,.13),rgba(12,21,18,.92))' : 'linear-gradient(135deg,rgba(203,172,128,.12),rgba(12,21,18,.92))' ?>;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:12px">
-          <span style="font-size:1.6rem"><?= $isUrgentReport ? '⏰' : '📝' ?></span>
+          <span style="display:grid;place-items:center"><?= icon($isUrgentReport ? 'timer' : 'note', 26) ?></span>
           <div>
             <b><?= $isUrgentReport ? 'کجایی؟ گزارش امروز هنوز ثبت نشده' : 'گزارش در انتظار تکمیل داری' ?></b>
             <div class="muted" style="font-size:.84rem;margin-top:3px">

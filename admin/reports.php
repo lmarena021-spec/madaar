@@ -86,7 +86,7 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
     <span class="u-ava"><?= e(avatar_letters($student['full_name'])) ?></span>
     <div><div style="font-weight:800"><?= e($student['full_name']) ?></div>
       <div class="muted" style="font-size:.78rem"><?= e($student['field'] ?: '') ?> · <?= icon('fire',12) ?> <?= fa_num($student['streak']) ?> روز
-      <?php $m = current_mood_info($student); if($m): ?> · حال امروز: <span style="color:<?= e($m['color']) ?>"><?= $m['emoji'] ?> <?= e($m['label']) ?></span><?php endif; ?>
+      <?php $m = current_mood_info($student); if($m): ?> · حال امروز: <span style="color:<?= e($m['color']) ?>"><?= icon($m['icon'] ?? 'smile', 15) ?> <?= e($m['label']) ?></span><?php endif; ?>
       </div></div>
   </div>
   <div class="week-nav flex gap-2" style="align-items:center">
@@ -161,7 +161,7 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
           <?php if($t['course_percent']!==null):?><span class="st-prog"><?= fa_num($t['course_percent']) ?>٪ کورس</span><?php endif;?>
           <?php $bonusScore = task_score($t); if($bonusScore > 1): ?><span class="st-prog bonus-score">امتیاز <?= fa_num(number_format($bonusScore,2)) ?></span><?php endif;?>
           <?php if($t['completed_at']):?><span class="st-prog"><?= icon('check',12) ?> <?= jalali_date($t['completed_at'], true) ?></span><?php endif;?>
-          <?php if($fi):?><span class="st-feel"><?= $fi['emoji'] ?> <?= e($fi['label']) ?></span><?php endif;?>
+          <?php if($fi):?><span class="st-feel"><?= icon($fi['icon'] ?? 'smile', 14) ?> <?= e($fi['label']) ?></span><?php endif;?>
         </div>
         <?php if($t['student_note']):?><div class="st-prog" style="margin-top:5px">📝 <?= e($t['student_note']) ?></div><?php endif;?>
         <?php if($t['advisor_feedback']):?><div class="st-feedback"><span class="ico"><?= icon('message',15) ?></span><span><b>بازخورد شما:</b> <?= e($t['advisor_feedback']) ?></span></div><?php endif;?>

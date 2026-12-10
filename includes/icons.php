@@ -103,6 +103,58 @@ function icon(string $name, int $size = 22, string $cls = ''): string
         'alert-circle' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
 
         'database'  => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+
+        /* ============ وضعیت تسک ============ */
+        // ✓ کامل — دایرهٔ پر با تیک (اتمام قطعی، پررنگ)
+        'status-full'    => '<circle cx="12" cy="12" r="9.2" fill="currentColor" stroke="none"/><path d="M7.6 12.4l3 3 5.8-6.4" stroke="var(--bg,#0f1419)" stroke-width="2.4"/>',
+        // ◐ ناقص — نیمه پر، مفهوم «بخشی انجام شد»
+        'status-partial' => '<circle cx="12" cy="12" r="9" opacity=".38"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/>',
+        // × عدم اجرا
+        'status-missed'  => '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+        // … در انتظار
+        'status-pending' => '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="8.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+        // تارگت/هدف
+        'target'         => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+        // درصد / کورس — نیم‌دایره با عقربه
+        'gauge'          => '<path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 17l4.2-4.6"/><circle cx="12" cy="17" r="1.5" fill="currentColor" stroke="none"/>',
+        'percent'        => '<path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/>',
+        // شمارش / تکرار
+        'repeat'         => '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+        'minus-circle'   => '<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/>',
+        'plus-circle'    => '<circle cx="12" cy="12" r="9"/><path d="M12 8.5v7M8.5 12h7"/>',
+        // ثانیه‌شمار / زمان صرف‌شده
+        'hourglass'      => '<path d="M7 3h10M7 21h10"/><path d="M7 3v3.5c0 1.5 5 4 5 5.5 0 1.5-5 4-5 5.5V21"/><path d="M17 3v3.5c0 1.5-5 4-5 5.5 0 1.5 5 4 5 5.5V21"/>',
+
+        /* ============ حال و احساس ============ */
+        // آدمک‌های اختصاصی جای ایموجی — همه یک خانوادهٔ خطی، بدون رنگ پوست،
+        // در پوسته هم با currentColor همرنگ می‌شوند
+        'feel-great' => '<circle cx="12" cy="12" r="9"/><path d="M8 13.6c.9 1.9 2.2 2.9 4 2.9s3.1-1 4-2.9"/><path d="M8.6 9.7c.4-.7 1.2-1 1.9-.7M15.4 9.7c-.4-.7-1.2-1-1.9-.7"/><path d="M9.4 7.4c.8-.6 1.7-.9 2.6-.9s1.8.3 2.6.9"/>',
+        'feel-good'  => '<circle cx="12" cy="12" r="9"/><path d="M8.6 14c.8 1.3 1.9 2 3.4 2s2.6-.7 3.4-2"/><circle cx="9.2" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.8" r=".9" fill="currentColor" stroke="none"/>',
+        'feel-hard'  => '<circle cx="12" cy="12" r="9"/><path d="M8.4 15.4c.9-.9 2.1-1.4 3.6-1.4s2.7.5 3.6 1.4"/><path d="M8.2 10.6l2.4-.8M15.8 10.6l-2.4-.8"/><path d="M10.6 17.4c.3-.5.8-.8 1.4-.8s1.1.3 1.4.8"/>',
+        'feel-tired' => '<circle cx="12" cy="12" r="9"/><path d="M8.6 14.4c.8 1 1.9 1.5 3.4 1.5s2.6-.5 3.4-1.5"/><path d="M7.8 9.2h2.8M13.4 9.2h2.8"/>',
+        'feel-bad'   => '<circle cx="12" cy="12" r="9"/><path d="M8.6 16c.8-1.2 1.9-1.8 3.4-1.8s2.6.6 3.4 1.8"/><path d="M7.9 10.9l2.6-1.5M16.1 10.9l-2.6-1.5"/>',
+
+        /* ============ داشبورد ============ */
+        'sparkle'      => '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+        'video'        => '<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l5-2.8v8.6l-5-2.8z"/>',
+        'users-2'      => '<circle cx="8.5" cy="9" r="3.3"/><path d="M2.5 19.5c0-3 2.6-4.8 6-4.8s6 1.8 6 4.8"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 19.5c0-2-.6-3.4-1.8-4.3"/>',
+        'user-2'       => '<circle cx="12" cy="8.2" r="3.6"/><path d="M5 20.5c0-3.6 3.1-5.8 7-5.8s7 2.2 7 5.8"/>',
+        'wave'         => '<path d="M8 11.5V6.8a1.6 1.6 0 0 1 3.2 0v4.4"/><path d="M11.2 11V4.9a1.6 1.6 0 0 1 3.2 0V11"/><path d="M14.4 11V7.2a1.6 1.6 0 0 1 3.2 0V15c0 3.6-2.4 6-6 6-2.6 0-4.3-1.2-5.6-3.4L4.2 14a1.7 1.7 0 0 1 2.9-1.8L8 13.4"/>',
+        'leaf'         => '<path d="M4 20c0-8 5.5-13.5 15-14 .5 8-4.5 15-12 15"/><path d="M4 20c2.5-4.5 6-7.5 10.5-9.5"/>',
+        'sunrise'      => '<path d="M12 3v3M4.5 10l1.6 1.6M19.5 10l-1.6 1.6M2 18h20"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M6 21h12"/>',
+        'moon'         => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+        'note'         => '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4"/>',
+        'inbox'        => '<path d="M3 13h4l1.5 2.5h7L17 13h4"/><path d="M5.5 5h13l2.5 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
+
+        /* ============ تکمیلی ============ */
+        'bank'      => '<path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.7 10v9M14.3 10v9M19 10v9"/><path d="M3 19h18"/>',
+        'building'  => '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/><path d="M10 21v-3h4v3"/>',
+        'medal'     => '<circle cx="12" cy="15" r="6"/><path d="M8.5 9.5L6 2h4l2 4 2-4h4l-2.5 7.5"/><path d="M12 12.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+        'notebook'  => '<rect x="4" y="3" width="15" height="18" rx="2.5"/><path d="M4 8h3M4 12h3M4 16h3M9 3v18"/>',
+        'pin'       => '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+        'x-circle'  => '<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+        'dot'       => '<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>',
+        'smartphone'=> '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 5.5h3"/><circle cx="12" cy="18" r="1.1" fill="currentColor" stroke="none"/>',
     ];
     $p = $paths[$name] ?? $paths['info'];
     $c = $cls ? ' class="' . e($cls) . '"' : '';

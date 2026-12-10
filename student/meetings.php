@@ -27,7 +27,7 @@ panel_start('جلسات مشاوره من', 'برنامه جلسات همفکر�
 <div class="greet-card reveal in" style="margin-bottom: 24px; background: linear-gradient(135deg, #182a20, #0c1512); border: 1px solid rgba(178, 148, 95, 0.35); box-shadow: 0 8px 32px rgba(0,0,0,0.35);">
   <div class="between" style="align-items: center; flex-wrap: wrap; gap: 16px;">
     <div>
-      <div class="gc-sub">اتاق جلسات مشاوره 📅</div>
+      <div class="gc-sub">اتاق جلسات مشاوره <?= icon('calendar',16) ?></div>
       <h2 style="margin-top: 4px; color: var(--gold-light);">جلسات مشاوره پیش‌رو و هماهنگ‌شده</h2>
       <p class="muted" style="font-size: 13.5px; margin-top: 6px; line-height: 1.6; max-width: 650px;">
         برنامه‌ی جلسات مشاوره تلفنی، تصویری یا حضوری خود با مشاور محترم را از این صفحه دنبال کنید. سر زمان جلسه با شما تماس گرفته خواهد شد یا از بستر اعلام‌شده استفاده کنید.
@@ -91,7 +91,7 @@ try {
   <?php if (empty($sessions)): ?>
     <div class="empty-state" style="padding: 50px 20px;">
       <div class="es-ico"><?= icon('calendar', 38) ?></div>
-      <p>هیچ جلسه‌ی مشاوره‌ای برای شما تنظیم نشده است 📅</p>
+      <p>هیچ جلسه‌ی مشاوره‌ای برای شما تنظیم نشده است</p>
       <p class="muted" style="font-size: 13px; margin-top: 6px;">به محض اینکه مشاورتان جلسه‌ای برای شما تنظیم کند، به همراه اعلان در این بخش نمایش داده می‌شود.</p>
     </div>
   <?php else: ?>
@@ -133,7 +133,7 @@ try {
           
           <?php if($isToday && $status === 'scheduled'): ?>
             <div style="position: absolute; top: -1px; left: 24px; background: var(--gold); color: #111; font-size: 11px; font-weight: 1000; padding: 3px 12px; border-radius: 0 0 10px 10px; box-shadow: 0 4px 10px rgba(178,148,95,0.25);">
-              امروز برگزار می‌شود 🔥
+              امروز برگزار می‌شود <?= icon('fire',14) ?>
             </div>
           <?php endif; ?>
 
@@ -141,7 +141,7 @@ try {
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <b style="font-size: 15px; color: var(--text-1);"><?= e($s['title']) ?></b>
                 <span class="badge <?= $isClass ? 'badge-sage' : 'badge-gold' ?>" style="font-size: 10.5px; font-weight: 800; padding: 3px 9px;">
-                  <?= $isClass ? '👥 کلاس درسی' : '👤 جلسه مشاوره' ?>
+                  <?= $isClass ? icon('users-2',14).' کلاس درسی' : icon('user-2',14).' جلسه مشاوره' ?>
                 </span>
                 <span class="badge" style="border:1px solid <?= $statusBorder ?>;background:<?= $statusBg ?>;color:<?= $statusColor ?>;font-size:10.5px;font-weight:bold;padding:3px 9px">
                   <?= $statusLabel ?>

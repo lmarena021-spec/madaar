@@ -120,7 +120,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
 <?php endif; ?>
 
 <div class="stat-cards mb-4">
-  <div class="panel stat"><span class="icon-tile sage">✓</span><div><div class="v"><?= fa_num($snap['full']) ?></div><div class="k">کامل</div></div></div>
+  <div class="panel stat"><span class="icon-tile sage"><?= icon('check',18) ?></span><div><div class="v"><?= fa_num($snap['full']) ?></div><div class="k">کامل</div></div></div>
   <div class="panel stat"><span class="icon-tile">●</span><div><div class="v"><?= fa_num($snap['partial']) ?></div><div class="k">ناقص</div></div></div>
   <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a">×</span><div><div class="v"><?= fa_num($snap['missed']) ?></div><div class="k">قرمز</div></div></div>
   <div class="panel stat"><span class="icon-tile sage"><?= icon('clock',22) ?></span><div><div class="v"><?= fa_num($snap['study_hours']) ?></div><div class="k">ساعت مؤثر</div></div></div>
@@ -144,7 +144,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
   <?php if($isLocked): ?>
     <div class="alert alert-error" style="margin: 16px 0; background: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.2); color: #ea868f; padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px;">
       <?= icon('lock', 20) ?>
-      <span style="font-weight: bold; font-size: 13.5px;">⚠️ این گزارش قفل شده است! مهلت ثبت روزانه، هفتگی و ماهانه فقط تا ساعت ۲۴ ددلاین همان گزارش است.</span>
+      <span style="font-weight: bold; font-size: 13.5px;">این گزارش قفل شده است! مهلت ثبت روزانه، هفتگی و ماهانه فقط تا ساعت ۲۴ ددلاین همان گزارش است.</span>
     </div>
   <?php elseif(!$canSubmitNow): ?>
     <div class="alert alert-info" style="margin: 16px 0; background: rgba(203,172,128,.1); border: 1px solid rgba(203,172,128,.22); color: var(--gold-light); padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px;">
