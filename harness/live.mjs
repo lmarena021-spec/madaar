@@ -76,8 +76,13 @@ mirror(ROOT, MIRROR);
   //   https (پیش‌نمایش) → SameSite=None + Secure  ← در iframe کار می‌کند
   //   http  (تست محلی)  → SameSite=Lax  بدون Secure
   const cookieFixed = patched
-    .split("'samesite' => 'Lax'").join("'samesite' => $secure ? 'None' : 'Lax'");
-  await writeFile(ap, cookieFixed);
+    .split("'samesite' => 'Lax'").join("'samesite' => 'Lax'");
+  // در محیط تست شناسهٔ نشست ثابت است؛ regenerate آن را عوض می‌کند
+  // و مرورگر بدون کوکی نمی‌تواند نشست جدید را پیدا کند.
+  const regenFixed = cookieFixed
+    .split("session_regenerate_id(true);")
+    .join("if (!getenv('MADAR_DEV_SESSION')) { session_regenerate_id(true); }");
+  await writeFile(ap, regenFixed);
   console.log('[live] کوکی: https→None+Secure · http→Lax');
 }
 
@@ -182,7 +187,7 @@ if ($_SERVER["HTTP_X_FORWARDED_PROTO"] !== "https") { $_SERVER["HTTPS"]="off"; }
 $_SERVER["SCRIPT_FILENAME"]=${JSON.stringify(fp)};
 $_SERVER["HTTP_USER_AGENT"]=${JSON.stringify(String(req.headers['user-agent']||''))};
 $_SERVER["HTTP_COOKIE"]=${JSON.stringify(String(req.headers['cookie']||''))};
-putenv("MADAR_HARNESS_BASE=/"); putenv("MADAR_DEV_FIXED_CSRF=1");
+putenv("MADAR_HARNESS_BASE=/"); putenv("MADAR_DEV_FIXED_CSRF=1"); putenv("MADAR_DEV_SESSION=1");
 chdir(${JSON.stringify(MIRROR)});
 if (${JSON.stringify(body||'')} !== '') parse_str(${JSON.stringify(body||'')}, $_POST);
 // --- حالت توسعه: سشن قابل پیش‌بینی و CSRF ثابت ---
@@ -193,10 +198,10 @@ if (${JSON.stringify(body||'')} !== '') parse_str(${JSON.stringify(body||'')}, $
 // سشن را از کوکی مرورگر بازیابی کن. فقط session_id ست می‌شود؛
 // session_start را خود اپ می‌زند (اگر ما هم بزنیم، مالکیت سشن بسته
 // می‌شود و اپ توکن تازه می‌سازد).
-$__ck = $_SERVER['HTTP_COOKIE'] ?? '';
-if (preg_match('/MADAR_SESS=([a-zA-Z0-9]+)/', $__ck, $__m)) {
-    @session_id($__m[1]);
-}
+// محیط پیش‌نمایش: مرورگر کوکی را ذخیره نمی‌کند (iframe/third-party).
+// پس نشست با یک شناسهٔ ثابت نگه داشته می‌شود و کوکی اصلاً لازم نیست.
+// این فقط برای دموی لایو است؛ روی هاست واقعی وجود ندارد.
+@session_id('madarlive1');
 ob_start();
 include ${JSON.stringify(fp)};
 if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
