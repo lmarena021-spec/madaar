@@ -583,3 +583,12 @@
   .app-shell .app-main{ padding:0 !important; }
   .app-shell .content{ padding:14px 10px 92px !important; }
 }
+
+/* ---- fallback برای مرورگرهای بدون :has() (Safari < 15.4) ----
+   شیت پایینی موبایل پدینگ صفر می‌خواهد تا لبه‌به‌لبه باشد.
+   در حالت دسکتاپ اثری ندارد چون padding از @media بالا می‌آید. */
+@supports not selector(:has(*)) {
+  @media (max-width: 600px) {
+    .modal-backdrop { padding: 0; align-items: flex-end; }
+  }
+}
