@@ -75,19 +75,24 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
 <div class="app-shell">
   <div class="sidebar-overlay" data-side-close></div>
   <aside class="sidebar" aria-label="ناوبری اصلی" id="sidebar">
-    <?= brand_block() ?>
+    <div class="sidebar-top">
+      <?= brand_block() ?>
+      <button type="button" class="sidebar-collapse" id="sidebarCollapse" aria-label="جمع کردن نوار کناری" aria-expanded="true" title="جمع کردن نوار کناری">
+        <?= icon('chevron-right',17) ?>
+      </button>
+    </div>
     <nav class="side-nav">
       <span class="label">منو اصلی</span>
       <?php foreach ($items['main'] as [$key,$label,$ic,$href]):
         $cnt = $key==='messages' ? $msgCount : 0; ?>
-      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>">
-        <?= icon($ic,20) ?> <span><?= e($label) ?></span>
+      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>" title="<?= e($label) ?>" <?= $active===$key?'aria-current="page"':'' ?>>
+        <span class="side-icon" aria-hidden="true"><?= icon($ic,19) ?></span> <span class="side-link-label"><?= e($label) ?></span>
         <?php if ($cnt>0): ?><span class="badge-count"><?= fa_num($cnt) ?></span><?php endif; ?>
       </a>
       <?php endforeach; ?>
       <span class="label">حساب</span>
       <?php foreach ($items['other'] as [$key,$label,$ic,$href]): ?>
-      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>"><?= icon($ic,20) ?> <span><?= e($label) ?></span></a>
+      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>" title="<?= e($label) ?>"><span class="side-icon" aria-hidden="true"><?= icon($ic,19) ?></span><span class="side-link-label"><?= e($label) ?></span></a>
       <?php endforeach; ?>
     </nav>
     <div class="side-foot">
@@ -98,8 +103,8 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
           <div class="rl"><?= $role==='admin' ? 'مشاور' : (e($u['field'] ?? 'دانش‌آموز')) ?></div>
         </div>
       </div>
-      <a href="<?= url('pwa_help.php') ?>" class="side-link" style="margin-top:6px;font-size:.82rem;color:var(--text-3)"><?= icon('phone',18) ?> <span>نصب وب‌اپ</span></a>
-      <a href="<?= url('auth/logout.php') ?>" class="side-link" style="margin-top:6px;color:var(--danger)"><?= icon('logout',20) ?> <span>خروج</span></a>
+      <a href="<?= url('pwa_help.php') ?>" class="side-link" title="نصب وب‌اپ" style="margin-top:6px;font-size:.82rem;color:var(--text-3)"><?= icon('phone',18) ?> <span>نصب وب‌اپ</span></a>
+      <a href="<?= url('auth/logout.php') ?>" class="side-link" title="خروج از حساب" style="margin-top:6px;color:var(--danger)"><?= icon('logout',20) ?> <span>خروج</span></a>
     </div>
   </aside>
 
@@ -107,7 +112,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
     <a href="#main-content" class="skip-link">رفتن به محتوای اصلی</a>
     <header class="topbar">
       <div class="flex gap-3" style="align-items:center">
-        <button class="tb-btn mobile-bar" data-side-open aria-label="منو"><?= icon('menu') ?></button>
+        <button class="tb-btn mobile-bar" data-side-open aria-label="باز کردن منوی پنل" aria-controls="sidebar" aria-expanded="false"><?= icon('menu') ?></button>
         <div class="tb-title">
           <h1><?= e($title) ?></h1>
           <?php if ($subtitle): ?><p><?= e($subtitle) ?></p><?php endif; ?>

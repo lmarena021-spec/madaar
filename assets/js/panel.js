@@ -2,12 +2,40 @@
 (() => {
   'use strict';
   const sb = document.getElementById('sidebar');
+  const shell = document.querySelector('.app-shell');
   const ov = document.querySelector('.sidebar-overlay');
-  const open = () => { sb?.classList.add('open'); ov?.classList.add('open'); };
-  const close = () => { sb?.classList.remove('open'); ov?.classList.remove('open'); };
-  document.querySelector('[data-side-open]')?.addEventListener('click', open);
+  const mobileOpen = document.querySelector('[data-side-open]');
+  const collapseBtn = document.getElementById('sidebarCollapse');
+  const COLLAPSE_KEY = 'madaar.sidebar.collapsed';
+  const isDesktop = () => window.matchMedia('(min-width: 861px)').matches;
+  const setCollapsed = (collapsed, persist = true) => {
+    if (!shell || !sb || !isDesktop()) return;
+    shell.classList.toggle('sidebar-collapsed', collapsed);
+    sb.classList.toggle('collapsed', collapsed);
+    collapseBtn?.setAttribute('aria-expanded', String(!collapsed));
+    collapseBtn?.setAttribute('aria-label', collapsed ? 'باز کردن نوار کناری' : 'جمع کردن نوار کناری');
+    collapseBtn?.setAttribute('title', collapsed ? 'باز کردن نوار کناری' : 'جمع کردن نوار کناری');
+    if (persist) { try { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (_) {} }
+  };
+  try { setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1', false); } catch (_) {}
+  collapseBtn?.addEventListener('click', () => setCollapsed(!shell?.classList.contains('sidebar-collapsed')));
+  const open = () => { sb?.classList.add('open'); ov?.classList.add('open'); mobileOpen?.setAttribute('aria-expanded','true'); document.body.classList.add('sidebar-is-open'); };
+  const close = () => { sb?.classList.remove('open'); ov?.classList.remove('open'); mobileOpen?.setAttribute('aria-expanded','false'); document.body.classList.remove('sidebar-is-open'); };
+  mobileOpen?.addEventListener('click', open);
   document.querySelector('[data-side-close]')?.addEventListener('click', close);
   ov?.addEventListener('click', close);
+  sb?.querySelectorAll('.side-link').forEach(link => link.addEventListener('click', () => { if (!isDesktop()) close(); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', () => {
+    close();
+    if (isDesktop()) {
+      try { setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1', false); } catch (_) {}
+    } else {
+      shell?.classList.remove('sidebar-collapsed');
+      sb?.classList.remove('collapsed');
+      collapseBtn?.setAttribute('aria-expanded','true');
+    }
+  });
 
   // bars animate
   document.querySelectorAll('.bar[data-h]').forEach(b => {
