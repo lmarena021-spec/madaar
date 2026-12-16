@@ -39,6 +39,7 @@
   let messageRequestBusy = false;
   let lastMessageSignature = '';
   let contacts = [];
+  let contactFilter = 'all';
   const drafts = new Map();
   let currentAttachment = null; // {type, file, url?}
 
@@ -94,7 +95,9 @@
   const normalizeSearch = value => String(value||'').toLocaleLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').trim();
   function renderContacts() {
     const q = normalizeSearch(searchInput?.value || '');
-    const rows = q ? contacts.filter(c => normalizeSearch(c.full_name).includes(q) || normalizeSearch(c.field).includes(q) || normalizeSearch(c.last).includes(q)) : contacts;
+    const rows = contacts.filter(c => (contactFilter !== 'unread' || Number(c.unread) > 0) && (!q || normalizeSearch(c.full_name).includes(q) || normalizeSearch(c.field).includes(q) || normalizeSearch(c.last).includes(q)));
+    const countEl=document.getElementById('chatCount');
+    if(countEl) countEl.textContent=fa(contacts.length);
     if (!rows.length) {
       contactsEl.innerHTML = '<div class="empty-state" style="padding:30px">گفتگویی پیدا نشد</div>';
       return;
@@ -152,6 +155,7 @@
     clearAttachment();
     const draft=drafts.get(active);
     text.value=draft?.body||'';
+    resizeComposer();
     if(draft?.attachment) setAttachment(draft.attachment.file,draft.attachment.type);
     bodyEl.innerHTML = '<div class="chat-empty-state"><span class="spinner" aria-hidden="true"></span><p>در حال دریافت پیام‌ها…</p></div>';
     await loadMessages(true,token);
@@ -431,6 +435,15 @@
     if (it) openChat(it.dataset.id);
   });
   searchInput?.addEventListener('input', renderContacts);
+  document.querySelectorAll('[data-chat-filter]').forEach(button=>button.addEventListener('click',()=>{
+    contactFilter=button.dataset.chatFilter==='unread'?'unread':'all';
+    document.querySelectorAll('[data-chat-filter]').forEach(tab=>{
+      const selected=tab===button;
+      tab.classList.toggle('active',selected);
+      tab.setAttribute('aria-pressed',String(selected));
+    });
+    renderContacts();
+  }));
 
   // Paste image directly like a native messenger
   text?.addEventListener('paste', (e) => {
@@ -453,7 +466,13 @@
     else if (validateFile(file)) setAttachment(file, 'file');
   });
 
+  function resizeComposer(){
+    if(!text) return;
+    text.style.height='auto';
+    text.style.height=Math.min(text.scrollHeight,120)+'px';
+  }
   text?.addEventListener('input',()=>{
+    resizeComposer();
     if(active) drafts.set(active,{body:text.value,attachment:currentAttachment?{file:currentAttachment.file,type:currentAttachment.type}:null});
   });
   text?.addEventListener('keydown', e => {
@@ -490,7 +509,7 @@
       await api(window.API_MSG, { method:'POST', body: fd });
       drafts.delete(recipient);
       if (active === recipient && token === conversationToken) {
-        if (text.value.trim() === body) text.value = '';
+        if (text.value.trim() === body) { text.value = ''; resizeComposer(); }
         if (attachment && currentAttachment === attachment) clearAttachment();
         if (text.value || currentAttachment) drafts.set(recipient,{body:text.value,attachment:currentAttachment?{file:currentAttachment.file,type:currentAttachment.type}:null});
         await loadMessages(true,token);

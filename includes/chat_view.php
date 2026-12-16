@@ -11,14 +11,19 @@ function render_chat(string $role): void
   <button type="button" class="chat-mobile-scrim" id="chatMobileScrim" aria-label="بستن فهرست گفتگوها" tabindex="-1"></button>
   <aside class="chat-list" id="chatList" aria-label="فهرست گفتگوها">
     <div class="chat-list-head">
-      <div><b>گفتگوها</b><span>پیام‌ها و فایل‌ها</span></div>
-      <span class="chat-app-dot"></span>
+      <div class="chat-brand-mark" aria-hidden="true"><?= icon('message',20) ?></div>
+      <div class="chat-brand-copy"><b>مَدار</b><span>پیام‌رسان</span></div>
+      <span class="chat-list-count" id="chatCount">—</span>
     </div>
     <div class="chat-search-wrap">
       <div class="input-group">
         <span class="ig-icon"><?= icon('search',17) ?></span>
         <input class="input" id="chatSearch" type="search" aria-label="جستجوی گفتگوها" placeholder="جستجوی گفتگو…" autocomplete="off">
       </div>
+    </div>
+    <div class="chat-filter-tabs" role="group" aria-label="فیلتر گفتگوها">
+      <button type="button" class="chat-filter active" data-chat-filter="all" aria-pressed="true">همه</button>
+      <button type="button" class="chat-filter" data-chat-filter="unread" aria-pressed="false">خوانده‌نشده</button>
     </div>
     <div id="chatContacts" class="chat-contacts">
       <div class="empty-state" style="padding:30px"><span class="spinner"></span></div>
@@ -65,7 +70,7 @@ function render_chat(string $role): void
       <input type="file" id="chatFile" accept="application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.7z" hidden>
       <button class="chat-tool" type="button" id="attachBtn" aria-label="افزودن عکس یا فایل" data-tip="ارسال عکس یا فایل"><?= icon('paperclip',19) ?></button>
       <button class="chat-tool" type="button" id="voiceBtn" aria-label="ضبط ویس" data-tip="ضبط ویس"><?= icon('mic',19) ?></button>
-      <input class="input" id="chatText" aria-label="متن پیام" placeholder="پیام بنویس…" autocomplete="off" maxlength="2000">
+      <textarea class="input" id="chatText" aria-label="متن پیام" placeholder="پیام بنویس…" autocomplete="off" maxlength="2000" rows="1"></textarea>
       <button class="btn btn-gold btn-icon" type="submit" id="chatSend" aria-label="ارسال پیام" data-tip="ارسال"><?= icon('send',18) ?></button>
     </form>
   </section>
