@@ -2,10 +2,11 @@
 /** سیستم گزارش‌دهی پیشرفته دانش‌آموز */
 declare(strict_types=1);
 require_once __DIR__ . '/models.php';
+require_once __DIR__ . '/migrations.php';
 
 function report_schema_ready(): bool
-{
-    static $ok = null;
+{static $ok = null;
+    if (madar_migrations_done('report')) return $ok = true;   // مسیر سریع: بدون کوئری
     if ($ok !== null) return $ok;
     try {
         db()->exec("CREATE TABLE IF NOT EXISTS student_reports (
@@ -42,6 +43,7 @@ function report_schema_ready(): bool
         ];
         foreach ($adds as $col=>$sql) if (empty($cols[$col])) db()->exec($sql);
         try { db()->exec('ALTER TABLE student_reports ADD UNIQUE KEY uq_student_report (student_id, report_type, period_start)'); } catch (Throwable $e) {}
+        madar_migrations_mark('report');   // دیگر در بازدید بعدی اجرا نمی‌شود
         return $ok = true;
     } catch (Throwable $e) { return $ok = false; }
 }

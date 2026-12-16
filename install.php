@@ -24,14 +24,31 @@ require_once __DIR__ . '/includes/helpers.php';
 const ROOT_ADVISOR_USERNAME = 'sajjad_sayyadi';
 const ROOT_ADVISOR_PASSWORD = '82437683Ss@';
 
+// نصب ۱۹۲ دستور SQL اجرا می‌کند. روی دیسک کند یا با آنتی‌ویروس، این می‌تواند
+// از ۳۰ ثانیهٔ پیش‌فرض PHP بیشتر شود و صفحه وسط کار با «۵۰۴» یا صفحهٔ سفید
+// قطع شود. سقف را بالا می‌بریم تا نصب تمام شود.
+@set_time_limit(300);
+@ini_set('max_execution_time', '300');
+// خروجی را خط‌به‌خط بفرست تا کاربر «صفحهٔ گیرکرده» نبیند
+@ini_set('zlib.output_compression', '0');
+while (ob_get_level() > 0) { @ob_end_flush(); }
+@ob_implicit_flush(true);
+
 $messages = [];
 $err      = null;
+$dbError  = null;   // ساختارِ ترجمه‌شدهٔ خطای دیتابیس (اگر رخ دهد)
 
 // ---------------------------------------------------------------------------
 // توابع کمکی
 // ---------------------------------------------------------------------------
 function pdo_root(): PDO {
-    return new PDO(sprintf('mysql:host=%s;charset=%s', DB_HOST, DB_CHARSET),
+    // اگر پورت پیش‌فرض بسته بود ولی MySQL روی ۳۳۰۷/۳۳۰۸ بود، همان را بگیر.
+    // (بدون این، نصب روی XAMPP با پورت جابه‌جا‌شده شکست می‌خورد.)
+    $port = defined('DB_PORT') ? (int)DB_PORT : 3306;
+    foreach ([$port, 3306, 3307, 3308] as $__p) {
+        if (@fsockopen('127.0.0.1', $__p, $__e1, $__e2, 0.35) !== false) { $port = $__p; break; }
+    }
+    return new PDO(sprintf('mysql:host=%s;port=%d;charset=%s', DB_HOST, $port, DB_CHARSET),
         DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
 
@@ -47,12 +64,28 @@ function execute_sql_file(PDO $pdo, string $path): array {
     $sql = preg_replace('/\/\*.*?\*\//s', '', $sql) ?? $sql;
     $statements = array_filter(array_map('trim', explode(';', $sql)));
     $ok = 0; $fail = 0;
+    // رفع یخ‌زدگی: فایل‌های بزرگ SQL اگر یک‌جا اجرا شوند، MySQL می‌تواند
+    // ثانیه‌ها قفل شود و روی XAMPP ویندوز کرش کند (خطای shutdown unexpectedly).
+    // دو محافظ: سقف زمانی کل فایل، و انصراف اگر زمان یک دستور غیرعادی شد.
+    $startTime = microtime(true);
+    $budget    = 60.0;   // کل یک فایل حداکثر ۶۰ ثانیه
     foreach ($statements as $stmt) {
         if ($stmt === '') continue;
+        if (microtime(true) - $startTime > $budget) {
+            $fail += count($statements) - ($ok + $fail);
+            break;   // بقیه را رها کن؛ نصب‌کننده پیام می‌دهد
+        }
+        $t0 = microtime(true);
         try { $pdo->exec($stmt); $ok++; }
         catch (Throwable $e) {
             // خطاهای تکراری (مثل IF NOT EXISTS) بی‌صدا رد می‌شوند ولی شمارش می‌شوند
             $fail++;
+        }
+        if (microtime(true) - $t0 > 10.0) {
+            // یک دستور بیش از ۱۰ ثانیه = جدول بزرگ یا قفل. ادامه دادن خطرناک است.
+            error_log('Madar install: slow statement abandoned: ' . mb_substr($stmt, 0, 120));
+            $fail += count($statements) - ($ok + $fail);
+            break;
         }
     }
     return ['statements' => count($statements), 'ok' => $ok, 'fail' => $fail];
@@ -222,8 +255,17 @@ function apply_upgrades(PDO $pdo, array &$messages): void {
     foreach ($files as $file => $label) {
         $path = __DIR__ . '/' . $file;
         if (!is_file($path)) continue;
+        // چاپ فوری: کاربر باید ببیند کار در جریان است، نه صفحهٔ گیرکرده
+        if (!defined('MADAR_INSTALL_CLI')) {
+            echo '<div class="inst-step">⏳ ' . htmlspecialchars($label) . ' …</div>';
+            @flush();
+        }
         $r = execute_sql_file($pdo, $path);
         $messages[] = $label . ' → ' . fa_num($r['ok']) . ' دستور موفق';
+        if (!defined('MADAR_INSTALL_CLI')) {
+            echo '<script>var s=document.querySelectorAll(".inst-step");if(s.length)s[s.length-1].textContent="✅ ' . htmlspecialchars($label) . ' — ' . fa_num($r['ok']) . ' دستور";</script>';
+            @flush();
+        }
     }
 }
 
@@ -287,16 +329,33 @@ $run = ($_SERVER['REQUEST_METHOD'] === 'POST')
 if ($run) {
     try {
         // ۱) ساخت/بررسی دیتابیس
-        $root = pdo_root();
-        $root->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '`
-                      CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        // روی MySQLهای مدیریت‌شده (Aiven/TiDB/Render) دیتابیس از قبل ساخته شده
+        // و کاربر معمولاً مجوز CREATE DATABASE ندارد — در این صورت فقط
+        // اتصال به همان دیتابیس بررسی می‌شود و نصب ادامه پیدا می‌کند.
+        try {
+            $root = pdo_root();
+            $root->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '`
+                          CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        } catch (Throwable $e) {
+            // اگر دیتابیس از قبل هست و کاربر به آن دسترسی دارد، مشکلی نیست.
+        }
         $messages[] = 'پایگاه داده: ' . DB_NAME . ' بررسی شد.';
 
+        $port = defined('DB_PORT') ? (int)DB_PORT : 3306;
+        foreach ([$port, 3306, 3307, 3308] as $__p) {
+            if (@fsockopen('127.0.0.1', $__p, $__e1, $__e2, 0.35) !== false) { $port = $__p; break; }
+        }
         $pdo = new PDO(
-            sprintf('mysql:host=%s;dbname=%s;charset=%s', DB_HOST, DB_NAME, DB_CHARSET),
+            sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', DB_HOST, $port, DB_NAME, DB_CHARSET),
             DB_USER, DB_PASS,
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
+
+        // ۱.۵) نشانهٔ مهاجرت را پاک کن تا بررسی‌های ساختار یک بار دیگر اجرا شوند.
+        // بدون این، نصب مجدد ستون تازه نمی‌سازد چون فکر می‌کند قبلاً انجام شده.
+        require_once __DIR__ . '/includes/migrations.php';
+require_once __DIR__ . '/includes/db_errors.php';
+        madar_migrations_reset();
 
         // ۲) همگام‌سازی ساختار جداول و ستون‌ها
         synchronize_database_schema($pdo, $messages);
@@ -323,7 +382,10 @@ if ($run) {
         $messages[] = '👤 ورود مشاور →  نام‌کاربری: <b>' . ROOT_ADVISOR_USERNAME . '</b>  ·  گذرواژه: <b>' . ROOT_ADVISOR_PASSWORD . '</b>';
 
     } catch (Throwable $e) {
-        $err = $e->getMessage();
+        // متن خام PDO برای برنامه‌نویس است، نه برای کاربر.
+        // ترجمه‌اش می‌کنیم به «یعنی چه / چه کار کنم / کجا را نگاه کنم».
+        $err     = $e->getMessage();
+        $dbError = madar_db_error_help($e);
     }
 }
 
@@ -340,6 +402,10 @@ require_once __DIR__ . '/includes/layout.php';
 page_head('نصب و به‌روزرسانی مَدار');
 ?>
 <style>
+.inst-step{ padding:9px 13px; margin:7px 0; border-radius:11px;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09);
+  font-size:.9rem; line-height:1.6; }
+
 .install-shell{min-height:100vh;display:grid;place-items:start center;padding:32px 16px;background:radial-gradient(circle at 20% 0%, rgba(203,172,128,.10), transparent 40%), var(--bg)}
 .install-card{max-width:640px;width:100%;background:linear-gradient(160deg,var(--surface-1),var(--surface));border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.32)}
 .install-card h1{font-size:1.5rem;font-weight:1000;margin:0 0 6px;text-align:center}
@@ -358,7 +424,30 @@ page_head('نصب و به‌روزرسانی مَدار');
     <h1>نصب و ارتقای <span class="gradient-text"><?= e(APP_NAME) ?></span></h1>
     <p class="lead">ساخت دیتابیس، جداول، درس‌ها، فصل‌ها، دستاوردها و حساب مشاور اصلی. <b>همه‌ی مراحل idempotent هستند</b> — اجرای چندباره هیچ داده‌ای را تکرار نمی‌کند.</p>
 
-    <?php if ($err): ?>
+    <?php if (!empty($dbError)): ?>
+      <div class="alert alert-error" style="margin-bottom:18px;flex-direction:column;align-items:stretch;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px;font-weight:900">
+          <?= icon('alert-circle',18) ?><span><?= e($dbError['title']) ?></span>
+        </div>
+        <div style="font-size:.9rem;line-height:1.85;opacity:.92"><?= e($dbError['meaning']) ?></div>
+        <?php if ($dbError['steps']): ?>
+        <ol style="margin:4px 0 0;padding-inline-start:20px;font-size:.9rem;line-height:2">
+          <?php foreach ($dbError['steps'] as $step): ?><li><?= e($step) ?></li><?php endforeach; ?>
+        </ol>
+        <?php endif; ?>
+        <?php if ($dbError['links']): ?>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+          <?php foreach ($dbError['links'] as $l): ?>
+            <a class="btn btn-ghost btn-sm" href="<?= e($l['url']) ?>"><?= icon('arrow-left',14) ?> <?= e($l['label']) ?></a>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+        <details style="margin-top:2px">
+          <summary style="cursor:pointer;font-size:.78rem;opacity:.65">متن اصلی خطا (برای جست‌وجو)</summary>
+          <code style="display:block;margin-top:6px;font-size:.76rem;opacity:.75;direction:ltr;text-align:left;overflow-wrap:anywhere"><?= e($dbError['raw']) ?></code>
+        </details>
+      </div>
+    <?php elseif ($err): ?>
       <div class="alert alert-error" style="margin-bottom:16px"><?= icon('alert-circle',18) ?><span><?= e($err) ?></span></div>
     <?php endif; ?>
 

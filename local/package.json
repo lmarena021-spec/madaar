@@ -12,6 +12,6 @@
     "@php-wasm/universal": "^3.1.68"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=24.18.0"
   }
 }

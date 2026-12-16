@@ -1,0 +1,36 @@
+# فایل‌هایی که نباید داخل ایمیج Render بروند
+.git/
+.git/**
+_backup/
+harness/
+local/
+node_modules/
+
+# توکن و ابزار به‌روزرسان محلی — روی Render به‌روزرسانی با git push انجام می‌شود
+local-update.json
+local-update.php
+
+# فایل‌های کاربر داخل uploads (فقط ساختار و .htaccess می‌ماند)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# مستندات و ابزار توسعه
+*.md
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+config/local.php
+.devcontainer/
+test_online.php
+test_simple_room.php
+onlineclass_raw.html
+fix_date.py
+_icons.png
+_icons_admin.png
+_iconsheet.html
+_card.png
+_modal.png

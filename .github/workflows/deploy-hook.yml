@@ -1,0 +1,64 @@
+name: Deploy Madar (FastPanel / cPanel)
+
+# برای هاست‌هایی که «Git Deploy» یا «Deploy via Git» دارند
+# (FastPanel، cPanel با Git Version Control، Plesk، RunCloud...).
+#
+# مزیت بزرگ نسبت به FTP:
+#   • دیپلوی اتمیک — کاربر هیچ‌وقت نیمه‌کاره سایت را نمی‌بیند
+#   • کاراکترهای فارسی و فایل‌های دودویی سالم می‌رسند
+#   • دیگر به رمز FTP در GitHub نیاز نداری
+#   • دیسک و دیتابیس هاست دست‌نخورده می‌ماند (فقط کد آپدیت می‌شود)
+#
+# سلکت‌های لازم:
+#   DEPLOY_HOOK_URL   آدرس Webhook دیپلوی هاست
+#                     (FastPanel: سایت → Git → Deploy webhook)
+#                     (cPanel: Git Version Control → Pull or Deploy → Webhook URL)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    name: Trigger host deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PHP syntax first
+        uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Lint
+        run: |
+          fail=0
+          while IFS= read -r -d '' f; do
+            out=$(php -l "$f" 2>&1) || { echo "::error file=$f::$out"; fail=1; }
+          done < <(find . -name '*.php' -not -path './_backup/*' -print0)
+          exit $fail
+
+      - name: Call deploy webhook
+        run: |
+          set -e
+          code=$(curl -sS -o /tmp/hook.out -w '%{http_code}' --max-time 120 \
+            -X POST "${{ secrets.DEPLOY_HOOK_URL }}")
+          echo "HTTP $code"
+          cat /tmp/hook.out || true
+          echo
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ] || {
+            echo "::error::Webhook failed ($code)"; exit 1;
+          }
+          echo "✅ هاست دستور git pull را گرفت"
+
+      - name: Smoke test
+        if: ${{ vars.SITE_URL != '' }}
+        run: |
+          set -e
+          sleep 8
+          code=$(curl -s -o /tmp/h.json -w '%{http_code}' --max-time 20 "${{ vars.SITE_URL }}/health.php")
+          cat /tmp/h.json || true; echo
+          [ "$code" = "200" ] || { echo "::error::health.php → $code"; exit 1; }
+          echo "✅ سایت سالم است"

@@ -1,0 +1,114 @@
+name: Deploy Madar (SFTP)
+
+# همین کار deploy.yml را انجام می‌دهد، اما روی SFTP.
+# برای هاست‌هایی که FTP ساده را بسته‌اند یا فقط SFTP می‌دهند
+# (Hostinger، Hetzner، many cPanel hosts، alwaysdata، VPS خودت).
+#
+# سلکت‌های لازم:
+#   SFTP_HOST         مثل sftp.your-host.com
+#   SFTP_PORT         معمولاً 22
+#   SFTP_USERNAME     نام کاربری
+#   SFTP_PASSWORD     رمز  (یا از SFTP_KEY به‌جای رمز استفاده کن)
+#   SFTP_SERVER_DIR   مسیر ریشهٔ سایت، مثل /home/u123/htdocs/
+#
+# اختیاری (اگر با کلید وصل می‌شوی):
+#   SFTP_KEY          محتوای کلید خصوصی (کل فایل، شامل -----BEGIN...-----)
+#
+# اگر هاستت FTP ساده می‌دهد، deploy.yml را استفاده کن و این فایل را نادیده بگیر.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-madar-sftp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: SFTP sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy via SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_KEY: ${{ secrets.SFTP_KEY }}
+          SFTP_SERVER_DIR: ${{ secrets.SFTP_SERVER_DIR }}
+        run: |
+          set -euo pipefail
+
+          PORT="${SFTP_PORT:-22}"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+
+          if [ -n "${SFTP_KEY:-}" ]; then
+            printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            SSH_OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=no"
+            lftp_auth="sftp://${SFTP_USERNAME}:@${SFTP_HOST}:${PORT}"
+            export LFTP_PASSWORD=""
+          else
+            SSH_OPTS="-o StrictHostKeyChecking=no"
+            lftp_auth="sftp://${SFTP_USERNAME}:${SFTP_PASSWORD}@${SFTP_HOST}:${PORT}"
+          fi
+
+          if [ -n "${SFTP_KEY:-}" ]; then
+            export LFTP_SSH_OPTS="$SSH_OPTS"
+          fi
+
+          lftp -c "
+            set sftp:auto-confirm yes;
+            set sftp:connect-program 'ssh -a -x $SSH_OPTS';
+            set net:max-retries 3;
+            set net:timeout 25;
+            set mirror:parallel-transfer-count 4;
+            open '${lftp_auth}';
+            mirror --reverse --verbose --only-newer --no-perms \
+              --exclude-glob .git/ \
+              --exclude-glob .git* \
+              --exclude-glob .github/ \
+              --exclude-glob node_modules/ \
+              --exclude-glob _backup/ \
+              --exclude-glob harness/ \
+              --exclude-glob local/ \
+              --exclude-glob sql/ \
+              --exclude-glob docker/ \
+              --exclude-glob Dockerfile \
+              --exclude-glob .dockerignore \
+              --exclude-glob render.yaml \
+              --exclude-glob health.php \
+              --exclude-glob local-update.php \
+              --exclude-glob local-update.json \
+              --exclude-glob install.php \
+              --exclude-glob config/local.php \
+              --exclude-glob .env \
+              --exclude-glob '.env*' \
+              --exclude-glob '*.md' \
+              --exclude-glob '*.zip' \
+              ./ '${SFTP_SERVER_DIR}';
+            bye
+          "
+
+      - name: Smoke test
+        if: ${{ vars.SITE_URL != '' }}
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /tmp/h.json -w '%{http_code}' --max-time 20 "${{ vars.SITE_URL }}/health.php") && break
+            echo "attempt $i failed (code=${code:-none}), retrying..."; sleep 5
+          done
+          cat /tmp/h.json || true
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::health.php returned $code"
+            exit 1
+          fi
+          echo "✅ سایت سالم است"

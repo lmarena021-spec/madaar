@@ -2,11 +2,12 @@
 /** هسته سیستم هماهنگی جلسات مشاوره مَدار - نسخه‌ی ۲ با سیستم پیش‌نویس */
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/sms.php';
 
-function meetings_schema_ready(): bool {
-    static $ok = null; if ($ok !== null) return $ok;
+function meetings_schema_ready(): bool {static $ok = null; if ($ok !== null) return $ok;
+    if (madar_migrations_done('meetings')) return $ok = true;   // مسیر سریع: بدون کوئری
     try {
         db()->exec("CREATE TABLE IF NOT EXISTS consultation_sessions (
           id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -54,6 +55,7 @@ function meetings_schema_ready(): bool {
             }
         } catch (Throwable $e) {}
 
+        madar_migrations_mark('meetings');   // دیگر در بازدید بعدی اجرا نمی‌شود
         return $ok = true;
     } catch (Throwable $e) { return $ok = false; }
 }

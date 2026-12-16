@@ -51,7 +51,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
     </div>
   </div>
   <div class="builder-toolbar">
-    <span class="save-status" id="saveStatus"><?= icon('check-circle',16) ?> ذخیره خودکار فعال</span>
+    <span class="save-status" id="saveStatus"><?= icon('edit',16) ?> آمادهٔ ویرایش</span>
     <div class="week-nav">
       <a href="?student=<?= $studentId ?>&week=<?= $prevWeek ?>" class="btn btn-ghost btn-icon" data-tip="هفته قبل"><?= icon('chevron-right',18) ?></a>
       <span class="wk"><?= jalali_date($weekStart) ?> تا <?= jalali_date($weekEnd) ?></span>
@@ -60,24 +60,61 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
   </div>
 </div>
 
-<div class="flex gap-2 wrap mb-4">
-  <button class="btn btn-ghost btn-sm" id="copyWeekBtn"><?= icon('copy',15) ?> کپی از هفته قبل</button>
-  <button class="btn btn-ghost btn-sm" id="seedSpecialBtn"><?= icon('sparkles',15) ?> واحد ویژه پیش‌فرض</button>
-  <button class="btn btn-ghost btn-sm" id="clearPlanBtn" style="color:var(--danger);border-color:rgba(217,116,116,.28)"><?= icon('trash',15) ?> حذف کل برنامه</button>
-  <span class="copy-hint" id="copyHint" style="display:none">
-    <?= icon('copy',14) ?> <span id="copyHintText">برای کپی، خانه مقصد را بزنید</span>
-    <button type="button" id="stopPasteBtn" class="copy-hint-stop" data-tip="پایان کپی (Esc)"><?= icon('close',13) ?></button>
-  </span>
-  <span class="badge <?= $plan['status']==='published'?'badge-sage':'badge-gold' ?>" id="statusBadge">
-    <?= $plan['status']==='published' ? icon('check-circle',13).' منتشر شده' : icon('edit',13).' پیش‌نویس' ?>
-  </span>
-  <button class="btn btn-gold btn-sm" id="publishBtn" data-status="<?= e($plan['status']) ?>" style="margin-right:auto">
-    <?= $plan['status']==='published' ? icon('edit',15).' بازگشت به پیش‌نویس' : icon('rocket',15).' انتشار برنامه' ?>
-  </button>
+<?php
+// ── Hick's law: حداکثر ۵ کنترل هم‌وزن. بقیه در منوی «بیشتر» (افشای تدریجی) ──
+?>
+<div class="pb-toolbar">
+  <div class="pb-toolbar-primary">
+    <span class="badge <?= $plan['status']==='published'?'badge-sage':'badge-gold' ?>" id="statusBadge">
+      <?= $plan['status']==='published' ? icon('check-circle',13).' منتشر شده' : icon('edit',13).' پیش‌نویس' ?>
+    </span>
+    <span class="copy-hint" id="copyHint" style="display:none">
+      <?= icon('copy',14) ?> <span id="copyHintText">خانهٔ مقصد را بزنید</span>
+      <button type="button" id="stopPasteBtn" class="copy-hint-stop" data-tip="پایان کپی (Esc)"><?= icon('close',13) ?></button>
+    </span>
+  </div>
+
+  <div class="pb-toolbar-actions">
+    <button class="btn btn-ghost btn-sm" id="continueBtn" type="button" title="برو به اولین خانهٔ خالی">
+      <?= icon('arrow-left',15) ?> ادامهٔ برنامه
+    </button>
+
+    <div class="pb-more">
+      <button class="btn btn-ghost btn-sm pb-more-btn" type="button" id="moreBtn"
+              aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">
+        <?= icon('menu',15) ?> بیشتر
+      </button>
+      <div class="pb-more-menu" id="moreMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="copyWeekBtn"><?= icon('copy',15) ?> کپی از هفته قبل</button>
+        <button type="button" role="menuitem" id="seedSpecialBtn"><?= icon('sparkles',15) ?> واحد ویژهٔ پیش‌فرض</button>
+        <?php if ($historyPlans): ?>
+        <button type="button" role="menuitem" data-jump="#planMemoryPanel"><?= icon('history',15) ?> حافظهٔ برنامه‌های قبلی</button>
+        <?php endif; ?>
+        <?php if ($copyTargets): ?>
+        <button type="button" role="menuitem" data-jump="#planCopyPanel"><?= icon('copy',15) ?> کپی برای دانش‌آموز دیگر</button>
+        <?php endif; ?>
+        <div class="pb-more-sep"></div>
+        <button type="button" role="menuitem" class="danger" id="clearPlanBtn"><?= icon('trash',15) ?> حذف کل برنامه</button>
+      </div>
+    </div>
+
+    <button class="btn btn-gold btn-sm" id="publishBtn" data-status="<?= e($plan['status']) ?>">
+      <?= $plan['status']==='published' ? icon('edit',15).' بازگشت به پیش‌نویس' : icon('rocket',15).' انتشار برنامه' ?>
+    </button>
+  </div>
+</div>
+
+<!-- ── نوار پیشرفت (اثر هدف): چقدر از هفته پر شده ── -->
+<div class="pb-progress" id="pbProgress">
+  <div class="pb-progress-text">
+    <b id="pbProgressLabel">هفته خالی است</b>
+    <span class="muted" id="pbProgressHint">از یک خانه شروع کن — هر روز ۷ واحد دارد</span>
+  </div>
+  <div class="pb-progress-track"><span id="pbProgressBar" style="width:0%"></span></div>
 </div>
 
 <?php if ($historyPlans): ?>
-<div class="copy-plan-panel plan-memory-panel">
+<div class="copy-plan-panel plan-memory-panel" id="planMemoryPanel">
   <div>
     <b><?= icon('history',16) ?> حافظه برنامه‌های قبلی این دانش‌آموز</b>
     <span class="muted">یک برنامه قبلی را انتخاب کنید تا جایگزین برنامه هفته جاری شود.</span>
@@ -97,7 +134,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 <?php endif; ?>
 
 <?php if ($copyTargets): ?>
-<div class="copy-plan-panel">
+<div class="copy-plan-panel" id="planCopyPanel">
   <div>
     <b><?= icon('copy',16) ?> کپی کل برنامه هفته</b>
     <span class="muted">همه تسک‌های این هفته را برای دانش‌آموز دیگر می‌سازد (در مقصد به حالت پیش‌نویس).</span>
@@ -135,7 +172,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
     <tbody>
       <?php foreach (DAY_NAMES as $di=>$dn): ?>
       <tr>
-        <td class="day-cell">
+        <td class="day-cell" data-day="<?= $di ?>">
           <?= e($dn) ?>
           <span class="dnum"><?= jalali_date(date('Y-m-d', strtotime($weekStart." +$di day"))) ?></span>
           <button class="btn-icon btn btn-ghost btn-sm" style="margin-top:6px;width:26px;height:26px" data-clear-day="<?= $di ?>" data-tip="پاک‌کردن روز"><?= icon('trash',13) ?></button>
@@ -147,7 +184,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <?= builder_task_pill($t) ?>
           <?php endforeach; ?>
           </div>
-          <div class="cell-add"><?= icon('plus',18) ?></div>
+          <div class="cell-add" aria-hidden="true"><span class="ca-plus"><?= icon('plus',14) ?> افزودن</span></div>
         </td>
         <?php endforeach; ?>
       </tr>
@@ -198,7 +235,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
         <span class="tm-ico" id="taskHeadIco"><?= icon('plus',20) ?></span>
         <div>
           <h3 id="taskModalTitle">افزودن تسک</h3>
-          <span class="tm-sub" id="taskModalSub">درس و نوع را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.</span>
+          <span class="tm-sub" id="taskModalSub">درس را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.</span>
         </div>
       </div>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
@@ -206,6 +243,23 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
     <form id="taskForm" class="tm-form">
       <input type="hidden" name="id" id="taskId">
+
+      <!-- ── مقصد: کاربر باید بداند کدام خانه را پر می‌کند (نیلسن #۶) ── -->
+      <div class="tm-dest" id="tmDest">
+        <span class="tm-dest-label"><?= icon('calendar',14) ?> مقصد</span>
+        <b id="tmDestText">—</b>
+        <button type="button" class="tm-dest-change" id="tmDestChange">تغییر</button>
+        <div class="tm-dest-picker" id="tmDestPicker" hidden>
+          <div class="tm-dest-row">
+            <span class="muted">روز</span>
+            <div class="tm-dest-chips" id="tmDestDays"></div>
+          </div>
+          <div class="tm-dest-row">
+            <span class="muted">واحد</span>
+            <div class="tm-dest-chips" id="tmDestUnits"></div>
+          </div>
+        </div>
+      </div>
       <input type="hidden" name="day_index" id="taskDay">
       <input type="hidden" name="unit_index" id="taskUnit">
       <input type="hidden" name="task_type" id="taskType" value="study_test">
@@ -215,27 +269,53 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
         <section class="tm-col">
           <div class="field">
             <label><?= icon('tasks',15) ?> نوع تسک</label>
+            <?php
+            // ── Hick's law: ۵ نوع پرکاربرد اول، بقیه با افشای تدریجی ──
+            $primaryTypes  = ['study_test', 'test', 'study', 'review', 'reading'];
+            $secondaryTypes = array_values(array_diff(array_keys(TASK_TYPES), $primaryTypes));
+            ?>
             <div class="type-grid" id="typeGrid">
-              <?php foreach (TASK_TYPES as $k=>$tt): ?>
+              <?php foreach ($primaryTypes as $k): if (!isset(TASK_TYPES[$k])) continue; $tt = TASK_TYPES[$k]; ?>
               <div class="type-opt <?= $k==='study_test'?'active':'' ?>" data-type="<?= $k ?>">
                 <span class="icon-tile <?= in_array($k,['test','exam'])?'':'sage' ?>"><?= icon($tt['icon'],18) ?></span>
                 <div class="t"><?= e($tt['label']) ?></div>
               </div>
               <?php endforeach; ?>
             </div>
+
+            <div class="type-more" id="typeMore" hidden>
+              <div class="type-grid">
+                <?php foreach ($secondaryTypes as $k): $tt = TASK_TYPES[$k]; ?>
+                <div class="type-opt" data-type="<?= $k ?>">
+                  <span class="icon-tile sage"><?= icon($tt['icon'],18) ?></span>
+                  <div class="t"><?= e($tt['label']) ?></div>
+                </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <button type="button" class="type-more-toggle" id="typeMoreToggle"
+                    aria-expanded="false" aria-controls="typeMore">
+              <?= icon('chevron-down',14) ?> انواع بیشتر
+            </button>
           </div>
 
 
           <div class="field">
-            <label><?= icon('book',15) ?> درس</label>
+            <label for="subjSearch"><?= icon('book',15) ?> درس
+              <span class="muted" style="font-weight:500">(تایپ کن تا فیلتر شود)</span>
+            </label>
+            <input class="input tm-subj-search" id="subjSearch" type="search"
+                   placeholder="نام درس…" autocomplete="off">
             <div class="subj-chips" id="subjChips">
               <button type="button" class="subj-chip active" data-subject=""><?= icon('close',13) ?> بدون درس</button>
               <?php foreach ($subjects as $s): ?>
-              <button type="button" class="subj-chip" data-subject="<?= (int)$s['id'] ?>" style="--c:<?= e($s['color'] ?? '#6b8872') ?>">
+              <button type="button" class="subj-chip" data-subject="<?= (int)$s['id'] ?>"
+                      data-name="<?= e($s['name']) ?>" style="--c:<?= e($s['color'] ?? '#6b8872') ?>">
                 <span class="subj-dot" style="background:<?= e($s['color'] ?? '#6b8872') ?>"></span><?= e($s['name']) ?>
               </button>
               <?php endforeach; ?>
             </div>
+            <div class="tm-subj-empty muted" id="subjEmpty" hidden>درسی با این نام پیدا نشد.</div>
             <select class="select" id="f_subject" name="subject_id" hidden>
               <option value="">— بدون درس —</option>
               <?php foreach ($subjects as $s): ?>
@@ -264,67 +344,72 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <input class="input" id="f_title" name="title" placeholder="با انتخاب درس خودکار پر می‌شود — مثلاً «زیست ف۴»">
           </div>
 
-          <div class="grid gap-3" style="grid-template-columns:1fr 1.2fr">
+          <!-- ── خلاصهٔ مقادیر خودکار: پیش از کلیک معلوم است چه ساخته می‌شود ── -->
+          <div class="tm-summary" id="tmSummary" role="status" aria-live="polite">
+            <span class="tm-sum-ico"><?= icon('sparkles',14) ?></span>
+            <span id="tmSummaryText">مقادیر خودکار پر می‌شوند</span>
+          </div>
+
+          <button type="button" class="tm-more-toggle" id="tmMoreToggle"
+                  aria-expanded="false" aria-controls="tmMore">
+            <?= icon('settings',14) ?> تنظیمات بیشتر
+            <span class="tm-more-count" id="tmMoreCount"></span>
+          </button>
+
+          <div class="tm-more" id="tmMore" hidden>
+            <div class="grid gap-3" style="grid-template-columns:1fr 1.2fr">
+              <div class="field">
+                <label for="f_unit"><?= icon('list',15) ?> واحد</label>
+                <select class="select" id="f_unit" name="target_unit">
+                  <?php foreach (['تست','سوال','صفحه','درسنامه','دقیقه','ساعت','فصل','مبحث'] as $tu): ?>
+                  <option><?= e($tu) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f_target"><?= icon('target',15) ?> مقدار هدف</label>
+                <input class="input" id="f_target" name="target_count" type="number" min="0" inputmode="numeric" placeholder="مثلاً ۴۰">
+              </div>
+            </div>
+
             <div class="field">
-              <label for="f_unit"><?= icon('list',15) ?> واحد</label>
-              <select class="select" id="f_unit" name="target_unit">
-                <?php foreach (['تست','سوال','صفحه','درسنامه','دقیقه','ساعت','فصل','مبحث'] as $tu): ?>
-                <option><?= e($tu) ?></option>
+              <label for="f_dur"><?= icon('clock',15) ?> مدت</label>
+              <select class="select" id="f_dur" name="duration_min">
+                <option value="">اختیاری</option>
+                <?php foreach ([15=>'۱۵ دقیقه',30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه / ۱ ساعت',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه / ۲ ساعت',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه / ۳ ساعت'] as $dm=>$dl): ?>
+                <option value="<?= $dm ?>"><?= e($dl) ?></option>
                 <?php endforeach; ?>
               </select>
             </div>
+
             <div class="field">
-              <label for="f_target"><?= icon('target',15) ?> مقدار هدف</label>
-              <input class="input" id="f_target" name="target_count" type="number" min="0" inputmode="numeric" placeholder="مثلاً ۴۰">
+              <label for="f_source"><?= icon('book',15) ?> منبع <span class="muted">(اختیاری)</span></label>
+              <input class="input" id="f_source" name="source" list="srcSuggest" placeholder="کتاب درسی، آزمون ماز، جزوه…">
+              <datalist id="srcSuggest">
+                <option value="کتاب درسی"></option>
+                <option value="آزمون ماز"></option>
+                <option value="آزمون قلم‌چی"></option>
+                <option value="آزمون گزینه دو"></option>
+                <option value="جزوه کلاس"></option>
+                <option value="ویدیو/فیلم آموزشی"></option>
+                <option value="کتاب تست"></option>
+                <option value="بانک تست"></option>
+              </datalist>
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <label for="f_desc"><?= icon('note',15) ?> توضیحات <span class="muted">(اختیاری)</span></label>
+              <textarea class="input" id="f_desc" name="description" rows="2" placeholder="توضیح کوتاه برای دانش‌آموز…"></textarea>
             </div>
           </div>
 
-          <div class="field">
-            <label for="f_dur"><?= icon('clock',15) ?> مدت</label>
-            <select class="select" id="f_dur" name="duration_min">
-              <option value="">اختیاری</option>
-              <?php foreach ([15=>'۱۵ دقیقه',30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه / ۱ ساعت',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه / ۲ ساعت',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه / ۳ ساعت'] as $dm=>$dl): ?>
-              <option value="<?= $dm ?>"><?= e($dl) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="f_source"><?= icon('book',15) ?> منبع <span class="muted">(اختیاری — آزاد بنویسید)</span></label>
-            <input class="input" id="f_source" name="source" list="srcSuggest" placeholder="مثلاً کتاب درسی، آزمون ماز، جزوه کلاس…">
-            <datalist id="srcSuggest">
-              <option value="کتاب درسی"></option>
-              <option value="آزمون ماز"></option>
-              <option value="آزمون قلم‌چی"></option>
-              <option value="آزمون گزینه دو"></option>
-              <option value="جزوه کلاس"></option>
-              <option value="ویدیو/فیلم آموزشی"></option>
-              <option value="کتاب تست"></option>
-              <option value="بانک تست"></option>
-            </datalist>
-          </div>
-
-          <div class="field" style="margin-bottom:0">
-            <label for="f_desc"><?= icon('note',15) ?> توضیحات <span class="muted">(اختیاری)</span></label>
-            <textarea class="input" id="f_desc" name="description" rows="2" placeholder="توضیح کوتاه برای دانش‌آموز…"></textarea>
-          </div>
-
-          <!-- پیش‌نمایش زنده‌ی تسک -->
-          <div class="tm-preview" id="taskPreview">
-            <span class="muted" style="font-size:.74rem"><?= icon('eye',13) ?> پیش‌نمایش:</span>
-            <div class="task-pill" id="previewPill" style="cursor:default">
-              <span class="tp-title" id="pvTitle">تسک</span>
-              <span class="tp-meta" id="pvMeta"></span>
-              <span class="tp-type" id="pvType">درسنامه + تست</span>
-            </div>
-          </div>
         </section>
       </div>
 
       <div class="tm-footer">
-        <button type="button" class="btn btn-ghost" id="deleteTaskBtn" style="display:none;color:var(--danger)"><?= icon('trash',16) ?> حذف</button>
-        <span class="tm-hint"><?= icon('info',13) ?> با <b>Ctrl+Enter</b> سریع ذخیره کنید</span>
-        <button type="submit" class="btn btn-gold btn-lg" style="min-width:170px"><?= icon('check',16) ?> ذخیره تسک</button>
+        <button type="button" class="btn btn-ghost btn-sm tm-delete" id="deleteTaskBtn" style="display:none"><?= icon('trash',15) ?> حذف تسک</button>
+        <span class="tm-hint"><?= icon('info',13) ?> <b>Ctrl</b>+<b>Enter</b> = ذخیره</span>
+        <button type="submit" class="btn btn-gold btn-lg tm-save"><?= icon('check',16) ?> ذخیره تسک</button>
       </div>
     </form>
   </div>
@@ -376,13 +461,15 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
   window.NOTIF_READ_URL = '<?= url('api/notifications.php?read=1') ?>';
   window.TASK_TYPES = <?= json_encode(array_map(fn($k)=>['label'=>TASK_TYPES[$k]['label']], array_combine(array_keys(TASK_TYPES),array_keys(TASK_TYPES))), JSON_UNESCAPED_UNICODE) ?>;
   window.PLANNER_CFG = <?= json_encode($plannerCfg, JSON_UNESCAPED_UNICODE) ?>;
+  window.DAY_NAMES = <?= json_encode(array_values(DAY_NAMES), JSON_UNESCAPED_UNICODE) ?>;
+  window.UNIT_NAMES = <?= json_encode(array_values(UNIT_NAMES), JSON_UNESCAPED_UNICODE) ?>;
   window.SUBJECTS = <?= json_encode(array_map(fn($s)=>[
       'id'=>(int)$s['id'],'name'=>$s['name'],'color'=>$s['color'] ?? '#6b8872',
       'testDefault'=>subject_test_default($s['name'])
   ], $subjects), JSON_UNESCAPED_UNICODE) ?>;
 </script>
 <?php
-panel_end(['builder.js']);
+panel_end(['builder.js', 'builder_ux2.js', 'builder_mobile.js', 'builder_ux.js']);
 
 /* ---- normalize current plan capacity for advisor builder ---- */
 function normalize_builder_plan_capacity(int $planId): void {

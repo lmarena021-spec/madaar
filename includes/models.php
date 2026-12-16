@@ -2,6 +2,7 @@
 /** توابع داده‌ای (کوئری‌های پرکاربرد) */
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/planner_settings.php';
 
@@ -24,6 +25,11 @@ function task_status_schema_ready(): bool
 {
     static $ready = null;
     if ($ready !== null) return $ready;
+
+    // مسیر سریع: اگر مهاجرت قبلاً انجام شده، هیچ کوئری‌ای زده نمی‌شود.
+    // این تابع قبلاً در هر بار بارگذاری صفحه یک UPDATE روی کل جدول tasks می‌زد.
+    if (madar_migrations_done('task_status')) return $ready = true;
+
     try {
         $cols = [];
         foreach (db()->query('SHOW COLUMNS FROM tasks')->fetchAll() as $c) $cols[$c['Field']] = true;
@@ -36,6 +42,7 @@ function task_status_schema_ready(): bool
             $pcols = [];
             foreach (db()->query('SHOW COLUMNS FROM plans')->fetchAll() as $pc) $pcols[$pc['Field']] = true;
             if (empty($pcols['published_at'])) db()->exec("ALTER TABLE plans ADD COLUMN published_at DATETIME DEFAULT NULL AFTER status");
+            // فقط وقتی ستون تازه ساخته شد یک بار پر می‌شود، نه در هر بارگذاری
             db()->exec("UPDATE plans SET published_at=updated_at WHERE status='published' AND published_at IS NULL");
         } catch (Throwable $e) {}
         try {
@@ -43,8 +50,10 @@ function task_status_schema_ready(): bool
             foreach (db()->query('SHOW COLUMNS FROM users')->fetchAll() as $uc) $ucols[$uc['Field']] = true;
             if (empty($ucols['activated_at'])) db()->exec("ALTER TABLE users ADD COLUMN activated_at DATETIME DEFAULT NULL AFTER status");
         } catch (Throwable $e) {}
-        // تبدیل داده‌های قدیمی: تیک‌های قبلی = کامل، بقیه = در انتظار
+        // تبدیل داده‌های قدیمی: تیک‌های قبلی = کامل، بقیه = در انتظار.
+        // فقط یک بار اجرا می‌شود (قبلاً در هر بازدید صفحه اجرا می‌شد).
         db()->exec("UPDATE tasks SET completion_status=IF(is_done=1,'full','pending') WHERE completion_status IS NULL OR completion_status='' ");
+        madar_migrations_mark('task_status');
         return $ready = true;
     } catch (Throwable $e) { return $ready = false; }
 }

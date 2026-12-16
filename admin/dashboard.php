@@ -80,26 +80,11 @@ try {
 } catch (Throwable $e) {
     error_log($e->getMessage());
 }
-?>
 
-<?php foreach($todayMeetings as $tm): ?>
-<div class="panel alert-pulse" style="background: linear-gradient(135deg, #1c2823, #0c1512); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 20px rgba(178,148,95,0.15); animation: pulse Glow 2s infinite alternate;">
-  <div style="display: flex; align-items: center; gap: 14px;">
-    <div style="background: rgba(178, 148, 95, 0.15); color: var(--gold-light); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">
-      🔔
-    </div>
-    <div>
-      <span style="font-size: 11px; color: var(--gold-light); font-weight: 900; text-transform: uppercase;">هشدار زنگ جلسه امروز 📅</span>
-      <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;">جلسه با: «<?= e($tm['student_name']) ?>»</h3>
-      <p class="muted" style="font-size: 12.5px; margin-top: 2px;">موضوع: <b><?= e($tm['title']) ?></b> · امروز <?= $tm['session_time'] ? ('ساعت ' . fa_num(substr((string)$tm['session_time'], 0, 5))) : 'ساعت توافقی' ?> برگزار خواهد شد.</p>
-    </div>
-  </div>
-  <a href="<?= url('admin/schedule_meeting.php') ?>" class="btn btn-gold btn-sm" style="font-weight: 900;">مدیریت جلسات</a>
-</div>
-<?php endforeach; ?>
-
-<?php
-// بنر کلاس‌های آنلاین LIVE یا زمان‌بندی‌شده امروز
+// بنر کلاس‌های آنلاین (LIVE / زمان‌بندی‌شدهٔ امروز) — به ویژگی «جلسات آنلاین»
+// وابسته است که بازنشسته شده. اگر ONLINE_SESSIONS_RETIRED دوباره false شود،
+// همان رفتار قبلی برمی‌گردد؛ تا آن موقع آرایه‌ها خالی‌اند و هیچ هشداری نمایش
+// داده نمی‌شود. هر دو متغیر این‌جا مقداردهی می‌شوند تا undefined نمانند.
 require_once __DIR__ . '/../includes/online_sessions.php';
 try {
     if (ONLINE_SESSIONS_RETIRED) throw new RuntimeException('online sessions retired');
@@ -111,33 +96,54 @@ try {
     $liveNow = [];
     $todayScheduled = [];
 }
-foreach ($liveNow as $lc): ?>
-<div class="panel" style="background: linear-gradient(135deg, #0c1a12, #102218); border: 2px solid #6ee7a0; border-radius: 18px; padding: 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 0 24px rgba(110,231,160,0.15);">
-  <div style="display: flex; align-items: center; gap: 14px;">
-    <div style="background: rgba(110,231,160,.15); color: #6ee7a0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;">🔴</div>
-    <div>
-      <span style="font-size: 11px; color: #6ee7a0; font-weight: 900;">کلاس آنلاین فعال · LIVE</span>
-      <h3 style="font-size: 15px; font-weight: 900; color: var(--text-1); margin-top: 3px;"><?= e($lc['title']) ?></h3>
-      <p class="muted" style="font-size: 12px; margin-top: 2px;">شروع: <?= !empty($lc['started_at']) ? fa_num(substr((string)$lc['started_at'], 11, 5)) : 'اکنون' ?> · <?= fa_num((int)$lc['duration_min']) ?> دقیقه</p>
-    </div>
+?>
+
+<?php
+// ── هشدارها: یک کامپوننت، سه سطح اهمیت (نه سه استایل متفاوت) ──
+$hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
+?>
+<?php if ($hasAlerts): ?>
+<div class="dash-section"><h2><?= icon('bell',15) ?> نیازمند توجه</h2><span class="ds-line"></span></div>
+
+<?php foreach($todayMeetings as $tm): ?>
+<div class="dash-alert is-urgent">
+  <div class="da-ico"><?= icon('calendar',20) ?></div>
+  <div class="da-body">
+    <span class="da-kicker"><span class="da-dot"></span> جلسهٔ امروز</span>
+    <h3 class="da-title">جلسه با «<?= e($tm['student_name']) ?>»</h3>
+    <p class="da-meta"><?= e($tm['title']) ?> · <?= $tm['session_time'] ? ('ساعت ' . fa_num(substr((string)$tm['session_time'], 0, 5))) : 'ساعت توافقی' ?></p>
   </div>
-  <a href="<?= url('online_room.php?session='.(int)$lc['id']) ?>" class="btn btn-gold btn-sm" style="font-weight: 900; background: #6ee7a0; color: #0b0d10;">ورود به اتاق</a>
+  <div class="da-cta"><a href="<?= url('admin/schedule_meeting.php') ?>" class="btn btn-gold btn-sm">مدیریت جلسات</a></div>
+</div>
+<?php endforeach; ?>
+
+<?php foreach ($liveNow as $lc): ?>
+<div class="dash-alert is-live">
+  <div class="da-ico"><?= icon('video',20) ?></div>
+  <div class="da-body">
+    <span class="da-kicker"><span class="da-dot"></span> کلاس آنلاین · در حال اجرا</span>
+    <h3 class="da-title"><?= e($lc['title']) ?></h3>
+    <p class="da-meta">شروع <?= !empty($lc['started_at']) ? fa_num(substr((string)$lc['started_at'], 11, 5)) : 'اکنون' ?> · <?= fa_num((int)$lc['duration_min']) ?> دقیقه</p>
+  </div>
+  <div class="da-cta"><a href="<?= url('online_room.php?session='.(int)$lc['id']) ?>" class="btn btn-sage btn-sm">ورود به اتاق</a></div>
 </div>
 <?php endforeach; ?>
 
 <?php foreach ($todayScheduled as $sc): ?>
-<div class="panel" style="background: linear-gradient(135deg, #1a1e25, #12151a); border: 1px solid rgba(110,231,160,.3); border-radius: 18px; padding: 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-  <div style="display: flex; align-items: center; gap: 14px;">
-    <div style="background: rgba(110,231,160,.10); color: #6ee7a0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem;">🎥</div>
-    <div>
-      <span style="font-size: 11px; color: var(--text-3); font-weight: 900;">کلاس آنلاین امروز</span>
-      <h3 style="font-size: 14px; font-weight: 900; color: var(--text-1); margin-top: 3px;"><?= e($sc['title']) ?></h3>
-      <p class="muted" style="font-size: 12px; margin-top: 2px;">ساعت <?= fa_num(substr((string)$sc['scheduled_at'], 11, 5)) ?> · <?= fa_num((int)$sc['duration_min']) ?> دقیقه</p>
-    </div>
+<div class="dash-alert is-info">
+  <div class="da-ico"><?= icon('video',19) ?></div>
+  <div class="da-body">
+    <span class="da-kicker">کلاس آنلاین امروز</span>
+    <h3 class="da-title"><?= e($sc['title']) ?></h3>
+    <p class="da-meta">ساعت <?= fa_num(substr((string)$sc['scheduled_at'], 11, 5)) ?> · <?= fa_num((int)$sc['duration_min']) ?> دقیقه</p>
   </div>
-  <a href="<?= url('admin/online_sessions.php') ?>" class="btn btn-ghost btn-sm" style="font-weight: 900;">مدیریت جلسات آنلاین</a>
+  <div class="da-cta"><a href="<?= url('admin/online_sessions.php') ?>" class="btn btn-ghost btn-sm">مدیریت</a></div>
 </div>
 <?php endforeach; ?>
+<?php endif; ?>
+
+<!-- ── سطح ۲: نمای کلی ── -->
+<div class="dash-section"><h2><?= icon('bar',15) ?> نمای کلی</h2><span class="ds-line"></span></div>
 
 <!-- stat cards -->
 <div class="stat-cards">
@@ -147,10 +153,15 @@ foreach ($liveNow as $lc): ?>
   <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',26) ?></span><div><div class="v"><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span>٪</div><div class="k">نرخ تکمیل تسک‌ها</div><div class="trend up">از <span data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></span> تسک</div></div></div>
 </div>
 
+<!-- ── سطح ۳: فعالیت و اقدام‌ها ── -->
+<div class="dash-section"><h2><?= icon('chart',15) ?> فعالیت و اقدام‌ها</h2><span class="ds-line"></span></div>
+
 <div class="panel-grid cols-2">
   <!-- chart -->
   <div class="panel reveal" data-d="1">
     <div class="panel-head"><h3><?= icon('bar',20) ?> فعالیت هفتگی (همه دانش‌آموزان)</h3></div>
+    <?php $hasWeekData = (bool)array_filter($chartData, fn($c) => $c['total'] > 0); ?>
+    <?php if ($hasWeekData): ?>
     <div class="barchart">
       <?php foreach (DAY_NAMES as $i=>$dn): $c=$chartData[$i]; $h=round($c['total']/$maxBar*100); $dh=$c['total']?round($c['done']/$maxBar*100):0; ?>
       <div class="bcol">
@@ -161,11 +172,14 @@ foreach ($liveNow as $lc): ?>
       </div>
       <?php endforeach; ?>
     </div>
+    <?php else: ?>
+    <div class="barchart-empty"><?= icon('bar',18) ?> هنوز فعالیتی ثبت نشده — با انجام اولین تسک، نمودار هفته این‌جا رسم می‌شود.</div>
+    <?php endif; ?>
   </div>
 
   <!-- pending approvals -->
   <div class="panel reveal" data-d="2">
-    <div class="panel-head"><h3><?= icon('bell',20) ?> در انتظار تأیید</h3>
+    <div class="panel-head"><h3><?= icon('user-plus',20) ?> درخواست‌های عضویت</h3>
       <a href="<?= url('admin/students.php?status=pending') ?>" class="badge badge-gold"><?= fa_num(count($pending)) ?></a></div>
     <?php if (!$pending): ?>
       <div class="empty-state" style="padding:30px"><div class="es-ico"><?= icon('check-circle',28) ?></div>همه تأیید شده‌اند 🎉</div>
@@ -185,10 +199,12 @@ foreach ($liveNow as $lc): ?>
 
 
 
-<!-- yesterday performance -->
-<div class="panel reveal mt-6" data-d="3" style="overflow:hidden">
+<!-- ── سطح ۳: عملکرد دیروز ── -->
+<div class="dash-section"><h2><?= icon('history',15) ?> عملکرد دیروز</h2><span class="ds-line"></span></div>
+
+<div class="panel reveal" data-d="3" style="overflow:hidden">
   <div class="panel-head between wrap gap-3" style="align-items:center">
-    <h3><?= icon('history',20) ?> عملکرد دیروز دانش‌آموزان</h3>
+    <h3><?= icon('users',18) ?> وضعیت هر دانش‌آموز</h3>
     <span class="badge badge-gold"><?= jalali_date($yesterday) ?></span>
   </div>
   <style>

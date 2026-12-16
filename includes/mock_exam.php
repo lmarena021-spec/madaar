@@ -2,14 +2,15 @@
 /** آزمون آزمایشی/کنکور بیرونی + تحلیل هوشمند */
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/models.php';
 
 const MOCK_PROVIDERS = ['قلمچی','گزینه دو','سنجش','ماز','مرآت','مدرسه','کنکور سراسری','سایر'];
 const MOCK_SUBJECTS = ['ریاضی','فیزیک','شیمی','زیست','ادبیات','عربی','دینی','زبان','زمین‌شناسی','اقتصاد','فلسفه و منطق','تاریخ و جغرافیا','روان‌شناسی'];
 
-function mock_exam_schema_ready(): bool {
-    static $ok = null; if ($ok !== null) return $ok;
+function mock_exam_schema_ready(): bool {static $ok = null; if ($ok !== null) return $ok;
+    if (madar_migrations_done('mock_exam')) return $ok = true;   // مسیر سریع: بدون کوئری
     try {
         db()->exec("CREATE TABLE IF NOT EXISTS mock_exam_reports (
           id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -53,6 +54,7 @@ function mock_exam_schema_ready(): bool {
           'status'=>"ALTER TABLE mock_exam_reports ADD COLUMN status ENUM('draft','submitted') NOT NULL DEFAULT 'submitted' AFTER advisor_note",
         ];
         foreach($adds as $col=>$sql) if(empty($cols[$col])) { try{ db()->exec($sql); }catch(Throwable $e){} }
+        madar_migrations_mark('mock_exam');   // دیگر در بازدید بعدی اجرا نمی‌شود
         return $ok = true;
     } catch (Throwable $e) { return $ok = false; }
 }

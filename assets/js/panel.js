@@ -122,11 +122,18 @@
     } catch(_) {}
     finally { liveBusy = false; }
   }
+  // پایش زندهٔ شمارنده‌ها. قبلاً هر ۲ ثانیه بود — در هر تبِ باز، بی‌توقف،
+  // حتی وقتی کاربر جای دیگری بود. این تنها منبع پیوستهٔ اتصال به MySQL در
+  // پنل بود. حالا: هر ۸ ثانیه، و کاملاً متوقف وقتی تب پنهان است.
+  const LIVE_EVERY_MS = 8000;
+
   function startLive() {
     clearInterval(liveTimer);
     liveTick();
-    liveTimer = setInterval(liveTick, 2000);
+    liveTimer = setInterval(() => { if (!document.hidden) liveTick(); }, LIVE_EVERY_MS);
   }
   startLive();
+
+  // با برگشتن به تب، فوراً تازه کن (کاربر انتظار دادهٔ تازه دارد)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) liveTick(); });
 })();

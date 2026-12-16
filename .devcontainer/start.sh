@@ -1,31 +1,23 @@
 #!/usr/bin/env bash
-# =============================================================================
-#  مَدار — روشن کردن سرور در Codespaces
-#  هر بار که کدسپیس روشن می‌شود اجرا می‌شود و پیش‌نمایش را باز می‌کند.
-# =============================================================================
+# مَدار — اجرای سرور در Codespaces (هر بار Codespace باز می‌شود)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-# MySQL ممکن است بعد از خواب کدسپیس خاموش شده باشد
-if ! mysqladmin ping >/dev/null 2>&1; then
-  echo "▸ روشن کردن MySQL…"
-  sudo service mysql start >/dev/null 2>&1 || true
-  for i in $(seq 1 40); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
-fi
+# اگر MySQL خوابیده باشد، بیدارش کن
+sudo service mysql start >/dev/null 2>&1 || true
 
-# اگر پورت ۸۰۸۰ اشغال است، سرور قبلی هنوز زنده است
-if (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null; then
-  echo "▸ سرور از قبل در حال اجراست: پورت ۸۰۸۰"
+# اگر پورت ۸۰۰۰ قبلاً باز است، دوباره اجرا نکن
+if (curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8000/health.php); then
+  echo "[madar] already running on :8000"
   exit 0
 fi
 
-echo "▸ اجرای سرور روی پورت ۸۰۸۰…"
-# 0.0.0.0 لازم است تا پیش‌نمایش کدسپیس بتواند وصل شود
-nohup php -S 0.0.0.0:8080 -t "$PWD" > /tmp/madar-server.log 2>&1 &
+# سرور داخلی PHP — ساده‌ترین راه برای دیدن اپ.
+# نکته: سرور داخلی PHP فایل .htaccess را نمی‌خواند، ولی این پروژه به
+# mod_rewrite وابسته نیست؛ همهٔ مسیرها فایل واقعی PHP هستند.
+echo "[madar] starting PHP built-in server on 0.0.0.0:8000"
+nohup php -S 0.0.0.0:8000 -t . > /tmp/madar-server.log 2>&1 &
 sleep 2
-if (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null; then
-  echo "✔ سرور بالا آمد."
-else
-  echo "✗ سرور بالا نیامد — /tmp/madar-server.log را ببین:"
-  tail -20 /tmp/madar-server.log
-fi
+curl -sf -o /dev/null --max-time 3 http://127.0.0.1:8000/health.php \
+  && echo "[madar] up → http://localhost:8000" \
+  || { echo "[madar] failed, log:"; tail -20 /tmp/madar-server.log; }

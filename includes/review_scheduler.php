@@ -2,6 +2,7 @@
 /** مرورهای فاصله‌دار برای جلوگیری از فراموشی */
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/models.php';
 
 const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60];
@@ -83,8 +84,8 @@ function review_profile_for_task(array $t): array
 }
 
 function review_schema_ready(): bool
-{
-    static $ok = null;
+{static $ok = null;
+    if (madar_migrations_done('review')) return $ok = true;   // مسیر سریع: بدون کوئری
     if ($ok !== null) return $ok;
     try {
         db()->exec("CREATE TABLE IF NOT EXISTS review_reminders (
@@ -152,6 +153,7 @@ function review_schema_ready(): bool
         if (empty($idx['idx_review_source'])) {
             try { db()->exec('ALTER TABLE review_reminders ADD KEY idx_review_source (source_task_id)'); } catch (Throwable $e) {}
         }
+        madar_migrations_mark('review');   // دیگر در بازدید بعدی اجرا نمی‌شود
         return $ok = true;
     } catch (Throwable $e) { error_log('Madar review schema error: '.$e->getMessage()); return $ok = false; }
 }

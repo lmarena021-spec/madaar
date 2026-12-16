@@ -7,13 +7,16 @@
 
 ## 🚀 می‌خواهی همین حالا آنلاین ببینی؟
 
-**[DEPLOY.md](DEPLOY.md)** — سه راه، با جدول عیب‌یابی:
+**[DEPLOY_HOST.md](DEPLOY_HOST.md)** — همهٔ راه‌ها، با جدول عیب‌یابی:
+(نسخهٔ قدیمی‌تر: [DEPLOY.md](DEPLOY.md))
 
 | راه | زمان | نتیجه |
 |---|---|---|
-| **GitHub Codespaces** | ۲ کلیک | PHP 8.2 + MySQL 8 واقعی، خودکار نصب می‌شود |
-| **InfinityFree** | ۲۰ دقیقه | دامنهٔ رایگان + SSL، قابل ارسال به دیگران |
-| **هاست خودت** | بستگی دارد | نسخهٔ نهایی روی دامنهٔ خودت |
+| **[GitHub Codespaces](DEPLOY_HOST.md#۱-github-codespaces--سریعترین-بدون-ثبتنام-جایی)** | ۳ دقیقه | PHP 8.2 + MySQL 8 واقعی، خودکار نصب می‌شود — بدون ثبت‌نام جایی |
+| **[ByetHost / TinkerHost](DEPLOY_HOST.md)** | ۲۰ دقیقه | هاست رایگان واقعی + دامنه + SSL، دیپلوی خودکار با Git |
+| **[Oracle Cloud](DEPLOY_HOST.md#۴-oracle-cloud--همیشه-رایگان-قویترین)** | ۴۵ دقیقه | همیشه رایگان، SSH و Docker، ۲۴ ساعته روشن |
+| **[Render](DEPLOY_RENDER.md)** | ۱۵ دقیقه | Docker Web Service + MySQL خارجی — اجرای کامل (نه استاتیک) |
+| **هاست خودت** | بستگی دارد | اتمیک با Git Deploy — نسخهٔ نهایی روی دامنهٔ خودت |
 
 ---
 

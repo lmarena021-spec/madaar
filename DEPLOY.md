@@ -7,6 +7,11 @@
 | **[۱. هاست رایگان InfinityFree](#۱-هاست-رایگان-infinityfree)** | ۲۰ دقیقه، بدون ترمینال | کمی کند | دیدن واقعی با دامنه، ارسال لینک به دیگران |
 | **[۲. GitHub Codespaces](#۲-github-codespaces)** | ۲ کلیک | سریع، PHP/MySQL واقعی | کار با کد، دیباگ، هر تغییر سریع دیده می‌شود |
 | **[۳. هاست واقعی داشتن](#۳-هاست-خودت-مثل-madaar-eduir)** | بستگی به هاستت | خیلی سریع | نسخهٔ نهایی روی دامنهٔ خودت |
+| **[Render (Docker)](DEPLOY_RENDER.md)** | ۱۵ دقیقه | متوسط | اجرای کامل PHP+MySQL روی Render (نه Static Site) |
+
+> ⚠️ **اگر ثبت‌نام InfinityFree باز نشد** (فیلتر Cloudflare از بعضی IP ها)،
+> راه‌های جایگزین در **[DEPLOY_HOST.md](DEPLOY_HOST.md)** آماده است:
+> ByetHost، TinkerHost، Oracle Cloud و Codespaces — با همان دیپلوی خودکار.
 
 > **واژهٔ مهم:** PHP روی GitHub Pages اجرا نمی‌شود. GitHub Pages فقط HTML/CSS/JS
 > ثابت سرو می‌کند. پس «هاست روی گیت‌هاب» یعنی **Codespaces**، نه Pages. کد

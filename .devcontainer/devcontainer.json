@@ -1,24 +1,44 @@
 {
-  "name": "Madar Study OS",
-  "image": "mcr.microsoft.com/devcontainers/php:8.2",
+  "name": "مَدار · Madar Study OS (PHP 8.2 + MySQL 8)",
+
+  // یک محیط کامل و رایگان: PHP 8.2 + Apache + MySQL 8.
+  // بدون کارت بانکی، بدون دامنه، بدون هاست.
+  // هر بار که Codespace را باز می‌کنی دیتابیس از sql/schema.sql ساخته می‌شود.
+
+  "image": "mcr.microsoft.com/devcontainers/php:1-8.2-bookworm",
+
   "features": {
     "ghcr.io/devcontainers/features/mysql:1": {
-      "version": "8.0"
+      "version": "8.0",
+      "database": "madar_konkur",
+      "username": "madar",
+      "password": "madar"
     }
   },
-  "forwardPorts": [8080],
+
+  "forwardPorts": [8000, 3306],
   "portsAttributes": {
-    "8080": {
-      "label": "مَدار",
-      "onAutoForward": "openPreview",
-      "visibility": "public"
+    "8000": {
+      "label": "Madar (built-in PHP server)",
+      "visibility": "public",
+      "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": "bash .devcontainer/setup.sh",
+
+  // پورت ۸۰۰۰ خودکار در مرورگر باز می‌شود
   "postStartCommand": "bash .devcontainer/start.sh",
+
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+
   "customizations": {
     "vscode": {
-      "extensions": ["bmewburn.vscode-intelephense-client", "xdebug.php-debug"]
+      "extensions": ["bmewburn.vscode-intelephense-client", "xdebug.php-debug"],
+      "settings": {
+        "php.validate.enable": true,
+        "files.associations": { "*.php": "php" }
+      }
     }
-  }
+  },
+
+  "remoteUser": "vscode"
 }

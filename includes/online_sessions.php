@@ -2,6 +2,7 @@
 /** هسته سیستم جلسات آنلاین مَدار (Online Sessions) - نسخه‌ی ۲ با Error Handling */
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/helpers.php';
 
@@ -34,8 +35,8 @@ if (!function_exists('online_sessions_page_guard')) {
  * ساخت جداول جلسات آنلاین - هر جدول مستقل
  * اگر یکی fail بشه، بقیه همچنان امتحان می‌شوند
  */
-function online_sessions_schema_ready(): bool {
-    static $ok = null;
+function online_sessions_schema_ready(): bool {static $ok = null;
+    if (madar_migrations_done('online_sessions')) return $ok = true;   // مسیر سریع: بدون کوئری
     if ($ok !== null) return $ok;
 
     $tables = [
@@ -217,6 +218,7 @@ function online_sessions_schema_ready(): bool {
         }
     } catch (Throwable $e) {}
 
+    madar_migrations_mark('online_sessions');   // دیگر در بازدید بعدی اجرا نمی‌شود
     return $ok = true;
 }
 

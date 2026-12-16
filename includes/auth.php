@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/icons.php';  // icon() باید همه‌جا (حتی پیش از layout) در دسترس باشد
 
@@ -96,8 +97,8 @@ function advisor_page_catalog(): array
 }
 
 function advisor_page_access_schema_ready(): bool
-{
-    static $ok = null;
+{static $ok = null;
+    if (madar_migrations_done('advisor_page_access')) return $ok = true;   // مسیر سریع: بدون کوئری
     if ($ok !== null) return $ok;
     try {
         db()->exec("CREATE TABLE IF NOT EXISTS advisor_page_access (
@@ -109,6 +110,7 @@ function advisor_page_access_schema_ready(): bool
             UNIQUE KEY uq_advisor_page (advisor_id, page_key),
             KEY idx_apa_advisor (advisor_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        madar_migrations_mark('advisor_page_access');   // دیگر در بازدید بعدی اجرا نمی‌شود
         return $ok = true;
     } catch (Throwable $e) { return $ok = false; }
 }

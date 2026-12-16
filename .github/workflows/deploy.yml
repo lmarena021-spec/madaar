@@ -1,0 +1,121 @@
+name: Deploy Madar
+
+# هر push روی main → سایت خودکار آپدیت می‌شود.
+# راهنمای کامل: DEPLOY_HOST.md
+#
+# سلکت‌های لازم (Settings → Secrets and variables → Actions):
+#   FTP_SERVER       مثل ftpupload.net یا ftp.byet.org
+#   FTP_USERNAME     نام کاربری FTP
+#   FTP_PASSWORD     رمز FTP
+#   FTP_SERVER_DIR   مسیر ریشهٔ سایت، مثل /htdocs/  یا  /yourdomain.com/htdocs/
+#
+# اختیاری: FTP_PORT (پیش‌فرض 21)
+#
+# اگر هاستت به‌جای FTP فقط SFTP می‌دهد، فایل .github/workflows/deploy-sftp.yml را ببین.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # اجرای دستی از تب Actions
+
+concurrency:
+  group: deploy-madar
+  cancel-in-progress: false
+
+jobs:
+  # ------------------------------------------------------------------
+  # ۱) بررسی سینتکس همهٔ فایل‌های PHP — جلوی دیپلوی کد شکسته را می‌گیرد
+  # ------------------------------------------------------------------
+  lint:
+    name: Lint PHP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: php -l on every file
+        run: |
+          fail=0
+          while IFS= read -r -d '' f; do
+            out=$(php -l "$f" 2>&1) || { echo "::error file=$f::$out"; fail=1; }
+          done < <(find . -name '*.php' -not -path './_backup/*' -not -path './.git/*' -print0)
+          exit $fail
+
+  # ------------------------------------------------------------------
+  # ۲) آپلود فایل‌های تغییرکرده با FTP
+  # ------------------------------------------------------------------
+  deploy:
+    name: FTP sync
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          protocol: ftp
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          # فقط فایل‌های تغییرکرده آپلود می‌شوند (سرعت + محدودیت FTP هاست رایگان)
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git/**
+            **/.git*
+            **/.github/**
+            **/node_modules/**
+            **/_backup/**
+            **/harness/**
+            **/local/**
+            **/.devcontainer/**
+            **/*.md
+            **/DEPLOY*.md
+            **/sql/**
+            **/docker/**
+            **/Dockerfile
+            **/.dockerignore
+            **/render.yaml
+            **/health.php
+            **/local-update.php
+            **/local-update.json
+            **/install.php
+            **/config/local.php
+            **/.env
+            **/.env.*
+            **/composer.json
+            **/composer.lock
+            **/*.zip
+            **/.DS_Store
+            **/Thumbs.db
+
+      # ------------------------------------------------------------------
+      # ۳) بعد از آپلود، خود اپ تست می‌شود که بالا آمده
+      # ------------------------------------------------------------------
+      - name: Smoke test
+        if: ${{ vars.SITE_URL != '' }}
+        run: |
+          echo "Checking ${{ vars.SITE_URL }}/health.php"
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /tmp/h.json -w '%{http_code}' --max-time 20 "${{ vars.SITE_URL }}/health.php") && break
+            echo "attempt $i failed (code=$code), retrying..."; sleep 5
+          done
+          cat /tmp/h.json || true
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::health.php returned $code — سایت بالا نیامد"
+            exit 1
+          fi
+          grep -q '"db":"ok"' /tmp/h.json || {
+            echo "::warning::دیتابیس ok نیست — config/local.php را چک کن"
+            cat /tmp/h.json
+          }
+          echo "✅ سایت سالم است"

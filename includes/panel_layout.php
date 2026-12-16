@@ -74,7 +74,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
     ?>
 <div class="app-shell">
   <div class="sidebar-overlay" data-side-close></div>
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" aria-label="ناوبری اصلی" id="sidebar">
     <?= brand_block() ?>
     <nav class="side-nav">
       <span class="label">منو اصلی</span>
@@ -104,6 +104,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
   </aside>
 
   <div class="app-main">
+    <a href="#main-content" class="skip-link">رفتن به محتوای اصلی</a>
     <header class="topbar">
       <div class="flex gap-3" style="align-items:center">
         <button class="tb-btn mobile-bar" data-side-open aria-label="منو"><?= icon('menu') ?></button>
@@ -129,7 +130,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
         <span class="badge badge-sage" style="padding:8px 12px"><?= icon('fire',15) ?> <span data-live-streak><?= fa_num($u['streak'] ?? 0) ?></span> روز</span>
       </div>
     </header>
-    <main class="content">
+    <main class="content" id="main-content" tabindex="-1">
     <?php foreach (get_flashes() as $f): ?>
       <div class="alert alert-<?= $f['type']==='success'?'success':($f['type']==='error'?'error':'info') ?>" style="margin-bottom:18px"><?= icon('info',18) ?><span><?= e($f['msg']) ?></span></div>
     <?php endforeach; ?>

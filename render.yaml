@@ -1,0 +1,58 @@
+# مَدار — Render Blueprint (Docker Web Service + Persistent Disk)
+# ------------------------------------------------------------
+# نحوهٔ استفاده: در Render → New → Blueprint → این ریپو را انتخاب کن.
+# Render خودش سرویس، دیسک و متغیرها را از روی همین فایل می‌سازد.
+#
+# ⚠️ Render دیتابیس MySQL ندارد (فقط PostgreSQL) — دیتابیس را از
+# Aiven یا TiDB بگیر و مقادیرش را در متغیرهای پایین بگذار.
+# راهنمای کامل: DEPLOY_RENDER.md
+services:
+  - type: web
+    name: madar
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # نزدیک‌ترین منطقه به ایران/آلمان — اگر خطا داد، این خط را حذف کن
+    region: frankfurt
+    # پلن رایگان خواب می‌رود و دیسک دائمی ندارد؛ starter برای استفادهٔ واقعی
+    plan: starter
+    healthCheckPath: /health.php
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DOMAIN
+        # بعد از اولین دیپلوی، آدرس واقعی سرویس را اینجا بگذار
+        # (مثلاً https://madar.onrender.com یا https://madaar-edu.ir)
+        value: https://madar.onrender.com
+      - key: AUTO_INSTALL
+        # فقط اولین بوت نصب می‌کند (وقتی جدول users نیست)؛ بعداً می‌توانی 0 کنی
+        value: "1"
+      - key: UPLOAD_DIR
+        value: /var/www/html/uploads
+      # --- دیتابیس MySQL (از Aiven/TiDB) — یکی از دو روش را پر کن ---
+      # روش ۱ (پیشنهادی): DATABASE_URL به شکل mysql://user:pass@host:port/db
+      - key: DATABASE_URL
+        sync: false
+      # روش ۲: متغیرهای تکی (اگر DATABASE_URL را پر نکردی)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      # --- Web Push (کلیدهای تازه بساز: php scripts/generate_vapid_keys.php) ---
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:info@webmania.ir
+    disk:
+      name: madar-uploads
+      mountPath: /var/www/html/uploads
+      sizeGB: 1

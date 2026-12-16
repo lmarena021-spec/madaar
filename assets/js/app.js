@@ -21,15 +21,74 @@
   window.toast = (msg, type = 'success', ms = 3200) => {
     const wrap = document.getElementById('toast-wrap');
     if (!wrap) return;
+
+    // پیام باید به کاربر صفحه‌خوان هم برسد (WCAG 4.1.3 — Status Messages)
+    if (!wrap.hasAttribute('role')) {
+      wrap.setAttribute('role', 'status');
+      wrap.setAttribute('aria-live', 'polite');
+      wrap.setAttribute('aria-atomic', 'false');
+    }
+
     const el = document.createElement('div');
     el.className = `toast ${type}`;
-    el.innerHTML = `<span class="t-ico">${ICONS[type] || ICONS.info}</span><span>${msg}</span>`;
+    if (type === 'error') el.setAttribute('role', 'alert');
+    el.innerHTML = `<span class="t-ico" aria-hidden="true">${ICONS[type] || ICONS.info}</span><span>${msg}</span>`;
     wrap.appendChild(el);
-    setTimeout(() => {
-      el.style.transition = '.3s'; el.style.opacity = '0'; el.style.transform = 'translateY(10px)';
+
+    // مکث روی پیام: کاربری که می‌خواهد بخواند، با گذشتن ماوس از دستش ندهد
+    let timer = null;
+    const dismiss = () => {
+      clearTimeout(timer);
+      el.style.transition = '.3s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(10px)';
       setTimeout(() => el.remove(), 300);
-    }, ms);
+    };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(dismiss, ms); };
+    el.addEventListener('mouseenter', () => clearTimeout(timer));
+    el.addEventListener('mouseleave', arm);
+    el.addEventListener('focusin', () => clearTimeout(timer));
+    el.addEventListener('focusout', arm);
+    arm();
+
+    // بستن با کلیک — بدون نیاز به صبر کردن
+    el.style.cursor = 'pointer';
+    el.setAttribute('title', 'برای بستن کلیک کن');
+    el.addEventListener('click', dismiss);
+
+    // حداکثر ۳ پیام هم‌زمان؛ بیشتر از آن نویز است
+    const all = wrap.querySelectorAll('.toast');
+    if (all.length > 3) all[all.length - 4]?.remove();
   };
+
+  /* ---------- حفظ موقعیت اسکرول بین صفحات ----------
+     مشکل: از لیست دانش‌آموزان وارد پروفایل می‌شوی، برمی‌گردی، از اول لیست.
+     کاربر مجبور است دوباره اسکرول کند. مرورگر این کار را برای back/forward
+     انجام می‌دهد، ولی نه با لینک‌های معمولی؛ دستی انجامش می‌دهیم. */
+  (() => {
+    const KEY = 'madar:scroll:' + location.pathname + location.search;
+    let restored = false;
+
+    const save = () => {
+      try { sessionStorage.setItem(KEY, String(Math.round(window.scrollY))); } catch (e) {}
+    };
+
+    // فقط وقتی برگشتیم (از حافظهٔ مرورگر) بازگردانی کن
+    try {
+      const saved = sessionStorage.getItem(KEY);
+      if (saved && Number(saved) > 120) {
+        // صبر برای چیدمان، بعد پرش
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: Number(saved), behavior: 'instant' in window ? 'instant' : 'auto' });
+          restored = true;
+        });
+      }
+    } catch (e) {}
+
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  })();
 
   /* ---------- Reveal on scroll ---------- */
   const revealEls = document.querySelectorAll('.reveal');
@@ -241,15 +300,26 @@
     } catch (_) {}
   }
 
-  // اجرای اولیه با تأخیر ۳ ثانیه + بعد هر ۶۰ ثانیه
+  // هر ۱۵ ثانیه — قبلاً هر ۲ ثانیه بود با اینکه کامنت «۶۰ ثانیه» می‌گفت.
+  // ۳۰ درخواست در دقیقه به ازای هر تبِ باز، و هر کدام یک اتصال MySQL می‌گرفت.
+  // یک اعلان که ۱۵ ثانیه دیر برسد هیچ فرقی با ۲ ثانیه ندارد، ولی بار
+  // سرور ۷.۵ برابر کمتر می‌شود.
+  const NOTIF_EVERY_MS = 15000;
+
+  // پایش فقط وقتی تب دیده می‌شود. تب پنهان (یا ۱۰ تب باز) نباید دیتابیس را بکوبد.
+  function notifLoop() {
+    if (document.hidden) return;
+    pollNotifications();
+  }
+
   window.addEventListener('load', () => {
-    setTimeout(pollNotifications, 2000);
-    setInterval(pollNotifications, 2000);
+    setTimeout(notifLoop, 2500);
+    setInterval(notifLoop, NOTIF_EVERY_MS);
   });
 
-  // وقتی صفحه دوباره visible می‌شه (مثلاً برگشت از اپ دیگه)
+  // وقتی صفحه دوباره visible می‌شود، یک بار تازه‌سازی کن
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) setTimeout(pollNotifications, 1000);
+    if (!document.hidden) setTimeout(notifLoop, 800);
   });
 })();
 

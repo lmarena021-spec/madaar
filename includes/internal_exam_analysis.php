@@ -2,11 +2,12 @@
 /** تحلیل آزمون داخلی مَدار — مبتنی بر نتیجه واقعی آزمون‌های داخل سامانه */
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/mock_exam.php';
 
-function internal_exam_analysis_schema_ready(): bool {
-    static $ok = null; if ($ok !== null) return $ok;
+function internal_exam_analysis_schema_ready(): bool {static $ok = null; if ($ok !== null) return $ok;
+    if (madar_migrations_done('internal_exam_analysis')) return $ok = true;   // مسیر سریع: بدون کوئری
     try {
         db()->exec("CREATE TABLE IF NOT EXISTS internal_exam_analyses (
           id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -35,6 +36,7 @@ function internal_exam_analysis_schema_ready(): bool {
         if(empty($cols['issues_json'])) {
             try { db()->exec("ALTER TABLE internal_exam_analyses ADD COLUMN issues_json LONGTEXT NULL AFTER analysis_json"); } catch(Throwable $e) {}
         }
+        madar_migrations_mark('internal_exam_analysis');   // دیگر در بازدید بعدی اجرا نمی‌شود
         return $ok = true;
     } catch (Throwable $e) { return $ok = false; }
 }

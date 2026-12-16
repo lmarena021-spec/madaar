@@ -77,7 +77,8 @@ await copyFile(join(HERE, 'shim_db.php'), join(MIRROR, 'includes/db.php'));
              "function verify_csrf(): bool\n{\n    if (getenv('MADAR_LOCAL')) return true;")
     .split('session_regenerate_id(true);')
     .join("if (!getenv('MADAR_LOCAL')) { session_regenerate_id(true); }")
-    .split("'samesite' => 'Lax'").join("'samesite' => 'Lax'"));
+    .split("'samesite' => 'Lax'")
+    .join("'samesite' => (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'None' : 'Lax')"));
 }
 
 // BASE_URL نسبی
@@ -139,18 +140,24 @@ error_reporting(E_ALL); ini_set('display_errors','1');
 define('DB_PATH','${MIRROR}/madar.db');
 define('HERE_SEED', ${JSON.stringify(join(HERE, 'seed.db'))});
 if (!file_exists('${MIRROR}/madar.db')) { @copy(HERE_SEED, '${MIRROR}/madar.db'); }
-@session_id('madarlocal1');
+$_SERVER["HTTP_COOKIE"]=${JSON.stringify(String(req.headers['cookie'] || ''))};
+if (preg_match('/(?:^|;\\s*)MADAR_SESS=([^;]+)/', $_SERVER["HTTP_COOKIE"], $__sessionMatch)) {
+  @session_id(rawurldecode($__sessionMatch[1]));
+} else {
+  @session_id('');
+}
 $_SERVER["REQUEST_URI"]=${JSON.stringify(rel + u.search)};
 $_SERVER["SCRIPT_NAME"]=${JSON.stringify(rel)};
 $_SERVER["PHP_SELF"]=${JSON.stringify(rel)};
 $_SERVER["QUERY_STRING"]=${JSON.stringify(u.search.replace(/^\?/, ''))};
+parse_str($_SERVER["QUERY_STRING"], $_GET);
 $_SERVER["REQUEST_METHOD"]=${JSON.stringify(req.method)};
-$_SERVER["HTTP_HOST"]="localhost:${PORT}";
+$_SERVER["HTTP_HOST"]=${JSON.stringify(String(req.headers['x-forwarded-host'] || req.headers.host || ('localhost:' + PORT)))};
 $_SERVER["SERVER_PORT"]="${PORT}";
+$_SERVER["HTTP_X_FORWARDED_PROTO"]=${JSON.stringify(String(req.headers['x-forwarded-proto'] || ''))};
 $_SERVER["HTTPS"]="off";
 $_SERVER["SCRIPT_FILENAME"]=${JSON.stringify(fp)};
 $_SERVER["HTTP_USER_AGENT"]=${JSON.stringify(String(req.headers['user-agent'] || ''))};
-$_SERVER["HTTP_COOKIE"]=${JSON.stringify(String(req.headers['cookie'] || ''))};
 putenv("MADAR_LOCAL=1");
 chdir(${JSON.stringify(MIRROR)});
 if (${JSON.stringify(body || '')} !== '') parse_str(${JSON.stringify(body || '')}, $_POST);
@@ -184,7 +191,7 @@ $__o = ob_get_clean(); echo $__o;
 
 process.on('uncaughtException', e => console.error('[uncaught]', String(e.message).slice(0, 200)));
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('  ✔ مَدار اجرا شد →  http://localhost:' + PORT);
   console.log('');
