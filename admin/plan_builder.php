@@ -80,8 +80,8 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
     </button>
 
     <button class="btn btn-ghost btn-sm pb-undo-move" id="undoMoveBtn" type="button"
-            title="برگرداندن آخرین جابه‌جایی" aria-label="برگرداندن آخرین جابه‌جایی" disabled>
-      <span aria-hidden="true">↶</span> برگشت حرکت <span class="pb-undo-shortcut" aria-hidden="true"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd></span>
+            title="واگرد آخرین تغییر برنامه" aria-label="واگرد آخرین تغییر برنامه" disabled>
+      <span aria-hidden="true">↶</span> واگرد <span class="pb-undo-shortcut" aria-hidden="true"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd></span>
     </button>
 
     <div class="pb-more">
@@ -236,13 +236,13 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
 <!-- ===== task editor modal (full-screen, no-scroll) ===== -->
 <div class="modal-backdrop" id="taskModal">
-  <div class="modal task-modal-full" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+  <div class="modal task-modal-full" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" aria-describedby="taskModalSub">
     <div class="modal-head tm-head">
       <div class="tm-title">
         <span class="tm-ico" id="taskHeadIco"><?= icon('plus',20) ?></span>
         <div>
           <h3 id="taskModalTitle">افزودن تسک</h3>
-          <span class="tm-sub" id="taskModalSub">درس را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.</span>
+          <span class="tm-sub" id="taskModalSub">نوع، درس و جزئیات؛ یک‌جا و بدون رفت‌وبرگشت.</span>
         </div>
       </div>
       <button class="modal-close" data-close aria-label="بستن پنجرهٔ تسک"><?= icon('close',18) ?></button>
@@ -281,7 +281,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             $primaryTypes  = ['study_test', 'test', 'study', 'review', 'reading'];
             $secondaryTypes = array_values(array_diff(array_keys(TASK_TYPES), $primaryTypes));
             ?>
-            <div class="type-grid" id="typeGrid">
+            <div class="type-grid" id="typeGrid" role="group" aria-label="نوع تسک">
               <?php foreach ($primaryTypes as $k): if (!isset(TASK_TYPES[$k])) continue; $tt = TASK_TYPES[$k]; ?>
               <button type="button" class="type-opt <?= $k==='study_test'?'active':'' ?>" data-type="<?= $k ?>" aria-pressed="<?= $k==='study_test'?'true':'false' ?>">
                 <span class="icon-tile <?= in_array($k,['test','exam'])?'':'sage' ?>"><?= icon($tt['icon'],18) ?></span>
@@ -322,12 +322,12 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <label for="subjSearch"><?= icon('book',15) ?> درس
               <span class="muted" style="font-weight:500">جستجو یا انتخاب از فهرست</span>
             </label>
-            <input class="input tm-subj-search" id="subjSearch" type="search"
-                   placeholder="نام درس…" autocomplete="off">
-            <div class="subj-chips" id="subjChips">
-              <button type="button" class="subj-chip active" data-subject=""><?= icon('close',13) ?> بدون درس</button>
+            <input class="input tm-subj-search" id="subjSearch" type="search" role="combobox" aria-controls="subjChips" aria-autocomplete="list" aria-expanded="false"
+                   placeholder="جستجوی درس…" autocomplete="off">
+            <div class="subj-chips" id="subjChips" role="group" aria-label="نتایج و انتخاب درس">
+              <button type="button" class="subj-chip active" data-subject="" aria-pressed="true"><?= icon('close',13) ?> بدون درس</button>
               <?php foreach ($subjects as $s): ?>
-              <button type="button" class="subj-chip" data-subject="<?= (int)$s['id'] ?>"
+              <button type="button" class="subj-chip" data-subject="<?= (int)$s['id'] ?>" aria-pressed="false"
                       data-name="<?= e($s['name']) ?>" style="--c:<?= e($s['color'] ?? '#6b8872') ?>">
                 <span class="subj-dot" style="background:<?= e($s['color'] ?? '#6b8872') ?>"></span><?= e($s['name']) ?>
               </button>
@@ -425,7 +425,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
       <div class="tm-footer">
         <button type="button" class="btn btn-ghost btn-sm tm-delete" id="deleteTaskBtn" style="display:none"><?= icon('trash',15) ?> حذف تسک</button>
-        <span class="tm-hint"><?= icon('info',13) ?> <b>Ctrl</b>+<b>Enter</b> ذخیره · <b>Ctrl</b>+<b>Shift</b>+<b>Enter</b> بعدی</span>
+        <span class="tm-hint"><?= icon('info',13) ?> <b>Ctrl</b>+<b>Z</b> واگرد · <b>Ctrl</b>+<b>Enter</b> ذخیره · <b>Ctrl</b>+<b>Shift</b>+<b>Enter</b> بعدی</span>
         <button type="button" class="btn btn-ghost tm-save-next" id="saveNextBtn" title="ذخیره کن و مقصد خالی بعدی را آماده کن"><?= icon('arrow-left',15) ?> ذخیره و بعدی</button>
         <button type="submit" class="btn btn-gold btn-lg tm-save"><?= icon('check',16) ?> ذخیره و بستن</button>
       </div>

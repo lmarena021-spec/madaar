@@ -36,6 +36,60 @@ function task_row(int $id): ?array {
     $st->execute([$id]);
     return $st->fetch() ?: null;
 }
+function rendered_plan_tasks(int $planId): array {
+    $st = db()->prepare('SELECT id FROM tasks WHERE plan_id=? ORDER BY day_index,unit_index,sort_order,id');
+    $st->execute([$planId]);
+    $tasks=[];
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) $tasks[] = render_task(task_row((int)$id));
+    return $tasks;
+}
+/** Restore a task snapshot without changing its original ID. */
+function restore_task_snapshot(array $snapshot, int $planId, int $studentId): array {
+    if (isset($snapshot['plan_id']) && (int)$snapshot['plan_id'] !== $planId) throw new RuntimeException('این تسک متعلق به برنامهٔ دیگری است.');
+    $id = (int)($snapshot['id'] ?? 0);
+    if ($id < 1) throw new RuntimeException('شناسهٔ تسک برای بازگردانی معتبر نیست.');
+    $type = in_array($snapshot['task_type'] ?? '', array_keys(TASK_TYPES), true) ? $snapshot['task_type'] : 'study';
+    if (in_array($type, EXTENDED_TASK_TYPES, true) && !ensure_extended_task_types()) throw new RuntimeException('ساختار دیتابیس برای نوع این تسک آماده نیست.');
+    $day = max(0, min(6, (int)($snapshot['day_index'] ?? 0)));
+    $unit = max(1, min(8, (int)($snapshot['unit_index'] ?? 1)));
+    $existingId = db()->prepare('SELECT COUNT(*) FROM tasks WHERE id=?');
+    $existingId->execute([$id]);
+    if ((int)$existingId->fetchColumn() > 0) throw new RuntimeException('این تسک از قبل وجود دارد؛ بازگردانی متوقف شد.');
+    $occupied = db()->prepare('SELECT COUNT(*) FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=?');
+    $occupied->execute([$planId, $day, $unit]);
+    $occupiedCount = (int)$occupied->fetchColumn();
+    if ($unit !== 8 && $occupiedCount > 0) throw new RuntimeException('خانهٔ اصلی دیگر خالی نیست؛ تسک دیگری بازنویسی نشد.');
+    if ($unit === 8 && $occupiedCount >= 3) throw new RuntimeException('واحد ویژه پر است؛ ابتدا یک تسک را جابه‌جا کنید.');
+
+    $subject = !empty($snapshot['subject_id']) ? (int)$snapshot['subject_id'] : null;
+    $title = trim((string)($snapshot['title'] ?? '')) ?: default_task_title($type, $subject);
+    $description = trim((string)($snapshot['description'] ?? '')) ?: null;
+    $source = trim((string)($snapshot['source'] ?? '')) ?: null;
+    $target = ($snapshot['target_count'] ?? '') !== '' && ($snapshot['target_count'] ?? null) !== null ? max(0, (int)$snapshot['target_count']) : null;
+    $targetUnit = trim((string)($snapshot['target_unit'] ?? 'تست')) ?: 'تست';
+    $duration = ($snapshot['duration_min'] ?? '') !== '' && ($snapshot['duration_min'] ?? null) !== null ? max(0, (int)$snapshot['duration_min']) : null;
+    $priority = in_array($snapshot['priority'] ?? '', ['low','normal','high'], true) ? $snapshot['priority'] : 'normal';
+    $sort = max(0, (int)($snapshot['sort_order'] ?? 0));
+    $hasSource = ensure_source_column();
+    $values = [
+        $id, $planId, $studentId, $subject, $title, $description,
+        $type, $day, $unit, $target, $targetUnit, $duration, $priority, $sort,
+        max(0, (int)($snapshot['done_count'] ?? 0)), !empty($snapshot['is_done']) ? 1 : 0,
+        in_array($snapshot['completion_status'] ?? '', ['pending','full','partial','missed'], true) ? $snapshot['completion_status'] : 'pending',
+        isset($snapshot['course_percent']) && $snapshot['course_percent'] !== '' ? max(0, min(100, (int)$snapshot['course_percent'])) : null,
+        $snapshot['student_feeling'] ?? null, $snapshot['student_note'] ?? null,
+        $snapshot['completed_at'] ?? null, $snapshot['status_updated_at'] ?? null,
+        $snapshot['advisor_feedback'] ?? null, $snapshot['feedback_at'] ?? null,
+    ];
+    if ($hasSource) {
+        array_splice($values, 6, 0, [$source]);
+        $ins = db()->prepare('INSERT INTO tasks (id,plan_id,student_id,subject_id,title,description,source,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order,done_count,is_done,completion_status,course_percent,student_feeling,student_note,completed_at,status_updated_at,advisor_feedback,feedback_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    } else {
+        $ins = db()->prepare('INSERT INTO tasks (id,plan_id,student_id,subject_id,title,description,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order,done_count,is_done,completion_status,course_percent,student_feeling,student_note,completed_at,status_updated_at,advisor_feedback,feedback_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    }
+    $ins->execute($values);
+    return render_task(task_row($id));
+}
 function default_task_title(string $type, ?int $subjectId = null): string {
     if ($type === 'reading') return 'روزخوانی';
     if ($type === 'exam') return 'آزمونک';
@@ -238,6 +292,112 @@ case 'update': {
     json_out(['ok'=>true,'task'=>render_task(task_row($id))]);
 }
 
+/* ============ بازگردانی حذف / ایجاد ============ */
+case 'restore_task': {
+    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
+    $snapshot = $in['task'] ?? null;
+    $planId = (int)($in['plan_id'] ?? (is_array($snapshot) ? ($snapshot['plan_id'] ?? 0) : 0));
+    if (!is_array($snapshot) || !$planId || !plan_owned_by_advisor($planId,$me,$role)) json_out(['ok'=>false,'error'=>'اطلاعات بازگردانی معتبر نیست'],403);
+    $p = db()->prepare('SELECT student_id FROM plans WHERE id=?'); $p->execute([$planId]); $studentId=(int)$p->fetchColumn();
+    try {
+        $restored = restore_task_snapshot($snapshot,$planId,$studentId);
+        json_out(['ok'=>true,'task'=>$restored]);
+    } catch (Throwable $e) { json_out(['ok'=>false,'error'=>$e->getMessage()],409); }
+}
+case 'restore_tasks': {
+    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
+    $planId = (int)($in['plan_id'] ?? 0); $snapshots = $in['tasks'] ?? null;
+    if (!$planId || !is_array($snapshots) || count($snapshots) > 300 || !plan_owned_by_advisor($planId,$me,$role)) json_out(['ok'=>false,'error'=>'اطلاعات بازگردانی معتبر نیست'],403);
+    $p = db()->prepare('SELECT student_id FROM plans WHERE id=?'); $p->execute([$planId]); $studentId=(int)$p->fetchColumn();
+    try {
+        db()->beginTransaction(); $restored=[];
+        foreach ($snapshots as $snapshot) {
+            if (!is_array($snapshot)) throw new RuntimeException('ساختار یکی از تسک‌ها معتبر نیست.');
+            $restored[] = restore_task_snapshot($snapshot,$planId,$studentId);
+        }
+        db()->commit();
+        json_out(['ok'=>true,'tasks'=>$restored]);
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        json_out(['ok'=>false,'error'=>'بازگردانی کامل نشد؛ تغییرات نیمه‌کاره ذخیره نشد. '.$e->getMessage()],409);
+    }
+}
+case 'undo_replace_plan': {
+    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
+    $planId=(int)($in['plan_id']??0); $snapshots=$in['tasks']??null; $expectedIds=$in['expected_ids']??null;
+    if (!$planId || !is_array($snapshots) || count($snapshots)>300 || !is_array($expectedIds) || count($expectedIds)>300 || !plan_owned_by_advisor($planId,$me,$role)) json_out(['ok'=>false,'error'=>'اطلاعات بازگردانی معتبر نیست'],403);
+    $p=db()->prepare('SELECT student_id FROM plans WHERE id=?'); $p->execute([$planId]); $studentId=(int)$p->fetchColumn();
+    try {
+        db()->beginTransaction();
+        $st=db()->prepare('SELECT id FROM tasks WHERE plan_id=? ORDER BY id'); $st->execute([$planId]);
+        $current=array_map('intval',$st->fetchAll(PDO::FETCH_COLUMN));
+        $expected=array_map('intval',$expectedIds); sort($expected);
+        if ($current !== $expected) throw new RuntimeException('برنامه پس از کپی تغییر کرده؛ برای جلوگیری از حذف تغییرات جدید، واگرد متوقف شد.');
+        db()->prepare('DELETE FROM tasks WHERE plan_id=?')->execute([$planId]);
+        foreach ($snapshots as $snapshot) {
+            if (!is_array($snapshot)) throw new RuntimeException('ساختار یکی از تسک‌ها معتبر نیست.');
+            restore_task_snapshot($snapshot,$planId,$studentId);
+        }
+        $priorPlan = $in['prior_plan'] ?? null;
+        if (is_array($priorPlan)) {
+            $status = in_array($priorPlan['status'] ?? '', ['draft','published'], true) ? $priorPlan['status'] : 'draft';
+            $title = trim((string)($priorPlan['title'] ?? ''));
+            $note = isset($priorPlan['note']) ? (string)$priorPlan['note'] : null;
+            $publishedAt = $priorPlan['published_at'] ?? null;
+            db()->prepare('UPDATE plans SET title=?,status=?,note=?,published_at=? WHERE id=?')->execute([$title,$status,$note,$publishedAt,$planId]);
+        }
+        db()->commit();
+        json_out(['ok'=>true,'tasks'=>rendered_plan_tasks($planId),'prior_plan'=>$priorPlan]);
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        json_out(['ok'=>false,'error'=>'برگرداندن برنامه انجام نشد؛ تغییر نیمه‌کاره ذخیره نشد. '.$e->getMessage()],409);
+    }
+}
+case 'undo_creates': {
+    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
+    $tasks = $in['tasks'] ?? null; $planId = (int)($in['plan_id'] ?? 0);
+    if (!$planId || !is_array($tasks) || count($tasks) > 300 || !plan_owned_by_advisor($planId,$me,$role)) json_out(['ok'=>false,'error'=>'اطلاعات واگرد معتبر نیست'],403);
+    try {
+        foreach ($tasks as $expected) {
+            if (!is_array($expected)) throw new RuntimeException('اطلاعات یکی از تسک‌ها معتبر نیست.');
+            $row = task_row((int)($expected['id'] ?? 0));
+            if (!$row || (int)$row['plan_id'] !== $planId || (int)$row['day_index'] !== (int)($expected['day_index'] ?? -1) || (int)$row['unit_index'] !== (int)($expected['unit_index'] ?? -1)) {
+                throw new RuntimeException('یکی از تسک‌ها از زمان ایجاد تغییر کرده؛ واگرد امن متوقف شد.');
+            }
+        }
+        db()->beginTransaction();
+        $del = db()->prepare('DELETE FROM tasks WHERE id=? AND plan_id=?');
+        foreach ($tasks as $expected) $del->execute([(int)$expected['id'],$planId]);
+        db()->commit();
+        json_out(['ok'=>true,'removed'=>count($tasks)]);
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        json_out(['ok'=>false,'error'=>$e->getMessage()],409);
+    }
+}
+case 'undo_create': {
+    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
+    $id = (int)($in['id'] ?? 0); $created = task_row($id);
+    if (!$created || !plan_owned_by_advisor((int)$created['plan_id'],$me,$role)) json_out(['ok'=>false,'error'=>'تسک ایجادشده یافت نشد'],404);
+    if ((isset($in['expected_day']) && (int)$created['day_index'] !== (int)$in['expected_day']) || (isset($in['expected_unit']) && (int)$created['unit_index'] !== (int)$in['expected_unit'])) {
+        json_out(['ok'=>false,'error'=>'این تسک از زمان ایجاد جابه‌جا شده؛ برای جلوگیری از حذف، واگرد متوقف شد.'],409);
+    }
+    $snapshot = $in['displaced'] ?? null;
+    if ($snapshot !== null && (!is_array($snapshot) || (int)($snapshot['plan_id'] ?? 0) !== (int)$created['plan_id'] || (int)($snapshot['day_index'] ?? -1) !== (int)$created['day_index'] || (int)($snapshot['unit_index'] ?? -1) !== (int)$created['unit_index'])) {
+        json_out(['ok'=>false,'error'=>'اطلاعات تسک جایگزین معتبر نیست.'],422);
+    }
+    try {
+        db()->beginTransaction();
+        db()->prepare('DELETE FROM tasks WHERE id=?')->execute([$id]);
+        $restored = $snapshot === null ? null : restore_task_snapshot($snapshot,(int)$created['plan_id'],(int)$created['student_id']);
+        db()->commit();
+        json_out(['ok'=>true,'restored'=>$restored]);
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        json_out(['ok'=>false,'error'=>'واگرد انجام نشد؛ تغییری از دست نرفته است. '.$e->getMessage()],409);
+    }
+}
+
 /* ============ حذف تسک ============ */
 case 'delete': {
     if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
@@ -315,6 +475,8 @@ case 'copy_week': {
     $prev = db()->prepare('SELECT id FROM plans WHERE student_id=? AND week_start=?');
     $prev->execute([$plan['student_id'],$prevWeek]); $prevId=(int)$prev->fetchColumn();
     if (!$prevId) json_out(['ok'=>false,'error'=>'برنامه‌ی هفته‌ی قبل یافت نشد'],404);
+    db()->beginTransaction();
+    try {
     db()->prepare('DELETE FROM tasks WHERE plan_id=?')->execute([$planId]);
     $rows = plan_tasks($prevId); $n=0;
     $hasSource = ensure_source_column();
@@ -326,7 +488,12 @@ case 'copy_week': {
         foreach ($rows as $r) { $ins->execute([$planId,$plan['student_id'],$r['subject_id'],$r['title'],$r['description'],$r['task_type'],$r['day_index'],$r['unit_index'],$r['target_count'],$r['target_unit'],$r['duration_min'],$r['priority'],$r['sort_order']]); $n++; }
     }
     normalize_plan_unit_capacity($planId);
-    json_out(['ok'=>true,'copied'=>$n]);
+    db()->commit();
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        throw $e;
+    }
+    json_out(['ok'=>true,'copied'=>$n,'created_tasks'=>rendered_plan_tasks($planId)]);
 }
 
 
@@ -355,7 +522,9 @@ case 'copy_from_plan': {
         db()->prepare('UPDATE plans SET status="draft" WHERE id=?')->execute([$planId]);
         db()->commit();
     } catch (Throwable $e) { db()->rollBack(); throw $e; }
-    json_out(['ok'=>true,'copied'=>$n]);
+    json_out(['ok'=>true,'copied'=>$n,'created_tasks'=>rendered_plan_tasks($planId),'prior_plan'=>[
+        'title'=>(string)$dest['title'],'status'=>(string)$dest['status'],'note'=>$dest['note']??null,'published_at'=>$dest['published_at']??null
+    ]]);
 }
 
 /* ============ کپی کل برنامه به دانش‌آموز دیگر ============ */
@@ -512,10 +681,20 @@ case 'seed_special': {
     if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
     $planId=(int)($in['plan_id']??0);
     if (!plan_owned_by_advisor($planId,$me,$role)) json_out(['ok'=>false,'error'=>'برنامه نامعتبر'],403);
+    $before = db()->prepare('SELECT id FROM tasks WHERE plan_id=?');
+    $before->execute([$planId]);
+    $beforeIds = array_fill_keys(array_map('intval',$before->fetchAll(PDO::FETCH_COLUMN)),true);
     $cfg = advisor_settings($me);
     $added = seed_special_tasks($planId, (int)$cfg['special_reading_min'], (int)$cfg['special_exam_min']);
     normalize_plan_unit_capacity($planId);
-    json_out(['ok'=>true,'added'=>$added]);
+    $ids = db()->prepare('SELECT id FROM tasks WHERE plan_id=? AND unit_index=8');
+    $ids->execute([$planId]);
+    $created = [];
+    foreach ($ids->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        $id = (int)$id;
+        if (!isset($beforeIds[$id])) $created[] = render_task(task_row($id));
+    }
+    json_out(['ok'=>true,'added'=>$added,'created_tasks'=>$created]);
 }
 
 /* ============ ثبت وضعیت سه‌حالته تسک توسط دانش‌آموز ============ */

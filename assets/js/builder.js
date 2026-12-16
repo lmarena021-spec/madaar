@@ -19,6 +19,7 @@
 
   const planId = grid.dataset.plan;
   const form = document.getElementById('taskForm');
+  const taskModal = document.getElementById('taskModal');
   const status = document.getElementById('saveStatus');
   const copyHint = document.getElementById('copyHint');
   const copyHintText = document.getElementById('copyHintText');
@@ -39,7 +40,7 @@
   let draggedId = null;
   let titleTouched = false;
   let targetTouched = false;
-  const moveHistory = [];
+  const undoHistory = [];
   let moveUndoBusy = false;
   const undoMoveBtn = document.getElementById('undoMoveBtn');
   const saveNextBtn = document.getElementById('saveNextBtn');
@@ -156,6 +157,16 @@
 
   function cellTasks(cell) { return cell.querySelector('.cell-tasks'); }
   function findCell(day, unit) { return grid.querySelector(`.cell[data-day="${day}"][data-unit="${unit}"]`); }
+  function taskSnapshot(pill) {
+    if (!pill) return null;
+    try { return { ...JSON.parse(pill.dataset.json), plan_id:Number(planId) }; }
+    catch (_) { return null; }
+  }
+  function pushUndo(action) {
+    undoHistory.push(action);
+    if (undoHistory.length > 50) undoHistory.shift();
+    updateUndoButton();
+  }
   function insertTaskIntoCell(t, cell){
     if (!cell) return;
     if (String(t.unit_index ?? cell.dataset.unit) !== '8') cellTasks(cell).innerHTML = '';
@@ -209,12 +220,18 @@
   }
   function setSubject(id){
     subjectInput.value = id || '';
-    if (subjChips) subjChips.querySelectorAll('.subj-chip').forEach(c=>c.classList.toggle('active', (c.dataset.subject||'')===String(id||'')));
+    if (subjChips) subjChips.querySelectorAll('.subj-chip').forEach(c=>{
+      const active = (c.dataset.subject||'') === String(id||'');
+      c.classList.toggle('active', active);
+      c.setAttribute('aria-pressed', String(active));
+    });
     // فصل سریع فقط وقتی درس انتخاب شده معنی دارد
     if (chapQuick) chapQuick.hidden = !id;
     // chapter picker button visibility
     const cpWrap = document.getElementById('chapPickerWrap');
     if (cpWrap) cpWrap.hidden = !id;
+    const chapterField = document.getElementById('chapterStepField');
+    if (chapterField) chapterField.hidden = !id;
   }
 
   /* ---------------- modal helpers ---------------- */
@@ -425,25 +442,21 @@
     const defaultType = String(unit) === '8' ? 'reading' : 'test';
     setType(defaultType, true, true);
     document.getElementById('taskModalTitle').textContent = 'افزودن تسک';
-    document.getElementById('taskModalSub').textContent = 'نوع و درس را انتخاب کن؛ تعداد و زمان به‌صورت هوشمند پیشنهاد می‌شوند.';
+    document.getElementById('taskModalSub').textContent = 'نوع، درس و جزئیات؛ یک‌جا و بدون رفت‌وبرگشت.';
     document.getElementById('taskHeadIco') && (document.getElementById('taskHeadIco').innerHTML = document.querySelector('.type-opt.active .icon-tile')?.innerHTML || document.getElementById('taskHeadIco').innerHTML);
     document.getElementById('deleteTaskBtn').style.display = 'none';
 
     // ── بازنشانی وضعیت مودال در هر بار باز شدن ──
     const sInput = document.getElementById('subjSearch');
     if (sInput) { sInput.value = ''; }
-    if (subjChips) { subjChips.classList.remove('searching'); }
     const sEmpty = document.getElementById('subjEmpty');
     if (sEmpty) sEmpty.hidden = true;
-    if (subjChips) subjChips.querySelectorAll('.subj-chip').forEach(c => { c.hidden = false; });
+    filterSubjects('');
 
     const moreBox = document.getElementById('tmMore');
     const moreBtn = document.getElementById('tmMoreToggle');
-    if (moreBox && moreBtn) {
-      moreBox.hidden = true;
-      moreBtn.setAttribute('aria-expanded', 'false');
-      moreBtn.classList.remove('open');
-    }
+    if (moreBox) moreBox.hidden = false;
+    if (moreBtn) { moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open'); }
     const destPicker = document.getElementById('tmDestPicker');
     if (destPicker) destPicker.hidden = true;
     const destChange = document.getElementById('tmDestChange');
@@ -502,9 +515,8 @@
     }
     const more = document.getElementById('tmMore');
     const moreBtn = document.getElementById('tmMoreToggle');
-    const hasDetails = Boolean((srcInput?.value || '').trim() || (descInput?.value || '').trim());
-    if (more) more.hidden = !hasDetails;
-    if (moreBtn) { moreBtn.setAttribute('aria-expanded', String(hasDetails)); moreBtn.classList.toggle('open', hasDetails); }
+    if (more) more.hidden = false;
+    if (moreBtn) { moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open'); }
     if (saveNextBtn) { saveNextBtn.hidden = true; saveNextBtn.disabled = false; }
     const submitButton = form.querySelector('.tm-save');
     if (submitButton) submitButton.disabled = false;
@@ -520,6 +532,8 @@
   }
 
   async function createInCell(data, cell, learn=false) {
+    const displacedPill = cell && Number(cell.dataset.unit) !== 8 ? cell.querySelector('.task-pill') : null;
+    const displaced = displacedPill ? taskSnapshot(displacedPill) : null;
     const payload = {
       action:'create', plan_id:planId,
       title:data.title || '', description:data.description || '', source:data.source || '', task_type:data.task_type || 'study',
@@ -530,6 +544,7 @@
     if (!learn) payload._no_learn = 1;
     setStatus('saving','در حال کپی…');
     const d = await api(window.API_TASKS, { method:'POST', body: payload });
+    pushUndo({ type:'create', task:d.task, displaced });
     insertTaskIntoCell(d.task, cell);
     setStatus('saved','ذخیره شد');
     recalc();
@@ -545,16 +560,18 @@
     } catch(err){ toast(err.error||'خطا در کپی','error'); }
   }
 
-  function updateMoveUndoButton() {
+  function updateUndoButton() {
     if (!undoMoveBtn) return;
-    const count = moveHistory.length;
+    const count = undoHistory.length;
+    const last = undoHistory.at(-1);
+    const labels = { create:'افزودن تسک', update:'ویرایش تسک', delete:'حذف تسک', move:'جابه‌جایی تسک', bulk_delete:'حذف چند تسک', bulk_create:'افزودن چند تسک', replace_plan:'جایگزینی هفته', done:'تغییر وضعیت نمایش' };
     undoMoveBtn.disabled = count === 0 || moveUndoBusy;
     undoMoveBtn.title = count
-      ? `بازگرداندن آخرین جابه‌جایی (${faNumLocal(count)} حرکت) · Ctrl+Z`
-      : 'هنوز جابه‌جایی‌ای برای بازگرداندن نیست';
+      ? `واگرد ${labels[last.type] || 'آخرین تغییر'} · ${faNumLocal(count)} عمل در سابقه · Ctrl/Cmd+Z`
+      : 'هنوز تغییری برای واگرد وجود ندارد';
     undoMoveBtn.setAttribute('aria-label', count
-      ? `برگرداندن آخرین جابه‌جایی، ${faNumLocal(count)} حرکت در سابقه`
-      : 'برگرداندن آخرین جابه‌جایی');
+      ? `واگرد ${labels[last.type] || 'آخرین تغییر'}؛ ${faNumLocal(count)} عمل در سابقه`
+      : 'واگرد آخرین تغییر برنامه');
   }
 
   async function moveToCell(id, cell) {
@@ -569,79 +586,109 @@
     let displaced = null;
     if (toUnit !== 8) {
       const existing = cell.querySelector('.task-pill:not([data-id="' + id + '"])');
-      if (existing) { try { displaced = JSON.parse(existing.dataset.json); } catch (_) {} }
+      if (existing) displaced = taskSnapshot(existing);
     }
 
     setStatus('saving','در حال جابه‌جایی…');
     const d = await api(window.API_TASKS, { method:'POST', body:{ action:'move', id, day_index:toDay, unit_index:toUnit } });
     pill.remove();
     insertTaskIntoCell(d.task, cell);
-    moveHistory.push({ id:String(id), fromDay, fromUnit, toDay, toUnit, displaced });
-    if (moveHistory.length > 30) moveHistory.shift();
-    updateMoveUndoButton();
+    pushUndo({ type:'move', id:String(id), fromDay, fromUnit, toDay, toUnit, displaced });
     setStatus('saved','جابه‌جا شد');
     recalc();
     return d.task;
   }
 
-  async function undoLastMove() {
-    if (!moveHistory.length || !undoMoveBtn || moveUndoBusy) return;
-    const move = moveHistory[moveHistory.length - 1];
+  async function undoLastAction() {
+    if (!undoHistory.length || !undoMoveBtn || moveUndoBusy) return;
+    const action = undoHistory.at(-1);
     moveUndoBusy = true;
-    updateMoveUndoButton();
+    updateUndoButton();
     undoMoveBtn.classList.add('is-loading');
     undoMoveBtn.setAttribute('aria-busy','true');
     try {
-      const movedPill = document.querySelector(`.task-pill[data-id="${move.id}"]`);
-      if (!movedPill) throw new Error('تسک جابه‌جا‌شده دیگر در برنامه نیست');
-      const oldCell = findCell(move.fromDay, move.fromUnit);
-      const currentCell = findCell(move.toDay, move.toUnit);
-      if (!oldCell || !currentCell) throw new Error('خانهٔ اصلی یا مقصد پیدا نشد');
-      if (movedPill.closest('.cell') !== currentCell) throw new Error('موقعیت فعلی تسک عوض شده؛ برای جلوگیری از بازنویسی، بازگردانی متوقف شد');
-      if (move.fromUnit !== 8 && oldCell.querySelector('.task-pill')) {
-        throw new Error('خانهٔ قبلی دیگر خالی نیست؛ برای جلوگیری از حذف تسک، بازگردانی متوقف شد');
+      if (action.type === 'move') {
+        const movedPill = document.querySelector(`.task-pill[data-id="${action.id}"]`);
+        const oldCell = findCell(action.fromDay, action.fromUnit);
+        const currentCell = findCell(action.toDay, action.toUnit);
+        if (!movedPill || !oldCell || !currentCell || movedPill.closest('.cell') !== currentCell) throw new Error('تسک از زمان جابه‌جایی تغییر کرده؛ برای جلوگیری از ازدست‌رفتن داده، واگرد متوقف شد.');
+        const d = await api(window.API_TASKS, { method:'POST', body:{
+          action:'undo_move', id:action.id, from_day:action.toDay, from_unit:action.toUnit,
+          to_day:action.fromDay, to_unit:action.fromUnit, displaced:action.displaced
+        }});
+        movedPill.remove(); insertTaskIntoCell(d.task, oldCell);
+        if (d.restored) insertTaskIntoCell(d.restored, currentCell);
+      } else if (action.type === 'create') {
+        const d = await api(window.API_TASKS, { method:'POST', body:{ action:'undo_create', id:action.task.id, expected_day:action.task.day_index, expected_unit:action.task.unit_index, displaced:action.displaced } });
+        document.querySelector(`.task-pill[data-id="${action.task.id}"]`)?.remove();
+        if (d.restored) insertTaskIntoCell(d.restored, findCell(d.restored.day_index,d.restored.unit_index));
+      } else if (action.type === 'update') {
+        const before = action.before;
+        const fd = new FormData();
+        Object.entries({ action:'update', id:before.id, title:before.title, description:before.description || '', source:before.source || '', task_type:before.task_type, target_count:before.target_count ?? '', target_unit:before.target_unit || 'تست', duration_min:before.duration_min ?? '', subject_id:before.subject_id ?? '', priority:before.priority || 'normal', _no_learn:1 }).forEach(([k,v])=>fd.append(k,v));
+        const d = await api(window.API_TASKS,{method:'POST',body:fd});
+        document.querySelector(`.task-pill[data-id="${before.id}"]`)?.remove();
+        insertTaskIntoCell(d.task,findCell(d.task.day_index,d.task.unit_index));
+      } else if (action.type === 'delete') {
+        const d = await api(window.API_TASKS,{method:'POST',body:{action:'restore_task',plan_id:planId,task:action.task}});
+        insertTaskIntoCell(d.task,findCell(d.task.day_index,d.task.unit_index));
+      } else if (action.type === 'bulk_delete') {
+        const d = await api(window.API_TASKS,{method:'POST',body:{action:'restore_tasks',plan_id:planId,tasks:action.tasks}});
+        d.tasks.forEach(t=>insertTaskIntoCell(t,findCell(t.day_index,t.unit_index)));
+      } else if (action.type === 'bulk_create') {
+        await api(window.API_TASKS,{method:'POST',body:{action:'undo_creates',plan_id:planId,tasks:action.tasks}});
+        action.tasks.forEach(t=>document.querySelector(`.task-pill[data-id="${t.id}"]`)?.remove());
+      } else if (action.type === 'replace_plan') {
+        const d = await api(window.API_TASKS,{method:'POST',body:{action:'undo_replace_plan',plan_id:planId,expected_ids:action.after.map(t=>t.id),tasks:action.before,prior_plan:action.priorPlan||null}});
+        grid.querySelectorAll('.task-pill').forEach(p=>p.remove());
+        d.tasks.forEach(t=>insertTaskIntoCell(t,findCell(t.day_index,t.unit_index)));
+        if (d.prior_plan?.status && pubBtn) {
+          pubBtn.dataset.status=d.prior_plan.status;
+          pubBtn.innerHTML=d.prior_plan.status==='published'?'بازگشت به پیش‌نویس':'انتشار برنامه';
+          const badge=document.getElementById('statusBadge');
+          if(badge){badge.className=d.prior_plan.status==='published'?'badge badge-sage':'badge badge-gold';badge.textContent=d.prior_plan.status==='published'?'منتشر شده':'پیش‌نویس';}
+        }
+      } else if (action.type === 'done') {
+        const pill = document.querySelector(`.task-pill[data-id="${action.task.id}"]`);
+        if (!pill) throw new Error('تسک تغییر وضعیت‌یافته دیگر در برنامه نیست.');
+        pill.dataset.json = JSON.stringify(action.task);
+        pill.classList.toggle('done', Boolean(action.task.is_done));
       }
-      if (move.fromUnit === 8 && oldCell.querySelectorAll('.task-pill').length >= 3) {
-        throw new Error('واحد ویژهٔ روز قبلی پر شده؛ ابتدا یک تسک را جابه‌جا کن');
-      }
-
-      const d = await api(window.API_TASKS, { method:'POST', body:{
-        action:'undo_move', id:move.id,
-        from_day:move.toDay, from_unit:move.toUnit,
-        to_day:move.fromDay, to_unit:move.fromUnit,
-        displaced:move.displaced
-      }});
-      movedPill.remove();
-      insertTaskIntoCell(d.task, oldCell);
-      if (d.restored) insertTaskIntoCell(d.restored, currentCell);
-      const historyIndex = moveHistory.lastIndexOf(move);
-      if (historyIndex >= 0) moveHistory.splice(historyIndex, 1);
-      updateMoveUndoButton();
-      setStatus('saved','جابه‌جایی برگشت داده شد');
+      undoHistory.pop();
+      setStatus('saved','تغییر برنامه واگرد شد');
       recalc();
-      toast('جابه‌جایی قبلی برگشت داده شد','success',1400);
+      toast('آخرین تغییر برنامه برگردانده شد','success',1400);
     } catch(err) {
-      toast(err.error || err.message || 'بازگردانی انجام نشد','error',2800);
+      toast(err.error || err.message || 'واگرد انجام نشد','error',3000);
     } finally {
       moveUndoBusy = false;
       undoMoveBtn.classList.remove('is-loading');
       undoMoveBtn.removeAttribute('aria-busy');
-      updateMoveUndoButton();
+      updateUndoButton();
     }
   }
 
-  undoMoveBtn?.addEventListener('click', undoLastMove);
+  undoMoveBtn?.addEventListener('click', undoLastAction);
+  taskModal?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !taskModal.classList.contains('open')) return;
+    const topModal = [...document.querySelectorAll('.modal-backdrop.open')].at(-1);
+    if (topModal !== taskModal) return;
+    const focusable = [...taskModal.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.hidden && el.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable.at(-1);
+    if (e.shiftKey && (document.activeElement === first || !taskModal.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !taskModal.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
   document.addEventListener('keydown', (e) => {
     const isUndoKey = e.code === 'KeyZ' || ['z','Z','ظ'].includes(e.key);
-    if (!(e.ctrlKey || e.metaKey) || !isUndoKey || e.shiftKey || !moveHistory.length) return;
-    if (document.getElementById('taskModal')?.classList.contains('open')) return;
+    if (!(e.ctrlKey || e.metaKey) || !isUndoKey || e.shiftKey || !undoHistory.length || e.repeat) return;
     const field = e.target?.closest?.('input,textarea,select,[contenteditable="true"]');
-    const fieldModal = field?.closest('.modal-backdrop');
-    if (field && (!fieldModal || fieldModal.classList.contains('open'))) return;
+    if (field?.closest('.modal-backdrop.open')) return; // نگه‌داشتن Undo بومیِ تایپ داخل فیلدها
     e.preventDefault();
-    undoLastMove();
+    undoLastAction();
   });
-  updateMoveUndoButton();
+  updateUndoButton();
 
   /* ---------------- grid clicks ---------------- */
   grid.addEventListener('click', async (e) => {
@@ -736,11 +783,17 @@
       const pills = [...cell.querySelectorAll('.task-pill')];
       if (!pills.length) return;
       if (!confirm('همه‌ی تسک‌های این خانه حذف شود؟')) return;
+      const removed = [];
       for (const p of pills) {
-        try { await api(window.API_TASKS,{method:'POST',body:{action:'delete',id:p.dataset.id}}); p.remove(); }
-        catch(_) {}
+        try {
+          const snapshot = taskSnapshot(p);
+          await api(window.API_TASKS,{method:'POST',body:{action:'delete',id:p.dataset.id}});
+          if (snapshot) removed.push(snapshot);
+          p.remove();
+        } catch(_) {}
       }
-      recalc(); toast('خانه خالی شد','success',1200);
+      if (removed.length) pushUndo({type:'bulk_delete',tasks:removed});
+      recalc(); toast('خانه خالی شد؛ با Ctrl/Cmd+Z قابل بازگشت است','success',1600);
     }
   });
 
@@ -750,7 +803,8 @@
 
   // advisor-side done toggle (visual + persisted as a simple flag)
   async function toggleDoneAdvisor(pill){
-    const data = JSON.parse(pill.dataset.json);
+    const data = taskSnapshot(pill);
+    if (data) pushUndo({ type:'done', task:data });
     pill.classList.toggle('done');
     data.is_done = pill.classList.contains('done') ? 1 : 0;
     pill.dataset.json = JSON.stringify(data);
@@ -827,6 +881,8 @@
     const chip = e.target.closest('.subj-chip'); if(!chip) return;
     const sid = chip.dataset.subject || '';
     setSubject(sid);
+    if (subjSearch) subjSearch.value = '';
+    filterSubjects('');
     onSubjectChange();
     // انتخاب فصل اختیاری است؛ انتخاب درس نباید کاربر را از جریان اصلی بیرون ببرد.
   });
@@ -841,17 +897,18 @@
     const q = normalizeSubjectSearch(term);
     let shown = 0;
     subjChips.querySelectorAll('.subj-chip').forEach((chip) => {
-      if (chip.dataset.subject === '') { chip.hidden = false; return; }
       const name = normalizeSubjectSearch(chip.dataset.name || chip.textContent || '');
-      const match = !q || name.includes(q);
+      const isActive = chip.classList.contains('active');
+      const match = q ? (chip.dataset.subject !== '' && name.includes(q)) : isActive;
       chip.hidden = !match;
-      if (match) shown++;
+      if (match && chip.dataset.subject !== '') shown++;
     });
     if (subjEmpty) {
       subjEmpty.hidden = !(q && shown === 0);
       subjEmpty.textContent = 'درسی با این نام پیدا نشد.';
     }
     subjChips.classList.toggle('searching', Boolean(q));
+    subjSearch?.setAttribute('aria-expanded', String(Boolean(q && shown > 0)));
   }
 
   subjSearch?.addEventListener('input', (e) => filterSubjects(e.target.value));
@@ -1011,6 +1068,8 @@
     const id = document.getElementById('taskId').value;
     const continueAfterSave = saveAndNext && !id;
     saveAndNext = false;
+    let displaced = null;
+    const before = id ? taskSnapshot(document.querySelector(`.task-pill[data-id="${id}"]`)) : null;
     if (!id) {
       const day = Number(document.getElementById('taskDay').value);
       const unit = Number(document.getElementById('taskUnit').value);
@@ -1021,6 +1080,7 @@
       }
       const occupant = unit !== 8 && destCell?.querySelector('.task-pill');
       if (occupant) {
+        displaced = taskSnapshot(occupant);
         let oldTitle = 'یک تسک';
         try { oldTitle = JSON.parse(occupant.dataset.json).title || oldTitle; } catch (_) {}
         if (!confirm(`خانهٔ انتخاب‌شده «${oldTitle}» را دارد. با ذخیره، آن تسک جایگزین می‌شود. ادامه بدهم؟`)) return;
@@ -1036,6 +1096,8 @@
     try {
       const d = await api(window.API_TASKS, { method:'POST', body: fd });
       const t = d.task;
+      if (id && before) pushUndo({ type:'update', before });
+      else if (!id) pushUndo({ type:'create', task:t, displaced });
       if (id) document.querySelector(`.task-pill[data-id="${t.id}"]`)?.remove();
       const targetCell = findCell(t.day_index, t.unit_index);
       insertTaskIntoCell(t, targetCell);
@@ -1069,8 +1131,11 @@
     const id = this.dataset.id;
     if (!confirm('این تسک حذف شود؟')) return;
     try {
+      const pill = document.querySelector(`.task-pill[data-id="${id}"]`);
+      const snapshot = taskSnapshot(pill);
       await api(window.API_TASKS,{method:'POST',body:{action:'delete',id}});
-      document.querySelector(`.task-pill[data-id="${id}"]`)?.remove();
+      if (snapshot) pushUndo({ type:'delete', task:snapshot });
+      pill?.remove();
       closeModal('taskModal'); recalc(); toast('تسک حذف شد','success',1400);
     } catch(e){ toast(e.error||'خطا','error'); }
   });
@@ -1078,8 +1143,12 @@
     if(!pill) return;
     const id = pill.dataset.id;
     if(!confirm('این تسک حذف شود؟')) return;
-    try { await api(window.API_TASKS,{method:'POST',body:{action:'delete',id}}); pill.remove(); recalc(); toast('حذف شد','success',1200);}
-    catch(e){ toast(e.error||'خطا','error'); }
+    try {
+      const snapshot = taskSnapshot(pill);
+      await api(window.API_TASKS,{method:'POST',body:{action:'delete',id}});
+      if (snapshot) pushUndo({ type:'delete', task:snapshot });
+      pill.remove(); recalc(); toast('حذف شد','success',1200);
+    } catch(e){ toast(e.error||'خطا','error'); }
   }
 
   /* ---------------- clear day ---------------- */
@@ -1088,7 +1157,10 @@
       e.stopPropagation();
       const day=b.dataset.clearDay;
       if(!confirm('همه تسک‌های این روز پاک شود؟')) return;
-      try{ await api(window.API_TASKS,{method:'POST',body:{action:'clear_day',plan_id:planId,day_index:day}});
+      try{
+        const snapshots = [...grid.querySelectorAll(`.cell[data-day="${day}"] .task-pill`)].map(taskSnapshot).filter(Boolean);
+        await api(window.API_TASKS,{method:'POST',body:{action:'clear_day',plan_id:planId,day_index:day}});
+        if (snapshots.length) pushUndo({type:'bulk_delete',tasks:snapshots});
         grid.querySelectorAll(`.cell[data-day="${day}"] .task-pill`).forEach(p=>p.remove());
         recalc(); toast('روز پاک شد','success',1200);
       }catch(e){ toast(e.error||'خطا','error'); }
@@ -1102,7 +1174,9 @@
       const unit=b.dataset.clearUnit;
       if(!confirm('این واحد در همه‌ی روزهای هفته حذف شود؟')) return;
       try{
+        const snapshots = [...grid.querySelectorAll(`.cell[data-unit="${unit}"] .task-pill`)].map(taskSnapshot).filter(Boolean);
         const d = await api(window.API_TASKS,{method:'POST',body:{action:'clear_unit',plan_id:planId,unit_index:unit}});
+        if (snapshots.length) pushUndo({type:'bulk_delete',tasks:snapshots});
         grid.querySelectorAll(`.cell[data-unit="${unit}"] .task-pill`).forEach(p=>p.remove());
         recalc(); toast(faNumLocal(d.removed||0)+' تسک حذف شد','success',1400);
       }catch(e){ toast(e.error||'خطا','error'); }
@@ -1129,9 +1203,11 @@
   });
 
   document.getElementById('clearPlanBtn')?.addEventListener('click', async function(){
-    if(!confirm('همه تسک‌های این برنامه حذف شوند؟ این عملیات قابل بازگشت نیست.')) return;
+    if(!confirm('همه تسک‌های این برنامه حذف شوند؟ تا وقتی صفحه باز است می‌توانی با Ctrl/Cmd+Z برگردانی.')) return;
     try{
+      const snapshots = [...grid.querySelectorAll('.task-pill')].map(taskSnapshot).filter(Boolean);
       const d = await api(window.API_TASKS,{method:'POST',body:{action:'clear_plan',plan_id:planId}});
+      if (snapshots.length) pushUndo({type:'bulk_delete',tasks:snapshots});
       grid.querySelectorAll('.task-pill').forEach(p=>p.remove());
       recalc();
       toast(faNumLocal(d.removed||0)+' تسک حذف شد','success',1600);
@@ -1145,18 +1221,31 @@
     const label = sel.options[sel.selectedIndex]?.textContent || 'برنامه قبلی';
     if(!confirm('برنامه فعلی با «'+label+'» جایگزین شود؟')) return;
     try{
+      const before = [...grid.querySelectorAll('.task-pill')].map(taskSnapshot).filter(Boolean);
       const d = await api(window.API_TASKS,{method:'POST',body:{action:'copy_from_plan',plan_id:planId,source_plan_id:sourceId}});
-      toast(faNumLocal(d.copied||0)+' تسک جایگذاری شد. در حال بارگذاری…','success',1800);
-      setTimeout(()=>location.reload(),700);
+      const after = (d.created_tasks||[]).map(t=>({...t,plan_id:Number(planId)}));
+      pushUndo({type:'replace_plan',before,after,priorPlan:d.prior_plan||null});
+      grid.querySelectorAll('.task-pill').forEach(p=>p.remove());
+      after.forEach(t=>insertTaskIntoCell(t,findCell(t.day_index,t.unit_index)));
+      if(pubBtn){pubBtn.dataset.status='draft';pubBtn.innerHTML='انتشار برنامه';}
+      const badge=document.getElementById('statusBadge');
+      if(badge){badge.className='badge badge-gold';badge.textContent='پیش‌نویس';}
+      recalc();
+      toast(faNumLocal(d.copied||0)+' تسک جایگذاری شد؛ با Ctrl/Cmd+Z برمی‌گردد','success',1800);
     }catch(e){ toast(e.error||'خطا در جایگذاری برنامه قبلی','error'); }
   });
 
   document.getElementById('copyWeekBtn')?.addEventListener('click', async function(){
-    if(!confirm('تسک‌های این هفته با کپی هفته قبل جایگزین شوند؟')) return;
+    if(!confirm('تسک‌های این هفته با کپی هفته قبل جایگزین شوند؟ تا وقتی صفحه باز است با Ctrl/Cmd+Z قابل بازگشت است.')) return;
     try{
+      const before = [...grid.querySelectorAll('.task-pill')].map(taskSnapshot).filter(Boolean);
       const d = await api(window.API_TASKS,{method:'POST',body:{action:'copy_week',plan_id:planId}});
-      toast(faNumLocal(d.copied)+' تسک کپی شد. در حال بارگذاری…','success');
-      setTimeout(()=>location.reload(),900);
+      const after = (d.created_tasks || []).map(t=>({...t,plan_id:Number(planId)}));
+      pushUndo({type:'replace_plan',before,after});
+      grid.querySelectorAll('.task-pill').forEach(p=>p.remove());
+      after.forEach(t=>insertTaskIntoCell(t,findCell(t.day_index,t.unit_index)));
+      recalc();
+      toast(faNumLocal(d.copied)+' تسک از هفته قبل کپی شد؛ قابل واگرد است','success',1800);
     }catch(e){ toast(e.error||'خطا','error'); }
   });
 
@@ -1164,8 +1253,11 @@
     try{
       const d = await api(window.API_TASKS,{method:'POST',body:{action:'seed_special',plan_id:planId}});
       if (d.added > 0) {
-        toast(faNumLocal(d.added)+' تسک واحد ویژه اضافه شد','success');
-        setTimeout(()=>location.reload(),700);
+        const created = d.created_tasks || [];
+        created.forEach(t=>insertTaskIntoCell(t,findCell(t.day_index,t.unit_index)));
+        if (created.length) pushUndo({type:'bulk_create',tasks:created});
+        recalc();
+        toast(faNumLocal(d.added)+' تسک واحد ویژه اضافه شد؛ با Ctrl/Cmd+Z قابل واگرد است','success',1800);
       } else toast('واحد ویژه از قبل کامل است','info');
     }catch(e){ toast(e.error||'خطا','error'); }
   });
