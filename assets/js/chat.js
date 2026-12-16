@@ -84,6 +84,40 @@
     return fa(m + ':' + s);
   };
 
+  function bindAttachmentAudioPreview(audio) {
+    const controls = attachPreviewBody?.querySelector('.ap-audio-controls');
+    const toggle = controls?.querySelector('[data-ap-audio-toggle]');
+    const seek = controls?.querySelector('[data-ap-audio-seek]');
+    const playedWave = controls?.querySelector('[data-ap-wave-played]');
+    const clock = controls?.querySelector('[data-ap-audio-time]');
+    if (!audio || !toggle || !seek || !clock) return;
+
+    const paint = () => {
+      const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+      const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const progress = duration ? Math.min(100, current / duration * 100) : 0;
+      seek.value = String(progress);
+      controls.style.setProperty('--audio-progress', progress + '%');
+      if (playedWave) playedWave.style.clipPath = `inset(0 ${100-progress}% 0 0)`;
+      seek.setAttribute('aria-valuetext', duration ? `${fmtTime(current)} از ${fmtTime(duration)}` : fmtTime(current));
+      clock.textContent = duration ? `${fmtTime(current)} / ${fmtTime(duration)}` : fmtTime(current);
+      const playing = !audio.paused && !audio.ended;
+      toggle.classList.toggle('is-playing', playing);
+      toggle.setAttribute('aria-label', playing ? 'توقف پیش‌نمایش ویس' : 'پخش پیش‌نمایش ویس');
+    };
+
+    toggle.addEventListener('click', () => {
+      if (audio.paused || audio.ended) audio.play().catch(() => toast('پخش پیش‌نمایش ویس ممکن نشد','error'));
+      else audio.pause();
+    });
+    seek.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Number(seek.value) / 100 * audio.duration;
+      paint();
+    });
+    ['loadedmetadata','durationchange','timeupdate','play','pause','ended'].forEach(type => audio.addEventListener(type, paint));
+    paint();
+  }
+
   function openSheet() {
     if (window.openModal) openModal('attachSheet');
     else attachSheet?.classList.add('open');
@@ -282,8 +316,20 @@
   }
 
   function clearAttachment(revoke = true) {
+    const previewAudio = attachPreviewBody?.querySelector('audio');
+    if (previewAudio) {
+      previewAudio.pause();
+      previewAudio.removeAttribute('src');
+      previewAudio.load();
+    }
     if (revoke && currentAttachment?.url) URL.revokeObjectURL(currentAttachment.url);
     currentAttachment = null;
+    sendBtn?.classList.remove('has-attachment');
+    sendBtn?.setAttribute('aria-label','ارسال پیام');
+    sendBtn?.setAttribute('title','ارسال پیام');
+    sendBtn?.setAttribute('data-tip','ارسال پیام');
+    const sendLabel = sendBtn?.querySelector('.chat-send-text');
+    if (sendLabel) sendLabel.textContent = 'ارسال';
     if (cameraInput) cameraInput.value = '';
     if (galleryInput) galleryInput.value = '';
     if (fileInput) fileInput.value = '';
@@ -294,22 +340,43 @@
   function setAttachment(file, type) {
     clearAttachment(true);
     currentAttachment = { file, type };
+    const sendLabel = type === 'image' ? 'ارسال تصویر' : (type === 'audio' ? 'ارسال ویس' : 'ارسال فایل');
+    sendBtn?.classList.add('has-attachment');
+    sendBtn?.setAttribute('aria-label',sendLabel);
+    sendBtn?.setAttribute('title',sendLabel);
+    sendBtn?.setAttribute('data-tip',sendLabel);
+    const sendText = sendBtn?.querySelector('.chat-send-text');
+    if (sendText) sendText.textContent = 'ارسال';
     if (type === 'image') {
       const url = URL.createObjectURL(file);
       currentAttachment.url = url;
-      attachPreviewBody.innerHTML = `<img class="ap-thumb" src="${url}" alt=""><span class="ap-summary"><b>${esc(file.name||'تصویر')}</b><small>عکس آماده ارسال · ${humanSize(file.size)}</small></span>`;
+      const extension = (extOf(file.name) || file.type.split('/')[1] || 'IMG').toUpperCase();
+      attachPreviewBody.innerHTML = `
+        <div class="ap-image-ready">
+          <div class="ap-image-frame"><img class="ap-image-thumb" src="${url}" alt="پیش‌نمایش ${esc(file.name||'تصویر')}"><span class="ap-image-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="9" cy="9" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4"/></svg></span></div>
+          <div class="ap-image-copy">
+            <span class="ap-eyebrow">عکس انتخاب‌شده</span>
+            <b class="ap-image-name" title="${escAttr(file.name||'تصویر')}">${esc(file.name||'تصویر')}</b>
+            <div class="ap-image-facts"><span class="ap-ready-pill"><i></i> آمادهٔ ارسال</span><span>${esc(extension)}</span><span>${humanSize(file.size)}</span></div>
+          </div>
+        </div>`;
     } else if (type === 'audio') {
       const url = URL.createObjectURL(file);
       currentAttachment.url = url;
       attachPreviewBody.innerHTML = `
         <div class="ap-voice-ready">
           <div class="ap-voice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg></div>
-          <div class="ap-voice-info">
-            <b>ویس آماده ارسال</b>
-            <small>${humanSize(file.size)}</small>
+          <div class="ap-voice-content">
+            <div class="ap-voice-heading"><span><b>پیش‌شنیدن ویس</b><small>${humanSize(file.size)} · آمادهٔ ارسال</small></span><span class="ap-voice-badge">ویس</span></div>
+            <div class="ap-audio-controls">
+              <button type="button" class="ap-audio-toggle" data-ap-audio-toggle aria-label="پخش پیش‌نمایش ویس"><svg class="ap-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l11-6.5-11-6.5Z"/></svg><svg class="ap-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg></button>
+              <div class="ap-wave-wrap"><svg class="ap-waveform" viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true"><path class="ap-wave-base" d="M3 15V13 M9 19V9 M15 16V12 M21 21V7 M27 14V14 M33 18V10 M39 22V6 M45 17V11 M51 14V14 M57 20V8 M63 17V11 M69 23V5 M75 15V13 M81 19V9 M87 22V6 M93 16V12 M99 20V8 M105 14V14 M111 18V10 M117 23V5 M123 16V12 M129 19V9 M135 14V14 M141 21V7 M147 17V11 M153 22V6 M159 15V13 M165 19V9 M171 16V12 M177 20V8"/><path class="ap-wave-played" data-ap-wave-played d="M3 15V13 M9 19V9 M15 16V12 M21 21V7 M27 14V14 M33 18V10 M39 22V6 M45 17V11 M51 14V14 M57 20V8 M63 17V11 M69 23V5 M75 15V13 M81 19V9 M87 22V6 M93 16V12 M99 20V8 M105 14V14 M111 18V10 M117 23V5 M123 16V12 M129 19V9 M135 14V14 M141 21V7 M147 17V11 M153 22V6 M159 15V13 M165 19V9 M171 16V12 M177 20V8"/></svg><input class="ap-audio-seek" type="range" min="0" max="100" value="0" step="0.1" data-ap-audio-seek aria-label="موقعیت پخش پیش‌نمایش ویس" aria-valuetext="۰۰:۰۰"></div>
+              <span class="ap-audio-time" data-ap-audio-time>۰۰:۰۰</span>
+            </div>
+            <audio class="ap-audio-source" data-ap-audio-source preload="metadata" aria-label="فایل پیش‌نمایش ویس ${esc(file.name||'')}" src="${url}" hidden></audio>
           </div>
-          <audio class="ap-audio-player" controls src="${url}"></audio>
         </div>`;
+      bindAttachmentAudioPreview(attachPreviewBody.querySelector('[data-ap-audio-source]'));
     } else {
       const pdf = isPdf(file);
       const extension=(extOf(file.name)||'FILE').slice(0,5).toUpperCase();

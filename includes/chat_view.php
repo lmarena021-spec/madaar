@@ -61,7 +61,7 @@ function render_chat(string $role): void
 
     <div class="chat-attach-preview hidden" id="attachPreview">
       <div class="ap-content" id="attachPreviewBody"></div>
-      <button type="button" class="ap-remove" id="attachClear" aria-label="حذف فایل پیوست" title="حذف فایل"><?= icon('close',16) ?></button>
+      <button type="button" class="ap-remove" id="attachClear" aria-label="حذف فایل پیوست" title="حذف فایل" data-tip="حذف پیوست"><?= icon('close',16) ?></button>
     </div>
     <div class="chat-upload-progress" id="chatUploadProgress" hidden>
       <div class="upload-progress-copy"><span class="upload-progress-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 14v4.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></span><span><b id="uploadProgressTitle" role="status" aria-live="polite">در حال آماده‌سازی</b><small id="uploadProgressDetail">لطفاً صفحه را نبندید</small></span></div>
@@ -77,7 +77,7 @@ function render_chat(string $role): void
       <button class="chat-tool attach-tool" type="button" id="attachBtn" aria-label="افزودن پیوست" title="عکس یا فایل" data-tip="پیوست عکس یا فایل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.4 12.8 6.9-6.9a3.4 3.4 0 0 1 4.8 4.8L10 20.8a5.4 5.4 0 0 1-7.6-7.6L12.6 3"/><path d="m7.5 15.4 8.8-8.8"/></svg></button>
       <button class="chat-tool voice-tool" type="button" id="voiceBtn" aria-label="ضبط ویس" aria-pressed="false" title="ضبط ویس" data-tip="ضبط ویس"><svg class="voice-mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2M8.5 21.2h7"/></svg><svg class="voice-stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg></button>
       <textarea class="input" id="chatText" aria-label="متن پیام" placeholder="پیامت را بنویس…" autocomplete="off" maxlength="2000" rows="1"></textarea>
-      <button class="chat-send" type="submit" id="chatSend" aria-label="ارسال پیام" title="ارسال پیام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 3.2 14.8 21a1 1 0 0 1-1.9 0l-2.3-6.8-6.8-2.3a1 1 0 0 1 0-1.9l17.5-6.8Z"/><path d="m10.7 14.2 5.2-5.2"/></svg></button>
+      <button class="chat-send" type="submit" id="chatSend" aria-label="ارسال پیام" title="ارسال پیام" data-tip="ارسال پیام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 3.2 14.8 21a1 1 0 0 1-1.9 0l-2.3-6.8-6.8-2.3a1 1 0 0 1 0-1.9l17.5-6.8Z"/><path d="m10.7 14.2 5.2-5.2"/></svg><span class="chat-send-text" aria-hidden="true">ارسال</span></button>
     </form>
   </section>
 </div>

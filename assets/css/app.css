@@ -3,12 +3,6 @@
    Theme extracted from posters: deep green-black, sage, warm gold
    ================================================================= */
 
-@font-face {
-  font-family: 'Vazirmatn';
-  src: local('Vazirmatn');
-  font-display: swap;
-}
-
 :root {
   /* ---- core palette (from posters) ---- */
   --bg:            #0c1512;
@@ -587,3 +581,18 @@ textarea.input{ padding-block:var(--sp-3); }
 .radio input:focus-visible + .box{
   outline:2px solid var(--gold-light); outline-offset:2px;
 }
+
+/* One fixed tooltip layer avoids clipping from cards, scrolling regions and sidebars. */
+.madar-tooltip{
+  position:fixed;z-index:2147483647;max-width:min(340px,calc(100vw - 20px));max-height:min(60vh,280px);
+  overflow:auto;padding:9px 13px;border:1px solid rgba(203,172,128,.28);border-radius:12px;
+  background:linear-gradient(145deg,#202b24,#111a15);color:var(--gold-light);
+  font-family:'Vazirmatn',Tahoma,sans-serif;font-size:.78rem;font-weight:800;line-height:1.6;
+  text-align:center;white-space:normal;overflow-wrap:anywhere;box-shadow:0 12px 32px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.025) inset;
+  pointer-events:none;scrollbar-width:thin;scrollbar-color:var(--gold-dark) transparent
+}
+.madar-tooltip[hidden]{display:none!important}
+body.madar-tooltips-ready [data-tip]:hover::after,
+body.madar-tooltips-ready [data-tooltip]:hover::after,
+body.madar-tooltips-ready [data-tooltip]:focus-visible::after{display:none!important;content:none!important}
+@media(prefers-reduced-motion:no-preference){.madar-tooltip{animation:madarTooltipFade .12s ease-out}@keyframes madarTooltipFade{from{opacity:.65}to{opacity:1}}}

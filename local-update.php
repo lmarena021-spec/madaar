@@ -151,32 +151,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-function updater_http(string $url, ?string $saveTo = null): array
+function updater_http(string $url, ?string $saveTo = null, ?int $maxBytes = null): array
 {
+    if (!function_exists('curl_init')) throw new RuntimeException('افزونهٔ cURL در PHP فعال نیست.');
     $ch = curl_init($url);
-    $headers = ['User-Agent: Madar-Updater/2.6.0', 'Accept: application/vnd.github+json'];
-    curl_setopt_array($ch, [
+    if ($ch === false) throw new RuntimeException('آماده‌سازی اتصال امن به GitHub ناموفق بود.');
+    $headers = ['User-Agent: Madar-Updater/2.6.8', 'Accept: application/vnd.github+json'];
+    $options = [
         CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS => 3,
-        CURLOPT_CONNECTTIMEOUT => 15,
-        CURLOPT_TIMEOUT => 120,
+        CURLOPT_MAXREDIRS => 4,
+        CURLOPT_CONNECTTIMEOUT => 20,
+        CURLOPT_TIMEOUT => 180,
         CURLOPT_HTTPHEADER => $headers,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
         CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
-    ]);
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ];
+    $handle = null;
+    $written = 0;
+    $tooLarge = false;
     if ($saveTo !== null) {
         $handle = @fopen($saveTo, 'wb');
         if (!$handle) { curl_close($ch); throw new RuntimeException('فایل موقت برای دانلود ساخته نشد.'); }
-        curl_setopt($ch, CURLOPT_FILE, $handle);
+        $options[CURLOPT_WRITEFUNCTION] = static function ($curl, string $chunk) use ($handle, &$written, &$tooLarge, $maxBytes): int {
+            $length = strlen($chunk);
+            if ($maxBytes !== null && $length > $maxBytes - $written) {
+                $tooLarge = true;
+                return 0;
+            }
+            $count = fwrite($handle, $chunk);
+            if ($count === false) return 0;
+            $written += $count;
+            return $count;
+        };
     } else {
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $options[CURLOPT_RETURNTRANSFER] = true;
     }
+    curl_setopt_array($ch, $options);
     $body = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $errorText = curl_error($ch);
+    $errorCode = curl_errno($ch);
     curl_close($ch);
-    if (isset($handle) && is_resource($handle)) fclose($handle);
-    return ['status' => $status, 'body' => is_string($body) ? $body : '', 'error' => $errorText];
+    if (is_resource($handle)) fclose($handle);
+    if ($tooLarge) $errorText = 'بستهٔ دانلودی از سقف اندازهٔ مجاز عبور کرد.';
+    elseif ($errorCode !== 0 && $errorText === '') $errorText = 'خطای شبکه هنگام اتصال به GitHub.';
+    return ['status' => $status, 'body' => is_string($body) ? $body : '', 'error' => $errorText, 'bytes' => $written];
 }
 
 /** @return array{version:string,sha:string,files:array<string,string>} */
@@ -184,7 +205,10 @@ function updater_fetch_release(): array
 {
     $ref = rawurlencode(UPDATER_BRANCH);
     $meta = updater_http('https://api.github.com/repos/' . UPDATER_REPO . '/commits/' . $ref);
-    if ($meta['status'] !== 200) throw new RuntimeException('دریافت اطلاعات نسخه از GitHub ناموفق بود (HTTP ' . $meta['status'] . ').');
+    if ($meta['status'] !== 200 || $meta['error'] !== '') {
+        $details = (string)($meta['error'] ?: ((json_decode($meta['body'], true)['message'] ?? '') ?: ''));
+        throw new RuntimeException('دریافت اطلاعات نسخه از GitHub ناموفق بود (HTTP ' . $meta['status'] . ')' . ($details !== '' ? ': ' . $details : '.'));
+    }
     $commit = json_decode($meta['body'], true);
     $sha = (string)($commit['sha'] ?? '');
     if (!preg_match('/^[a-f0-9]{40}$/i', $sha)) throw new RuntimeException('پاسخ نسخهٔ GitHub معتبر نیست.');
@@ -192,10 +216,12 @@ function updater_fetch_release(): array
     $zipPath = tempnam(sys_get_temp_dir(), 'madaar-update-');
     if ($zipPath === false) throw new RuntimeException('فایل موقت دانلود ساخته نشد.');
     try {
-        $download = updater_http('https://api.github.com/repos/' . UPDATER_REPO . '/zipball/' . $ref, $zipPath);
+        // دریافت ZIP با SHA ثابت؛ اگر branch هنگام دانلود جلو برود، metadata و فایل‌ها قاطی نمی‌شوند.
+        $download = updater_http('https://api.github.com/repos/' . UPDATER_REPO . '/zipball/' . $sha, $zipPath, UPDATER_MAX_ZIP_BYTES);
         $size = @filesize($zipPath) ?: 0;
-        if ($download['status'] !== 200 || $size < 100 || $size > UPDATER_MAX_ZIP_BYTES) {
-            throw new RuntimeException('دانلود بستهٔ GitHub ناموفق یا اندازهٔ آن غیرمجاز است (HTTP ' . $download['status'] . ').');
+        if ($download['status'] !== 200 || $download['error'] !== '' || $size < 100 || $size > UPDATER_MAX_ZIP_BYTES) {
+            $details = (string)($download['error'] ?: '');
+            throw new RuntimeException('دانلود بستهٔ GitHub ناموفق بود (HTTP ' . $download['status'] . ', ' . $size . ' بایت)' . ($details !== '' ? ': ' . $details : '.'));
         }
         [$files, $version] = updater_read_zip($zipPath);
         return ['version' => $version, 'sha' => $sha, 'files' => $files];
@@ -349,6 +375,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' && function_exists('curl_init')) {
       <form method="post" onsubmit="return confirm('فایل‌های برنامه با نسخهٔ GitHub جایگزین شوند؟ قبل از ادامه مطمئن شوید پشتیبان دیتابیس دارید.');"><?= csrf_field() ?><input type="hidden" name="action" value="apply"><button class="btn primary" type="submit">دریافت و به‌روزرسانی</button></form>
     </div>
     <p class="small">نسخهٔ هدف از فایل VERSION شاخهٔ بالا خوانده می‌شود. فایل‌های اضافی نصب حذف نمی‌شوند؛ این ابزار فقط فایل‌های جدید و تغییرکردهٔ برنامه را می‌نویسد.</p>
+    <p class="small">خود فایل <code>local-update.php</code> و تنظیمات نصب عمداً جایگزین نمی‌شوند؛ برای ارتقای ابزار، نسخهٔ جدید updater را جداگانه در ریشهٔ سایت نصب کنید.</p>
   </section>
 
   <?php if ($error !== ''): ?><section class="card" role="alert"><b style="color:var(--red)">به‌روزرسانی انجام نشد</b><pre class="log error" style="margin-top:10px"><?= $e($error) ?></pre></section><?php endif ?>

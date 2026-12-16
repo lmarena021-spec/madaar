@@ -176,6 +176,177 @@
     return data;
   };
 
+  /* ---------- shared tooltip portal: escape card/sidebar clipping ---------- */
+  (() => {
+    if (!document.body || document.getElementById('madarTooltip')) return;
+
+    const tooltip = document.createElement('div');
+    tooltip.id = 'madarTooltip';
+    tooltip.className = 'madar-tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+    document.body.classList.add('madar-tooltips-ready');
+
+    const selector = '[data-tip], [data-tooltip]';
+    const titles = new WeakMap();
+    let activeTarget = null;
+    let pointerTarget = null;
+    let focusedTarget = null;
+    let previousDescription = '';
+    let showTimer = 0;
+
+    function labelFor(el) {
+      if (!(el instanceof Element)) return '';
+      const sidebar = el.closest('.sidebar');
+      if (sidebar && el.matches('.side-link[data-tooltip]')) {
+        if (!sidebar.classList.contains('collapsed') || !window.matchMedia('(min-width: 861px)').matches) return '';
+      }
+      return (el.getAttribute('data-tip') || el.getAttribute('data-tooltip') || '').trim();
+    }
+
+    function restoreTitle(el) {
+      if (!el || !titles.has(el)) return;
+      const title = titles.get(el);
+      titles.delete(el);
+      if (title !== null && !el.hasAttribute('title')) el.setAttribute('title', title);
+    }
+
+    function suppressTitle(el) {
+      if (!el || !el.hasAttribute('title') || titles.has(el)) return;
+      titles.set(el, el.getAttribute('title'));
+      el.removeAttribute('title');
+    }
+
+    function place() {
+      if (!activeTarget || tooltip.hidden) return;
+      const text = labelFor(activeTarget);
+      if (!text || !activeTarget.isConnected) { hide(); return; }
+      tooltip.textContent = text;
+
+      const rect = activeTarget.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) { hide(); return; }
+
+      tooltip.style.maxWidth = Math.max(0, Math.min(340, innerWidth - 20)) + 'px';
+      tooltip.style.left = '0px';
+      tooltip.style.top = '0px';
+      tooltip.hidden = false;
+      const box = tooltip.getBoundingClientRect();
+      const margin = 8;
+      const centerX = rect.left + rect.width / 2;
+      const isCollapsedSideLink = activeTarget.matches('.side-link[data-tooltip]') && activeTarget.closest('.sidebar.collapsed');
+      let placement = 'top';
+      let left;
+      let top;
+      if (isCollapsedSideLink) {
+        placement = 'left';
+        left = Math.max(margin, rect.left - box.width - 12);
+        top = Math.max(margin, Math.min(innerHeight - box.height - margin, rect.top + (rect.height - box.height) / 2));
+      } else {
+        left = Math.max(margin, Math.min(innerWidth - box.width - margin, centerX - box.width / 2));
+        const topCandidate = rect.top - box.height - 10;
+        const bottomCandidate = rect.bottom + 10;
+        top = topCandidate;
+        if (topCandidate < margin && bottomCandidate + box.height <= innerHeight - margin) {
+          placement = 'bottom';
+          top = bottomCandidate;
+        } else {
+          top = Math.max(margin, Math.min(innerHeight - box.height - margin, topCandidate));
+        }
+      }
+      tooltip.dataset.placement = placement;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+    }
+
+    function hide() {
+      clearTimeout(showTimer);
+      showTimer = 0;
+      if (activeTarget) {
+        const current = (activeTarget.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        const kept = current.filter(id => id !== tooltip.id);
+        if (previousDescription.split(/\s+/).filter(Boolean).includes(tooltip.id)) kept.push(tooltip.id);
+        if (kept.length) activeTarget.setAttribute('aria-describedby', [...new Set(kept)].join(' '));
+        else activeTarget.removeAttribute('aria-describedby');
+      }
+      activeTarget = null;
+      previousDescription = '';
+      tooltip.hidden = true;
+      tooltip.removeAttribute('data-placement');
+    }
+
+    function show(el, delay) {
+      const label = labelFor(el);
+      if (!label) { hide(); return; }
+      clearTimeout(showTimer);
+      if (activeTarget && activeTarget !== el) hide();
+      const render = () => {
+        showTimer = 0;
+        if (!el.isConnected || labelFor(el) !== label) return;
+        if (activeTarget !== el) {
+          hide();
+          activeTarget = el;
+          previousDescription = el.getAttribute('aria-describedby') || '';
+          const ids = previousDescription.split(/\s+/).filter(Boolean);
+          if (!ids.includes(tooltip.id)) ids.push(tooltip.id);
+          el.setAttribute('aria-describedby', ids.join(' '));
+        }
+        tooltip.textContent = label;
+        tooltip.hidden = false;
+        place();
+      };
+      if (delay > 0) showTimer = window.setTimeout(render, delay);
+      else render();
+    }
+
+    document.addEventListener('pointerover', event => {
+      if (event.pointerType === 'touch') return;
+      const el = event.target instanceof Element ? event.target.closest(selector) : null;
+      if (!el || el.contains(event.relatedTarget)) return;
+      if (pointerTarget && pointerTarget !== el) restoreTitle(pointerTarget);
+      pointerTarget = el;
+      suppressTitle(el);
+      show(el, 280);
+    });
+
+    document.addEventListener('pointerout', event => {
+      if (event.pointerType === 'touch') return;
+      const el = event.target instanceof Element ? event.target.closest(selector) : null;
+      if (!el || el.contains(event.relatedTarget)) return;
+      if (pointerTarget === el) { restoreTitle(el); pointerTarget = null; }
+      if (activeTarget === el && focusedTarget !== el) hide();
+      else if (showTimer && focusedTarget !== el) { clearTimeout(showTimer); showTimer = 0; }
+    });
+
+    document.addEventListener('focusin', event => {
+      const el = event.target instanceof Element ? event.target.closest(selector) : null;
+      if (!el) return;
+      focusedTarget = el;
+      show(el, 70);
+    });
+
+    document.addEventListener('focusout', event => {
+      const el = event.target instanceof Element ? event.target.closest(selector) : null;
+      if (!el || el.contains(event.relatedTarget)) return;
+      if (focusedTarget === el) focusedTarget = null;
+      if (pointerTarget !== el) hide();
+    });
+
+    document.addEventListener('pointerdown', hide, true);
+    document.addEventListener('click', hide, true);
+    document.addEventListener('scroll', place, { capture: true, passive: true });
+    window.addEventListener('resize', place, { passive: true });
+    window.addEventListener('blur', () => {
+      restoreTitle(pointerTarget);
+      pointerTarget = null;
+      focusedTarget = null;
+      hide();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && activeTarget) hide();
+    });
+  })();
+
   /* ---------- password toggle ---------- */
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-toggle-pass]');
