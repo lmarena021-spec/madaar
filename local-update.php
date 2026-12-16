@@ -25,7 +25,7 @@ const UPDATER_MAX_TOTAL_BYTES = 256 * 1024 * 1024;
 
 // فایل‌ها و داده‌های نصب محلی در هیچ به‌روزرسانی دست‌کاری نمی‌شوند.
 const UPDATER_GUARDED_FILES = [
-    'config/config.php', 'config/local.php', '.htaccess',
+    'config/config.php', 'config/local.php', '.htaccess', '.gitignore', '.dockerignore', 'storage/.gitkeep',
     'local-update.php', 'updater.php', 'local-update.json',
 ];
 const UPDATER_GUARDED_DIRS = [
@@ -309,8 +309,10 @@ function updater_write_file(string $rel, string $content): void
 
 // نمایش نسخهٔ مقصد بدون دانلود ZIP؛ در صورت قطع اینترنت دکمهٔ پیش‌نمایش همچنان خطای دقیق می‌دهد.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' && function_exists('curl_init')) {
-    $versionCheck = updater_http('https://raw.githubusercontent.com/' . UPDATER_REPO . '/' . UPDATER_BRANCH . '/VERSION');
-    $candidateVersion = trim($versionCheck['body']);
+    $versionCheck = updater_http('https://api.github.com/repos/' . UPDATER_REPO . '/contents/VERSION?ref=' . rawurlencode(UPDATER_BRANCH));
+    $versionData = $versionCheck['status'] === 200 ? json_decode($versionCheck['body'], true) : null;
+    $encodedVersion = is_array($versionData) ? (string)($versionData['content'] ?? '') : '';
+    $candidateVersion = trim((string)base64_decode(str_replace("\n", '', $encodedVersion), true));
     if ($versionCheck['status'] === 200 && preg_match('/^\\d+\\.\\d+\\.\\d+(?:[-+][A-Za-z0-9.-]+)?$/', $candidateVersion)) {
         $latestVersion = $candidateVersion;
     }
