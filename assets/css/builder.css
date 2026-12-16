@@ -2411,6 +2411,8 @@ body.copy-mode .cell { cursor:copy; }
 
 /* Undo last move: visually clear, but never active before there is something to undo. */
 .pb-undo-move { white-space: nowrap; }
+.pb-undo-shortcut { opacity:.68; font-size:.64rem; }
+.pb-undo-shortcut kbd { font:inherit; padding:1px 3px; border:1px solid currentColor; border-radius:4px; }
 .pb-undo-move:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
 .pb-undo-move:not(:disabled) { border-color: rgba(203,172,128,.42); color: var(--gold-light); }
 .pb-undo-move:not(:disabled):hover { background: var(--gold-glass); }
@@ -2469,4 +2471,190 @@ body.copy-mode .cell { cursor:copy; }
   #taskModal { padding-block: 16px !important; }
   #taskModal .tm-grid { padding-block: 10px !important; }
   #taskModal .tm-col { gap: 7px !important; }
+}
+
+/* ============================================================================
+   Composer v3 — فول‌اسکرین، مناسب ساخت پی‌درپی برنامه
+   ============================================================================ */
+#taskModal {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  overscroll-behavior: contain;
+}
+#taskModal .task-modal-full {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100vh !important;
+  max-height: 100dvh !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(203,172,128,.13), transparent 38%),
+    linear-gradient(160deg,var(--surface-2),var(--bg)) !important;
+}
+#taskModal .tm-head {
+  flex: 0 0 auto !important;
+  min-height: 70px;
+  padding: 12px clamp(16px,3vw,44px) !important;
+  background: rgba(12,18,24,.94) !important;
+  border-bottom: 1px solid var(--border-soft) !important;
+  backdrop-filter: blur(16px);
+}
+#taskModal .tm-title .tm-ico { width: 42px !important; height: 42px !important; }
+#taskModal .tm-title h3 { font-size: 1.05rem !important; }
+#taskModal .tm-sub { font-size: .78rem !important; }
+#taskModal .tm-head .modal-close {
+  width: 42px; height: 42px; min-width: 42px; border-radius: 12px;
+}
+#taskModal .tm-dest {
+  flex: 0 0 auto !important;
+  padding: 10px clamp(16px,3vw,44px) !important;
+  background: rgba(203,172,128,.055) !important;
+  border-bottom: 1px solid var(--border-soft) !important;
+}
+#taskModal .tm-dest-change:disabled { opacity:.45; cursor:not-allowed; }
+#taskModal .tm-form {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#taskModal .tm-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0,1.08fr) minmax(360px,.92fr) !important;
+  align-items: start !important;
+  gap: clamp(18px,2.5vw,34px) !important;
+  width: min(100%,1540px) !important;
+  max-width: 1540px !important;
+  margin: 0 auto !important;
+  padding: 22px clamp(16px,3vw,44px) 28px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+#taskModal .tm-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+#taskModal .tm-col .field {
+  padding: 16px !important;
+  margin: 0 !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 16px !important;
+  background: rgba(255,255,255,.026) !important;
+}
+#taskModal .tm-col .field > label,
+#taskModal .tm-section-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+  color: var(--text-2) !important;
+  font-size: .87rem !important;
+  font-weight: 800 !important;
+}
+#taskModal .tm-section-head { justify-content: space-between; margin: 0 0 8px !important; }
+#taskModal .tm-section-head .muted { font-size: .76rem; font-weight: 500; }
+#taskModal .type-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+  gap: 8px !important;
+}
+#taskModal button.type-opt {
+  width: 100%; min-width: 0;
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px !important; min-height: 80px;
+  padding: 9px 5px !important;
+  color: var(--text-2) !important; font: inherit; text-align: center;
+  cursor: pointer;
+}
+#taskModal button.type-opt:hover { transform: translateY(-1px); border-color: var(--sage) !important; }
+#taskModal button.type-opt:focus-visible,
+#taskModal .tm-preset:focus-visible,
+#taskModal .subj-chip:focus-visible,
+#taskModal .tm-save:focus-visible,
+#taskModal .tm-save-next:focus-visible { outline: 3px solid rgba(224,183,70,.7); outline-offset: 2px; }
+#taskModal .type-opt .icon-tile { width: 30px !important; height: 30px !important; margin: 0 auto !important; }
+#taskModal .type-opt .t { font-size: .76rem !important; line-height: 1.25 !important; }
+#taskModal .tm-quick-block { padding: 0 2px; }
+#taskModal .tm-quick-presets { display: flex; flex-wrap: wrap; gap: 7px; }
+#taskModal .tm-preset {
+  min-height: 38px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border-soft); background: rgba(255,255,255,.035);
+  color: var(--text-2); font: inherit; font-size: .76rem; font-weight: 750; cursor: pointer;
+  transition: .16s ease;
+}
+#taskModal .tm-preset:hover { color: var(--gold-light); border-color: var(--gold); background: var(--gold-glass); }
+#taskModal .tm-subj-search { min-height: 48px !important; margin-bottom: 10px !important; font-size: .95rem; }
+#taskModal .subj-chips { max-height: min(31vh,300px) !important; gap: 8px !important; }
+#taskModal .subj-chip { min-height: 40px !important; padding: 8px 13px !important; font-size: .82rem !important; }
+#taskModal .chapter-step-field .no-chapter-hint { margin-top: 8px; }
+#taskModal .tm-title-field .input { min-height: 50px !important; font-size: 1rem; font-weight: 700; }
+#taskModal .tm-field-hint { display: block; color: var(--text-3); font-size: .74rem; margin-top: 8px; }
+#taskModal .tm-core-fields { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(190px,.7fr); gap: 12px; }
+#taskModal .tm-core-fields .field { min-width: 0; }
+#taskModal .tm-measure-row { display: grid; grid-template-columns: minmax(90px,1fr) minmax(110px,.72fr); gap: 8px; }
+#taskModal .tm-core-fields .input,
+#taskModal .tm-core-fields .select { min-height: 48px !important; font-size: .95rem; }
+#taskModal .tm-summary {
+  min-height: 48px; padding: 12px 14px !important;
+  background: rgba(107,136,114,.10) !important;
+  border-color: rgba(107,136,114,.25) !important;
+}
+#taskModal .tm-more-toggle {
+  min-height: 42px; padding: 8px 13px; border-radius: 11px;
+}
+#taskModal .tm-more { gap: 12px !important; padding: 14px !important; }
+#taskModal .tm-more .input { min-height: 44px; }
+#taskModal .tm-more textarea.input { min-height: 84px; resize: vertical; }
+#taskModal .tm-footer {
+  position: sticky !important; bottom: 0 !important; z-index: 10 !important;
+  flex: 0 0 auto !important; display: flex !important; align-items: center !important;
+  gap: 10px !important; padding: 12px clamp(16px,3vw,44px) !important;
+  background: rgba(12,18,24,.96) !important; border-top: 1px solid var(--border-soft) !important;
+  backdrop-filter: blur(16px);
+}
+#taskModal .tm-footer .tm-hint { flex: 1 1 auto !important; color: var(--text-3) !important; font-size: .75rem !important; }
+#taskModal .tm-footer .tm-delete { margin-inline-end: 0 !important; min-height: 42px !important; }
+#taskModal .tm-save-next { min-height: 46px; padding-inline: 16px; white-space: nowrap; }
+#taskModal .tm-save-next[hidden] { display: none !important; }
+#taskModal .tm-save-next:disabled,
+#taskModal .tm-save:disabled { opacity: .55; cursor: wait; }
+#taskModal .tm-footer .tm-save { min-width: 170px !important; min-height: 48px !important; white-space: nowrap; }
+
+@media (max-width:899px) {
+  #taskModal .task-modal-full { width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; }
+  #taskModal .tm-grid { grid-template-columns: minmax(0,1fr) !important; gap: 16px !important; padding: 16px !important; }
+  #taskModal .tm-col { gap: 12px !important; }
+  #taskModal .tm-col .field { padding: 13px !important; }
+  #taskModal .tm-footer { flex-wrap: wrap !important; padding: 10px 14px calc(10px + env(safe-area-inset-bottom,0px)) !important; }
+  #taskModal .tm-footer .tm-hint { display: none !important; }
+  #taskModal .tm-footer .tm-delete { order: 1; }
+  #taskModal .tm-save-next { order: 2; flex: 1 1 auto; }
+  #taskModal .tm-footer .tm-save { order: 3; flex: 1 1 100%; min-width: 0 !important; }
+  #taskModal .subj-chips { max-height: 220px !important; }
+}
+@media (max-width:560px) {
+  #taskModal .tm-core-fields { grid-template-columns: 1fr; }
+  #taskModal .tm-save-next { min-height: 46px; }
+  #taskModal .tm-footer .tm-save { min-height: 48px !important; }
+  #taskModal .type-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
 }

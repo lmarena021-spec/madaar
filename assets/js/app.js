@@ -143,7 +143,11 @@
   };
   window.closeModal = (el) => {
     const m = el?.closest ? el.closest('.modal-backdrop') : document.getElementById(el);
-    if (m) { m.classList.remove('open'); document.body.style.overflow = ''; }
+    if (m) {
+      m.classList.remove('open');
+      // مودال‌های تو‌در‌تو (مثل انتخاب فصل روی فرم تسک) نباید قفل اسکرول را زودتر آزاد کنند.
+      document.body.style.overflow = document.querySelector('.modal-backdrop.open') ? 'hidden' : '';
+    }
   };
   document.addEventListener('click', (e) => {
     if (e.target.classList?.contains('modal-backdrop')) closeModal(e.target);
@@ -153,7 +157,9 @@
     if (closer) { e.preventDefault(); closeModal(closer); }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m));
+    if (e.key !== 'Escape') return;
+    const open = [...document.querySelectorAll('.modal-backdrop.open')];
+    if (open.length) { e.preventDefault(); closeModal(open[open.length - 1]); }
   });
 
   /* ---------- API helper ---------- */

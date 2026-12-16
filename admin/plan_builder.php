@@ -81,7 +81,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
     <button class="btn btn-ghost btn-sm pb-undo-move" id="undoMoveBtn" type="button"
             title="برگرداندن آخرین جابه‌جایی" aria-label="برگرداندن آخرین جابه‌جایی" disabled>
-      <span aria-hidden="true">↶</span> برگشت حرکت
+      <span aria-hidden="true">↶</span> برگشت حرکت <span class="pb-undo-shortcut" aria-hidden="true"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd></span>
     </button>
 
     <div class="pb-more">
@@ -236,7 +236,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
 <!-- ===== task editor modal (full-screen, no-scroll) ===== -->
 <div class="modal-backdrop" id="taskModal">
-  <div class="modal task-modal-full">
+  <div class="modal task-modal-full" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
     <div class="modal-head tm-head">
       <div class="tm-title">
         <span class="tm-ico" id="taskHeadIco"><?= icon('plus',20) ?></span>
@@ -245,7 +245,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
           <span class="tm-sub" id="taskModalSub">درس را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.</span>
         </div>
       </div>
-      <button class="modal-close" data-close><?= icon('close',18) ?></button>
+      <button class="modal-close" data-close aria-label="بستن پنجرهٔ تسک"><?= icon('close',18) ?></button>
     </div>
 
     <form id="taskForm" class="tm-form">
@@ -283,20 +283,20 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             ?>
             <div class="type-grid" id="typeGrid">
               <?php foreach ($primaryTypes as $k): if (!isset(TASK_TYPES[$k])) continue; $tt = TASK_TYPES[$k]; ?>
-              <div class="type-opt <?= $k==='study_test'?'active':'' ?>" data-type="<?= $k ?>">
+              <button type="button" class="type-opt <?= $k==='study_test'?'active':'' ?>" data-type="<?= $k ?>" aria-pressed="<?= $k==='study_test'?'true':'false' ?>">
                 <span class="icon-tile <?= in_array($k,['test','exam'])?'':'sage' ?>"><?= icon($tt['icon'],18) ?></span>
-                <div class="t"><?= e($tt['label']) ?></div>
-              </div>
+                <span class="t"><?= e($tt['label']) ?></span>
+              </button>
               <?php endforeach; ?>
             </div>
 
             <div class="type-more" id="typeMore" hidden>
               <div class="type-grid">
                 <?php foreach ($secondaryTypes as $k): $tt = TASK_TYPES[$k]; ?>
-                <div class="type-opt" data-type="<?= $k ?>">
+                <button type="button" class="type-opt" data-type="<?= $k ?>" aria-pressed="false">
                   <span class="icon-tile sage"><?= icon($tt['icon'],18) ?></span>
-                  <div class="t"><?= e($tt['label']) ?></div>
-                </div>
+                  <span class="t"><?= e($tt['label']) ?></span>
+                </button>
                 <?php endforeach; ?>
               </div>
             </div>
@@ -307,9 +307,20 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
           </div>
 
 
-          <div class="field">
+          <div class="tm-quick-block">
+            <div class="tm-section-head"><b>شروع سریع</b><span class="muted">یک الگوی آماده انتخاب کن</span></div>
+            <div class="tm-quick-presets" id="quickPresets" aria-label="الگوهای سریع">
+              <button type="button" class="tm-preset" data-preset="study_test40">درسنامه + تست</button>
+              <button type="button" class="tm-preset" data-preset="test30">۳۰ تست</button>
+              <button type="button" class="tm-preset" data-preset="review45">مرور</button>
+              <button type="button" class="tm-preset" data-preset="textbook">کتاب درسی</button>
+              <button type="button" class="tm-preset" data-preset="analysis">تحلیل آزمون</button>
+            </div>
+          </div>
+
+          <div class="field tm-subject-field">
             <label for="subjSearch"><?= icon('book',15) ?> درس
-              <span class="muted" style="font-weight:500">(تایپ کن تا فیلتر شود)</span>
+              <span class="muted" style="font-weight:500">جستجو یا انتخاب از فهرست</span>
             </label>
             <input class="input tm-subj-search" id="subjSearch" type="search"
                    placeholder="نام درس…" autocomplete="off">
@@ -322,7 +333,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
               </button>
               <?php endforeach; ?>
             </div>
-            <div class="tm-subj-empty muted" id="subjEmpty" hidden>درسی با این نام پیدا نشد.</div>
+            <div class="tm-subj-empty muted" id="subjEmpty" role="status" aria-live="polite" hidden>درسی با این نام پیدا نشد.</div>
             <select class="select" id="f_subject" name="subject_id" hidden>
               <option value="">— بدون درس —</option>
               <?php foreach ($subjects as $s): ?>
@@ -337,18 +348,42 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
               <button type="button" class="btn btn-sage btn-sm" id="chapPickerBtn">
                 <?= icon('book-open',15) ?> انتخاب فصل / درس از کتاب درسی
               </button>
-              <span class="muted" style="font-size:.74rem">بر اساس رشته‌ی <?= e($student['field'] ?: '—') ?></span>
+              <span class="muted" style="font-size:.74rem">اختیاری · رشتهٔ <?= e($student['field'] ?: '—') ?></span>
             </div>
-            <div class="muted no-chapter-hint" style="font-size:.76rem;line-height:1.7">بعد از انتخاب درس، فهرست فصل‌ها به‌صورت خودکار باز می‌شود.</div>
+            <div class="muted no-chapter-hint" style="font-size:.76rem;line-height:1.7">اگر فصل مشخص است، انتخابش کن؛ در غیر این صورت مستقیم ادامه بده.</div>
           </div>
 
         </section>
 
         <!-- ستون چپ: جزئیات (خودکار پر شده، قابل ویرایش) -->
         <section class="tm-col">
-          <div class="field">
-            <label for="f_title"><?= icon('edit',15) ?> عنوان نهایی تسک</label>
-            <input class="input" id="f_title" name="title" placeholder="با انتخاب درس خودکار پر می‌شود — مثلاً «زیست ف۴»">
+          <div class="field tm-title-field">
+            <label for="f_title"><?= icon('edit',15) ?> عنوان تسک</label>
+            <input class="input" id="f_title" name="title" placeholder="مثلاً زیست · فصل ۴" autocomplete="off">
+            <span class="tm-field-hint">عنوان با انتخاب نوع و درس پیشنهاد می‌شود؛ هر وقت خواستی ویرایشش کن.</span>
+          </div>
+
+          <div class="tm-core-fields">
+            <div class="field">
+              <label for="f_target"><?= icon('target',15) ?> مقدار هدف <span class="muted">(اختیاری)</span></label>
+              <div class="tm-measure-row">
+                <input class="input" id="f_target" name="target_count" type="number" min="0" inputmode="numeric" placeholder="مثلاً ۳۰">
+                <select class="select" id="f_unit" name="target_unit" aria-label="واحد مقدار هدف">
+                  <?php foreach (['تست','سوال','صفحه','درسنامه','دقیقه','ساعت','فصل','مبحث'] as $tu): ?>
+                  <option><?= e($tu) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f_dur"><?= icon('clock',15) ?> زمان پیشنهادی <span class="muted">(اختیاری)</span></label>
+              <select class="select" id="f_dur" name="duration_min">
+                <option value="">بدون زمان</option>
+                <?php foreach ([15=>'۱۵ دقیقه',30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه / ۱ ساعت',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه / ۲ ساعت',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه / ۳ ساعت'] as $dm=>$dl): ?>
+                <option value="<?= $dm ?>"><?= e($dl) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
           </div>
 
           <!-- ── خلاصهٔ مقادیر خودکار: پیش از کلیک معلوم است چه ساخته می‌شود ── -->
@@ -359,36 +394,11 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
           <button type="button" class="tm-more-toggle" id="tmMoreToggle"
                   aria-expanded="false" aria-controls="tmMore">
-            <?= icon('settings',14) ?> تنظیمات بیشتر
+            <?= icon('settings',14) ?> منبع و توضیحات تکمیلی
             <span class="tm-more-count" id="tmMoreCount"></span>
           </button>
 
           <div class="tm-more" id="tmMore" hidden>
-            <div class="grid gap-3" style="grid-template-columns:1fr 1.2fr">
-              <div class="field">
-                <label for="f_unit"><?= icon('list',15) ?> واحد</label>
-                <select class="select" id="f_unit" name="target_unit">
-                  <?php foreach (['تست','سوال','صفحه','درسنامه','دقیقه','ساعت','فصل','مبحث'] as $tu): ?>
-                  <option><?= e($tu) ?></option>
-                  <?php endforeach; ?>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f_target"><?= icon('target',15) ?> مقدار هدف</label>
-                <input class="input" id="f_target" name="target_count" type="number" min="0" inputmode="numeric" placeholder="مثلاً ۴۰">
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="f_dur"><?= icon('clock',15) ?> مدت</label>
-              <select class="select" id="f_dur" name="duration_min">
-                <option value="">اختیاری</option>
-                <?php foreach ([15=>'۱۵ دقیقه',30=>'۳۰ دقیقه',45=>'۴۵ دقیقه',50=>'۵۰ دقیقه',60=>'۶۰ دقیقه / ۱ ساعت',75=>'۷۵ دقیقه',90=>'۹۰ دقیقه',120=>'۱۲۰ دقیقه / ۲ ساعت',150=>'۱۵۰ دقیقه',180=>'۱۸۰ دقیقه / ۳ ساعت'] as $dm=>$dl): ?>
-                <option value="<?= $dm ?>"><?= e($dl) ?></option>
-                <?php endforeach; ?>
-              </select>
-            </div>
-
             <div class="field">
               <label for="f_source"><?= icon('book',15) ?> منبع <span class="muted">(اختیاری)</span></label>
               <input class="input" id="f_source" name="source" list="srcSuggest" placeholder="کتاب درسی، آزمون ماز، جزوه…">
@@ -415,8 +425,9 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
       <div class="tm-footer">
         <button type="button" class="btn btn-ghost btn-sm tm-delete" id="deleteTaskBtn" style="display:none"><?= icon('trash',15) ?> حذف تسک</button>
-        <span class="tm-hint"><?= icon('info',13) ?> <b>Ctrl</b>+<b>Enter</b> = ذخیره</span>
-        <button type="submit" class="btn btn-gold btn-lg tm-save"><?= icon('check',16) ?> ذخیره تسک</button>
+        <span class="tm-hint"><?= icon('info',13) ?> <b>Ctrl</b>+<b>Enter</b> ذخیره · <b>Ctrl</b>+<b>Shift</b>+<b>Enter</b> بعدی</span>
+        <button type="button" class="btn btn-ghost tm-save-next" id="saveNextBtn" title="ذخیره کن و مقصد خالی بعدی را آماده کن"><?= icon('arrow-left',15) ?> ذخیره و بعدی</button>
+        <button type="submit" class="btn btn-gold btn-lg tm-save"><?= icon('check',16) ?> ذخیره و بستن</button>
       </div>
     </form>
   </div>

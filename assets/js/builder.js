@@ -38,8 +38,14 @@
   let stickyPaste = false;   // true => keep pasting until stopped
   let draggedId = null;
   let titleTouched = false;
-  let lastMove = null;
+  let targetTouched = false;
+  const moveHistory = [];
+  let moveUndoBusy = false;
   const undoMoveBtn = document.getElementById('undoMoveBtn');
+  const saveNextBtn = document.getElementById('saveNextBtn');
+  let saveAndNext = false;
+  let modalOpenToken = 0;
+  let suggestionTouched = false;
 
   const closeIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
   const copyIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -58,6 +64,7 @@
   const TESTS = CFG.defaultTestCount || 40;
   const PRIO = CFG.defaultPriority || 'normal';
   const TYPE_DEFAULTS = {
+    study_test:  { target:TESTS,  unit:'تست',     dur:DUR, title:'درسنامه + تست', priority:'', desc:'درسنامه + تست' },
     study:       { target:'',    unit:'درسنامه', dur:DUR, title:'مطالعه',      priority:'', desc:'' },
     test:        { target:TESTS, unit:'تست',     dur:DUR, title:'تست',         priority:'', desc:'' },
     review:      { target:'',    unit:'مبحث',    dur:45,  title:'مرور',        priority:'', desc:'' },
@@ -213,7 +220,11 @@
   /* ---------------- modal helpers ---------------- */
   function setType(type, applyDefaults = true, force = false) {
     document.getElementById('taskType').value = type;
-    document.querySelectorAll('.type-opt').forEach(o=>o.classList.toggle('active', o.dataset.type===type));
+    document.querySelectorAll('.type-opt').forEach(o=>{
+      const active = o.dataset.type === type;
+      o.classList.toggle('active', active);
+      o.setAttribute('aria-pressed', String(active));
+    });
     if (applyDefaults) applyTypeDefaults(type, force);
     updatePreview();
   }
@@ -234,9 +245,10 @@
 
   function applyTypeDefaults(type, force = false) {
     const d = TYPE_DEFAULTS[type] || TYPE_DEFAULTS.study;
+    targetTouched = false;
     // برای تست: تعداد را بر اساس درس انتخاب‌شده دقیق کن
     let target = d.target;
-    if (type === 'test') target = currentSubjectId() ? subjectTestDefault(currentSubjectId()) : (d.target || TESTS);
+    if (['test','study_test'].includes(type)) target = currentSubjectId() ? subjectTestDefault(currentSubjectId()) : (d.target || TESTS);
     targetInput.value = target ?? '';
     unitInput.value = d.unit || 'تست';
     ensureSelectValue(durInput, d.dur ?? '');
@@ -251,8 +263,7 @@
   function onSubjectChange(){
     const type = document.getElementById('taskType').value;
     if (!titleTouched) titleInput.value = buildTitle(type);
-    if (type === 'test' && currentSubjectId()) {
-      // فقط اگر مقدار، همان پیش‌فرض عمومی بوده (یعنی کاربر دستی عوض نکرده)
+    if (['test','study_test'].includes(type) && currentSubjectId() && !targetTouched) {
       targetInput.value = subjectTestDefault(currentSubjectId());
     }
     updatePreview();
@@ -260,6 +271,7 @@
 
   function applyPreset(key) {
     const p = PRESETS[key]; if (!p) return;
+    targetTouched = false;
     setType(p.type, false);
     // برای ترکیبی، اگر درس انتخاب شده تعداد تستش را دقیق کن
     let target = p.target;
@@ -285,6 +297,7 @@
     const sumEl = document.getElementById('tmSummaryText');
     if (sumEl) {
       const parts = [];
+      if (titleInput.value.trim()) parts.push(titleInput.value.trim());
       const subj = currentSubjectName();
       if (subj) parts.push(subj);
       const typeLabel = (window.TASK_TYPES?.[type]?.label) || type;
@@ -385,7 +398,24 @@
     } catch(_) { return null; }
   }
 
+  form.addEventListener('input', () => {
+    if (!document.getElementById('taskId').value) suggestionTouched = true;
+  }, true);
+  form.addEventListener('change', () => {
+    if (!document.getElementById('taskId').value) suggestionTouched = true;
+  }, true);
+  form.addEventListener('click', (e) => {
+    if (e.target.closest('.type-opt,.subj-chip,.tm-preset')) suggestionTouched = true;
+  }, true);
+
   async function openNew(day, unit) {
+    const requestToken = ++modalOpenToken;
+    suggestionTouched = false;
+    targetTouched = false;
+    saveAndNext = false;
+    if (saveNextBtn) { saveNextBtn.hidden = false; saveNextBtn.disabled = false; }
+    const submitButton = form.querySelector('.tm-save');
+    if (submitButton) submitButton.disabled = false;
     form.reset();
     titleTouched = false;
     setSubject('');
@@ -395,6 +425,7 @@
     const defaultType = String(unit) === '8' ? 'reading' : 'test';
     setType(defaultType, true, true);
     document.getElementById('taskModalTitle').textContent = 'افزودن تسک';
+    document.getElementById('taskModalSub').textContent = 'نوع و درس را انتخاب کن؛ تعداد و زمان به‌صورت هوشمند پیشنهاد می‌شوند.';
     document.getElementById('taskHeadIco') && (document.getElementById('taskHeadIco').innerHTML = document.querySelector('.type-opt.active .icon-tile')?.innerHTML || document.getElementById('taskHeadIco').innerHTML);
     document.getElementById('deleteTaskBtn').style.display = 'none';
 
@@ -415,17 +446,21 @@
     }
     const destPicker = document.getElementById('tmDestPicker');
     if (destPicker) destPicker.hidden = true;
+    const destChange = document.getElementById('tmDestChange');
+    if (destChange) { destChange.disabled = false; destChange.title = 'تغییر خانهٔ مقصد'; }
+    const typeMore = document.getElementById('typeMore');
+    const typeMoreBtn = document.getElementById('typeMoreToggle');
+    if (typeMore) typeMore.hidden = true;
+    if (typeMoreBtn) { typeMoreBtn.setAttribute('aria-expanded','false'); typeMoreBtn.classList.remove('open'); }
 
     openModal('taskModal');
     renderDest();
-    setTimeout(()=>{ const c = subjChips?.querySelector('.subj-chip[data-subject]:not([data-subject=""])'); (c||titleInput).focus(); },180);
+    subjSearch?.focus();
 
-    // smart autofill: override defaults with last choice for this unit (non-blocking)
+    // پیشنهاد سرور فقط تا وقتی واردکردن کاربر شروع نشده اعمال می‌شود؛ پاسخ دیررس فرم فعال را دست‌کاری نمی‌کند.
     if (CFG.smartAutofill && String(unit) !== '8') {
       const s = await fetchSuggestion(unit, '');
-      // only apply if modal is still the "new" one for this cell
-      if (s && document.getElementById('taskId').value === '' &&
-          String(document.getElementById('taskUnit').value) === String(unit) && !titleTouched) {
+      if (s && requestToken === modalOpenToken && document.getElementById('taskId').value === '' && !suggestionTouched) {
         applySuggestion(s);
       }
     }
@@ -433,11 +468,18 @@
 
   function openEdit(pill) {
     const t = JSON.parse(pill.dataset.json);
+    ++modalOpenToken;
+    suggestionTouched = true;
     form.reset();
     titleTouched = true;
+    targetTouched = true;
     document.getElementById('taskId').value = t.id;
     document.getElementById('taskDay').value = t.day_index ?? '';
     document.getElementById('taskUnit').value = t.unit_index ?? '';
+    const destPicker = document.getElementById('tmDestPicker');
+    if (destPicker) destPicker.hidden = true;
+    const destChange = document.getElementById('tmDestChange');
+    if (destChange) { destChange.disabled = true; destChange.title = 'برای جابه‌جایی، تسک را در جدول بکشید'; }
     titleInput.value = t.title || '';
     descInput.value = t.description || '';
     if (srcInput) srcInput.value = t.source || '';
@@ -446,23 +488,35 @@
     ensureSelectValue(durInput, t.duration_min===''?'':t.duration_min);
     if (prioInput) prioInput.value = t.priority || PRIO;
     setSubject(t.subject_id || '');
-    // اگر نوع تسک در بخش «انواع بیشتر» است، آن بخش را باز کن تا انتخاب دیده شود
-    (function () {
-      const activeOpt = document.querySelector('.type-opt.active');
-      const more = document.getElementById('typeMore');
-      const toggle = document.getElementById('typeMoreToggle');
-      if (activeOpt && more && more.contains(activeOpt)) {
-        more.hidden = false;
-        toggle?.setAttribute('aria-expanded', 'true');
-        toggle?.classList.add('open');
-      }
-    })();
+    if (subjSearch) { subjSearch.value = ''; filterSubjects(''); }
+    const typeMore = document.getElementById('typeMore');
+    const typeMoreBtn = document.getElementById('typeMoreToggle');
+    if (typeMore) typeMore.hidden = true;
+    if (typeMoreBtn) { typeMoreBtn.setAttribute('aria-expanded','false'); typeMoreBtn.classList.remove('open'); }
     setType(t.task_type, false);
+    const activeOpt = document.querySelector('.type-opt.active');
+    if (activeOpt && typeMore?.contains(activeOpt)) {
+      typeMore.hidden = false;
+      typeMoreBtn?.setAttribute('aria-expanded','true');
+      typeMoreBtn?.classList.add('open');
+    }
+    const more = document.getElementById('tmMore');
+    const moreBtn = document.getElementById('tmMoreToggle');
+    const hasDetails = Boolean((srcInput?.value || '').trim() || (descInput?.value || '').trim());
+    if (more) more.hidden = !hasDetails;
+    if (moreBtn) { moreBtn.setAttribute('aria-expanded', String(hasDetails)); moreBtn.classList.toggle('open', hasDetails); }
+    if (saveNextBtn) { saveNextBtn.hidden = true; saveNextBtn.disabled = false; }
+    const submitButton = form.querySelector('.tm-save');
+    if (submitButton) submitButton.disabled = false;
     document.getElementById('taskModalTitle').textContent = 'ویرایش تسک';
+    document.getElementById('taskModalSub').textContent = 'تغییرات فقط روی همین تسک ذخیره می‌شوند.';
+    const editIcon = activeOpt?.querySelector('.icon-tile');
+    if (editIcon) document.getElementById('taskHeadIco').innerHTML = editIcon.innerHTML;
     document.getElementById('deleteTaskBtn').style.display = '';
     document.getElementById('deleteTaskBtn').dataset.id = t.id;
     updatePreview();
     openModal('taskModal');
+    titleInput.focus();
   }
 
   async function createInCell(data, cell, learn=false) {
@@ -493,10 +547,14 @@
 
   function updateMoveUndoButton() {
     if (!undoMoveBtn) return;
-    undoMoveBtn.disabled = !lastMove;
-    undoMoveBtn.title = lastMove
-      ? 'برگرداندن آخرین جابه‌جایی · Ctrl+Z'
+    const count = moveHistory.length;
+    undoMoveBtn.disabled = count === 0 || moveUndoBusy;
+    undoMoveBtn.title = count
+      ? `بازگرداندن آخرین جابه‌جایی (${faNumLocal(count)} حرکت) · Ctrl+Z`
       : 'هنوز جابه‌جایی‌ای برای بازگرداندن نیست';
+    undoMoveBtn.setAttribute('aria-label', count
+      ? `برگرداندن آخرین جابه‌جایی، ${faNumLocal(count)} حرکت در سابقه`
+      : 'برگرداندن آخرین جابه‌جایی');
   }
 
   async function moveToCell(id, cell) {
@@ -518,7 +576,8 @@
     const d = await api(window.API_TASKS, { method:'POST', body:{ action:'move', id, day_index:toDay, unit_index:toUnit } });
     pill.remove();
     insertTaskIntoCell(d.task, cell);
-    lastMove = { id:String(id), fromDay, fromUnit, toDay, toUnit, displaced };
+    moveHistory.push({ id:String(id), fromDay, fromUnit, toDay, toUnit, displaced });
+    if (moveHistory.length > 30) moveHistory.shift();
     updateMoveUndoButton();
     setStatus('saved','جابه‌جا شد');
     recalc();
@@ -526,9 +585,10 @@
   }
 
   async function undoLastMove() {
-    if (!lastMove || !undoMoveBtn) return;
-    const move = lastMove;
-    undoMoveBtn.disabled = true;
+    if (!moveHistory.length || !undoMoveBtn || moveUndoBusy) return;
+    const move = moveHistory[moveHistory.length - 1];
+    moveUndoBusy = true;
+    updateMoveUndoButton();
     undoMoveBtn.classList.add('is-loading');
     undoMoveBtn.setAttribute('aria-busy','true');
     try {
@@ -537,6 +597,7 @@
       const oldCell = findCell(move.fromDay, move.fromUnit);
       const currentCell = findCell(move.toDay, move.toUnit);
       if (!oldCell || !currentCell) throw new Error('خانهٔ اصلی یا مقصد پیدا نشد');
+      if (movedPill.closest('.cell') !== currentCell) throw new Error('موقعیت فعلی تسک عوض شده؛ برای جلوگیری از بازنویسی، بازگردانی متوقف شد');
       if (move.fromUnit !== 8 && oldCell.querySelector('.task-pill')) {
         throw new Error('خانهٔ قبلی دیگر خالی نیست؛ برای جلوگیری از حذف تسک، بازگردانی متوقف شد');
       }
@@ -553,26 +614,30 @@
       movedPill.remove();
       insertTaskIntoCell(d.task, oldCell);
       if (d.restored) insertTaskIntoCell(d.restored, currentCell);
-      lastMove = null;
+      const historyIndex = moveHistory.lastIndexOf(move);
+      if (historyIndex >= 0) moveHistory.splice(historyIndex, 1);
       updateMoveUndoButton();
       setStatus('saved','جابه‌جایی برگشت داده شد');
       recalc();
-      toast('آخرین جابه‌جایی برگشت داده شد','success',1600);
+      toast('جابه‌جایی قبلی برگشت داده شد','success',1400);
     } catch(err) {
-      undoMoveBtn.disabled = false;
-      updateMoveUndoButton();
       toast(err.error || err.message || 'بازگردانی انجام نشد','error',2800);
     } finally {
+      moveUndoBusy = false;
       undoMoveBtn.classList.remove('is-loading');
       undoMoveBtn.removeAttribute('aria-busy');
+      updateMoveUndoButton();
     }
   }
 
   undoMoveBtn?.addEventListener('click', undoLastMove);
   document.addEventListener('keydown', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || !lastMove) return;
+    const isUndoKey = e.code === 'KeyZ' || ['z','Z','ظ'].includes(e.key);
+    if (!(e.ctrlKey || e.metaKey) || !isUndoKey || e.shiftKey || !moveHistory.length) return;
     if (document.getElementById('taskModal')?.classList.contains('open')) return;
-    if (e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const field = e.target?.closest?.('input,textarea,select,[contenteditable="true"]');
+    const fieldModal = field?.closest('.modal-backdrop');
+    if (field && (!fieldModal || fieldModal.classList.contains('open'))) return;
     e.preventDefault();
     undoLastMove();
   });
@@ -727,11 +792,12 @@
   // نوع تسک: هم شبکهٔ اصلی (۵ نوع) و هم «انواع بیشتر» (افشای تدریجی)
   function onTypePick(e){
     const o = e.target.closest('.type-opt'); if (!o) return;
+    suggestionTouched = true;
     setType(o.dataset.type, true, true);
+    document.querySelectorAll('.type-opt').forEach(opt => opt.setAttribute('aria-pressed', String(opt === o)));
     const hi = document.getElementById('taskHeadIco');
     if (hi) hi.innerHTML = o.querySelector('.icon-tile')?.innerHTML || hi.innerHTML;
-    // مسیر پیشنهادی: نوع تسک → درس → فصل
-    setTimeout(()=>subjChips?.querySelector('.subj-chip[data-subject]:not([data-subject=""])')?.focus(), 80);
+    setTimeout(()=>subjSearch?.focus(), 60);
   }
   document.getElementById('typeGrid')?.addEventListener('click', onTypePick);
   document.getElementById('typeMore')?.addEventListener('click', onTypePick);
@@ -751,7 +817,7 @@
     const b=e.target.closest('[data-preset]'); if(b) applyPreset(b.dataset.preset);
   });
   titleInput.addEventListener('input', ()=>{ titleTouched = true; updatePreview(); });
-  targetInput.addEventListener('input', updatePreview);
+  targetInput.addEventListener('input', () => { targetTouched = true; updatePreview(); });
   unitInput.addEventListener('change', updatePreview);
   durInput.addEventListener('change', updatePreview);
   srcInput?.addEventListener('input', updatePreview);
@@ -762,42 +828,52 @@
     const sid = chip.dataset.subject || '';
     setSubject(sid);
     onSubjectChange();
-    // وقتی مشاور درس را انتخاب می‌کند، انتخاب فصل بلافاصله باز می‌شود.
-    if (sid && !document.getElementById('taskId').value) {
-      setTimeout(() => chapterPickerBtn?.click(), 140);
-    }
+    // انتخاب فصل اختیاری است؛ انتخاب درس نباید کاربر را از جریان اصلی بیرون ببرد.
   });
   /* ---------- جستجوی درس + «تنظیمات بیشتر» + انتخابگر مقصد ---------- */
   const subjSearch = document.getElementById('subjSearch');
   const subjEmpty = document.getElementById('subjEmpty');
 
+  const normalizeSubjectSearch = value => String(value || '').toLocaleLowerCase()
+    .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').trim();
   function filterSubjects(term) {
     if (!subjChips) return;
-    const q = (term || '').trim();
+    const q = normalizeSubjectSearch(term);
     let shown = 0;
     subjChips.querySelectorAll('.subj-chip').forEach((chip) => {
-      // «بدون درس» همیشه دیده شود
       if (chip.dataset.subject === '') { chip.hidden = false; return; }
-      const name = chip.dataset.name || chip.textContent || '';
-      const match = !q || name.indexOf(q) !== -1;
+      const name = normalizeSubjectSearch(chip.dataset.name || chip.textContent || '');
+      const match = !q || name.includes(q);
       chip.hidden = !match;
       if (match) shown++;
     });
-    if (subjEmpty) subjEmpty.hidden = !(q && shown === 0);
-    // با جستجو، ظرف چیپ‌ها باز شود تا همهٔ نتایج دیده شوند
-    if (q) subjChips.classList.add('searching');
-    else subjChips.classList.remove('searching');
+    if (subjEmpty) {
+      subjEmpty.hidden = !(q && shown === 0);
+      subjEmpty.textContent = 'درسی با این نام پیدا نشد.';
+    }
+    subjChips.classList.toggle('searching', Boolean(q));
   }
 
   subjSearch?.addEventListener('input', (e) => filterSubjects(e.target.value));
   subjSearch?.addEventListener('keydown', (e) => {
+    const matches = [...(subjChips?.querySelectorAll('.subj-chip') || [])]
+      .filter(c => c.dataset.subject !== '' && !c.hidden);
+    if (e.key === 'ArrowDown' && matches.length) {
+      e.preventDefault(); matches[0].focus();
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
-      // اولین نتیجه را انتخاب کن (Enter = تأیید جستجو، نه ذخیرهٔ فرم)
-      const first = [...(subjChips?.querySelectorAll('.subj-chip') || [])]
-        .find((c) => c.dataset.subject !== '' && !c.hidden);
-      if (first) first.click();
+      if (matches.length) matches[0].click();
     }
+  });
+  subjChips?.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const matches = [...subjChips.querySelectorAll('.subj-chip:not([hidden])')];
+    const index = matches.indexOf(e.target.closest('.subj-chip'));
+    const next = matches[index + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (next) { e.preventDefault(); next.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); subjSearch?.focus(); }
   });
 
   // انتخابگر مقصد
@@ -894,17 +970,68 @@
       });
     });
   }
-  // Ctrl+Enter = quick save
-  form.addEventListener('keydown', (e)=>{ if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); form.requestSubmit(); } });
+  function findNextEmptyCell(day, unit) {
+    if (Number(unit) === 8) {
+      for (let offset = 0; offset < 7; offset++) {
+        const d = (Number(day) + offset) % 7;
+        const cell = findCell(d, 8);
+        if (cell && cell.querySelectorAll('.task-pill').length < 3) return cell;
+      }
+      return null;
+    }
+    for (let offset = 0; offset < 7; offset++) {
+      const d = (Number(day) + offset) % 7;
+      const start = offset === 0 ? Number(unit) + 1 : 1;
+      for (let u = start; u <= 7; u++) {
+        const cell = findCell(d, u);
+        if (cell && !cell.querySelector('.task-pill')) return cell;
+      }
+    }
+    return null;
+  }
+
+  saveNextBtn?.addEventListener('click', () => {
+    if (saveNextBtn.disabled || document.getElementById('taskId').value) return;
+    saveAndNext = true;
+    form.requestSubmit();
+  });
+
+  // Ctrl+Enter ذخیره و بستن؛ Ctrl+Shift+Enter ثبت و آماده‌سازی خانهٔ بعدی
+  form.addEventListener('keydown', (e)=>{
+    if (!(e.ctrlKey || e.metaKey) || (e.key !== 'Enter' && e.code !== 'Enter')) return;
+    e.preventDefault();
+    saveAndNext = Boolean(e.shiftKey && !document.getElementById('taskId').value);
+    form.requestSubmit();
+  });
   document.getElementById('stopPasteBtn')?.addEventListener('click', clearCopyMode);
 
   /* ---------------- save (create/update) ---------------- */
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('taskId').value;
+    const continueAfterSave = saveAndNext && !id;
+    saveAndNext = false;
+    if (!id) {
+      const day = Number(document.getElementById('taskDay').value);
+      const unit = Number(document.getElementById('taskUnit').value);
+      const destCell = findCell(day, unit);
+      if (unit === 8 && destCell && destCell.querySelectorAll('.task-pill').length >= 3) {
+        toast('واحد ویژهٔ این روز پر است؛ یک خانهٔ دیگر انتخاب کن','error',2200);
+        return;
+      }
+      const occupant = unit !== 8 && destCell?.querySelector('.task-pill');
+      if (occupant) {
+        let oldTitle = 'یک تسک';
+        try { oldTitle = JSON.parse(occupant.dataset.json).title || oldTitle; } catch (_) {}
+        if (!confirm(`خانهٔ انتخاب‌شده «${oldTitle}» را دارد. با ذخیره، آن تسک جایگزین می‌شود. ادامه بدهم؟`)) return;
+      }
+    }
+    const saveButton = form.querySelector('.tm-save');
     const fd = new FormData(form);
     fd.append('action', id ? 'update' : 'create');
     fd.append('plan_id', planId);
+    if (saveButton) saveButton.disabled = true;
+    if (saveNextBtn) saveNextBtn.disabled = true;
     setStatus('saving','در حال ذخیره…');
     try {
       const d = await api(window.API_TASKS, { method:'POST', body: fd });
@@ -912,12 +1039,28 @@
       if (id) document.querySelector(`.task-pill[data-id="${t.id}"]`)?.remove();
       const targetCell = findCell(t.day_index, t.unit_index);
       insertTaskIntoCell(t, targetCell);
-      closeModal('taskModal');
       setStatus('saved','ذخیره شد');
       recalc();
-      toast(id?'تسک ویرایش شد':'تسک اضافه شد','success',1400);
+
+      if (continueAfterSave) {
+        const nextCell = findNextEmptyCell(t.day_index, t.unit_index);
+        if (nextCell) {
+          if (saveButton) saveButton.disabled = false;
+          if (saveNextBtn) saveNextBtn.disabled = false;
+          toast('ثبت شد؛ مقصد خالی بعدی آماده است','success',1200);
+          await openNew(nextCell.dataset.day, nextCell.dataset.unit);
+          return;
+        }
+        closeModal('taskModal');
+        toast('تسک ثبت شد؛ خانهٔ خالی دیگری در این هفته نمانده','success',2200);
+      } else {
+        closeModal('taskModal');
+        toast(id?'تسک ویرایش شد':'تسک اضافه شد','success',1400);
+      }
     } catch(err) {
-      setStatus('saved','ذخیره خودکار فعال');
+      if (saveButton) saveButton.disabled = false;
+      if (saveNextBtn) saveNextBtn.disabled = false;
+      setStatus('saved','ذخیره نشد');
       toast(err.error||'خطا در ذخیره','error');
     }
   });
