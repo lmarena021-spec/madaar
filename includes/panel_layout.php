@@ -85,14 +85,14 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
       <span class="label">منو اصلی</span>
       <?php foreach ($items['main'] as [$key,$label,$ic,$href]):
         $cnt = $key==='messages' ? $msgCount : 0; ?>
-      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>" title="<?= e($label) ?>" <?= $active===$key?'aria-current="page"':'' ?>>
+      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>" data-tooltip="<?= e($label) ?>" aria-label="<?= e($label) ?>" <?= $active===$key?'aria-current="page"':'' ?>>
         <span class="side-icon" aria-hidden="true"><?= icon($ic,19) ?></span> <span class="side-link-label"><?= e($label) ?></span>
         <?php if ($cnt>0): ?><span class="badge-count"><?= fa_num($cnt) ?></span><?php endif; ?>
       </a>
       <?php endforeach; ?>
       <span class="label">حساب</span>
       <?php foreach ($items['other'] as [$key,$label,$ic,$href]): ?>
-      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>" title="<?= e($label) ?>"><span class="side-icon" aria-hidden="true"><?= icon($ic,19) ?></span><span class="side-link-label"><?= e($label) ?></span></a>
+      <a href="<?= url($href) ?>" class="side-link <?= $active===$key?'active':'' ?>" data-tooltip="<?= e($label) ?>" aria-label="<?= e($label) ?>"><span class="side-icon" aria-hidden="true"><?= icon($ic,19) ?></span><span class="side-link-label"><?= e($label) ?></span></a>
       <?php endforeach; ?>
     </nav>
     <div class="side-foot">
@@ -103,8 +103,8 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
           <div class="rl"><?= $role==='admin' ? 'مشاور' : (e($u['field'] ?? 'دانش‌آموز')) ?></div>
         </div>
       </div>
-      <a href="<?= url('pwa_help.php') ?>" class="side-link" title="نصب وب‌اپ" style="margin-top:6px;font-size:.82rem;color:var(--text-3)"><?= icon('phone',18) ?> <span>نصب وب‌اپ</span></a>
-      <a href="<?= url('auth/logout.php') ?>" class="side-link" title="خروج از حساب" style="margin-top:6px;color:var(--danger)"><?= icon('logout',20) ?> <span>خروج</span></a>
+      <a href="<?= url('pwa_help.php') ?>" class="side-link" data-tooltip="نصب وب‌اپ" aria-label="نصب وب‌اپ" style="margin-top:6px;font-size:.82rem;color:var(--text-3)"><?= icon('phone',18) ?> <span>نصب وب‌اپ</span></a>
+      <a href="<?= url('auth/logout.php') ?>" class="side-link" data-tooltip="خروج از حساب" aria-label="خروج از حساب" style="margin-top:6px;color:var(--danger)"><?= icon('logout',20) ?> <span>خروج</span></a>
     </div>
   </aside>
 

@@ -462,7 +462,7 @@
 .side-foot>.side-link{margin:0!important;min-height:42px;font-size:.77rem!important}.side-foot>.side-link[href*="logout"]{color:#df9292!important}.side-foot>.side-link[href*="logout"] .side-icon{color:#df9292}.side-foot>.side-link[href*="logout"]:hover{background:rgba(217,116,116,.08)}
 .app-shell{grid-template-columns:minmax(260px,280px) minmax(0,1fr);transition:grid-template-columns .23s var(--ease)}
 .app-shell.sidebar-collapsed{grid-template-columns:82px minmax(0,1fr)}
-.sidebar.collapsed{padding:18px 10px}
+.sidebar.collapsed{overflow:visible;padding:18px 10px}
 .sidebar.collapsed .sidebar-top{min-height:86px;display:grid;grid-template-columns:1fr;grid-template-rows:42px 32px;justify-items:center;gap:4px;padding:0 0 8px}
 .sidebar.collapsed .sidebar-top .brand{flex:0 0 42px;justify-content:center;padding:0}
 .sidebar.collapsed .sidebar-top .brand>span{display:none}
@@ -480,6 +480,22 @@
 .sidebar.collapsed .side-foot>.side-link svg{width:19px;height:19px}
 .sidebar.collapsed .side-foot>.side-link span:not(.side-icon){display:none}
 .sidebar.collapsed .sidebar-collapse svg{transform:rotate(180deg)}
-@media(min-width:861px){.sidebar-collapse{display:grid}.app-shell .sidebar{position:sticky;width:auto;height:100vh}.app-shell .side-link{border-color:transparent}.app-shell .side-link:hover,.app-shell .side-link.active{border-color:rgba(255,255,255,.055)}.app-shell.sidebar-collapsed .sidebar{overflow-x:visible}.app-shell.sidebar-collapsed .side-nav{overflow:visible}.app-shell.sidebar-collapsed .side-link[title]{overflow:visible}}
+@media(min-width:861px){.sidebar-collapse{display:grid}.app-shell .sidebar{position:sticky;width:auto;height:100vh}.app-shell .side-link{border-color:transparent}.app-shell .side-link:hover,.app-shell .side-link.active{border-color:rgba(255,255,255,.055)}.app-shell.sidebar-collapsed .sidebar{overflow-x:visible}.app-shell.sidebar-collapsed .side-nav{overflow:visible}.app-shell.sidebar-collapsed .side-link[data-tooltip]{overflow:visible}}
 @media(max-width:860px){.app-shell,.app-shell.sidebar-collapsed{display:grid;grid-template-columns:minmax(0,1fr)}.sidebar-collapse{display:none}.sidebar{width:280px;max-width:min(86vw,320px);padding:20px 16px}.sidebar .sidebar-top .brand>span{display:block!important}.sidebar.collapsed .sidebar-top{min-height:60px;display:flex;grid-template-columns:none;grid-template-rows:none;justify-content:space-between;gap:8px;padding:0 1px 12px}.sidebar.collapsed .sidebar-top .brand{flex:1 1 auto;justify-content:flex-start;padding:0 5px 0 0}.sidebar.collapsed .sidebar-top .brand>span{display:block!important}.sidebar.collapsed .sidebar-collapse{display:none}.sidebar.collapsed .side-nav .label{justify-content:flex-start;padding:15px 9px 7px;font-size:.67rem}.sidebar.collapsed .side-nav .label::after{flex:1;width:auto}.sidebar.collapsed .side-link{justify-content:flex-start;gap:11px;padding:6px 8px}.sidebar.collapsed .side-link-label{display:inline!important}.sidebar.collapsed .side-icon{width:34px;height:34px}.sidebar.collapsed .side-link .badge-count{position:static;min-width:20px;height:auto;margin-right:auto;padding:1px 7px;font-size:.65rem}.sidebar.collapsed .side-link.active::before{right:-15px}.sidebar.collapsed .side-user{justify-content:flex-start;padding:9px;border:1px solid rgba(255,255,255,.035);background:rgba(255,255,255,.025)}.sidebar.collapsed .side-user>div{display:block!important}.sidebar.collapsed .side-foot>.side-link{width:auto;min-height:42px;justify-self:stretch;justify-content:flex-start;padding:6px 8px;font-size:.77rem!important}.sidebar.collapsed .side-foot>.side-link span:not(.side-icon){display:inline}.sidebar-overlay{backdrop-filter:blur(3px)}body.sidebar-is-open{overflow:hidden}body.sidebar-is-open .bottom-nav{visibility:hidden;pointer-events:none}}
 @media(max-width:600px){.sidebar{width:min(300px,86vw);padding:18px 14px}.side-link{min-height:48px}.side-user{padding:10px}}
+
+/* Collapsed rail tooltips: branded, readable, and never dependent on native title popups. */
+@media(min-width:861px){
+  .app-shell.sidebar-collapsed .side-link[data-tooltip]::after,
+  .app-shell.sidebar-collapsed .side-foot>.side-link[data-tooltip]::after{
+    position:absolute;z-index:1200;top:50%;right:calc(100% + 14px);transform:translate(7px,-50%);padding:9px 13px;
+    border:1px solid rgba(203,172,128,.22);border-radius:12px;background:linear-gradient(145deg,#202b24,#111a15);
+    color:var(--gold-light);content:attr(data-tooltip);font-size:.77rem;font-weight:850;line-height:1.35;white-space:nowrap;
+    box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.025) inset;
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s
+  }
+  .app-shell.sidebar-collapsed .side-link[data-tooltip]:hover::after,
+  .app-shell.sidebar-collapsed .side-link[data-tooltip]:focus-visible::after,
+  .app-shell.sidebar-collapsed .side-foot>.side-link[data-tooltip]:hover::after,
+  .app-shell.sidebar-collapsed .side-foot>.side-link[data-tooltip]:focus-visible::after{opacity:1;visibility:visible;transform:translate(0,-50%)}
+}

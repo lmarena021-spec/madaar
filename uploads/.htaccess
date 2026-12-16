@@ -23,4 +23,15 @@ AddType text/plain .php .phtml .phar
     </IfModule>
 </FilesMatch>
 
+# فایل عمومی پیام با پسوند خنثی ذخیره می‌شود؛ فقط همان فایل‌ها را دانلودی و nosniff کن.
+<FilesMatch "\.bin$">
+    <IfModule mod_mime.c>
+        ForceType application/octet-stream
+    </IfModule>
+    <IfModule mod_headers.c>
+        Header always set Content-Disposition "attachment"
+        Header always set X-Content-Type-Options "nosniff"
+    </IfModule>
+</FilesMatch>
+
 Options -Indexes -ExecCGI

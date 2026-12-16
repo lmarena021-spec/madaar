@@ -1,5 +1,5 @@
 <?php
-/** API پیام‌ها: contacts, list, send — متن + عکس/دوربین + فایل/PDF + ویس */
+/** API پیام‌ها: گفتگو + متن، تصویر، ویدیو، ویس و فایل‌های عمومی */
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/models.php';
 require_once __DIR__ . '/../includes/log.php';
@@ -174,38 +174,53 @@ function save_chat_upload(string $field, string $type): ?array
     $tmp = (string)$f['tmp_name'];
     $mime = mime_of($tmp);
     $finalType = $type;
+    $storedExt = $ext;
 
     if ($type === 'image') {
         $info = @getimagesize($tmp);
         if (!$info) json_out(['ok'=>false,'error'=>'فایل عکس معتبر نیست'],422);
         if ($ext === '') $ext = infer_image_ext((string)($info['mime'] ?? $mime));
+        $storedExt = $ext;
         if (!in_array($ext, ['jpg','jpeg','png','webp','gif'], true)) json_out(['ok'=>false,'error'=>'فرمت عکس مجاز نیست'],422);
         $mime = (string)($info['mime'] ?? $mime ?: 'image/' . ($ext === 'jpg' ? 'jpeg' : $ext));
     } elseif ($type === 'audio') {
-        $allowedExt = ['webm','ogg','mp3','wav','m4a','mp4','aac'];
+        $allowedExt = ['webm','ogg','opus','mp3','wav','m4a','mp4','aac','flac','amr','aiff'];
         if ($ext === '') $ext = 'webm';
+        $storedExt = $ext;
         $allowedMime = str_starts_with($mime, 'audio/') || in_array($mime, ['video/webm','video/mp4','application/ogg','application/octet-stream',''], true);
         if (!in_array($ext, $allowedExt, true) || !$allowedMime) {
             json_out(['ok'=>false,'error'=>'فرمت ویس/صدا مجاز نیست'],422);
         }
         $mime = $mime ?: 'audio/' . $ext;
     } else {
-        $allowedExt = ['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','zip','rar','7z'];
-        if (!in_array($ext, $allowedExt, true)) {
-            json_out(['ok'=>false,'error'=>'فقط PDF و فایل‌های رایج مجاز هستند'],422);
+        // فایل‌های قابل اجرا یا محتوای فعال وب نباید از مسیر عمومی uploads اجرا شوند.
+        $blockedExt = ['php','php3','php4','php5','phtml','phtm','phar','html','htm','xhtml','shtml','svg','js','mjs','cjs','css','xml','xsl','exe','dll','so','dylib','msi','com','bat','cmd','sh','bash','ps1','vbs','wsf','hta','jar','war','ear','apk','aab','app','swf','lnk','url'];
+        $blockedMime = ['text/html','application/xhtml+xml','image/svg+xml','text/javascript','application/javascript','application/x-httpd-php','text/x-php'];
+        if (in_array($ext, $blockedExt, true) || in_array(strtolower($mime), $blockedMime, true)) {
+            json_out(['ok'=>false,'error'=>'این نوع فایل اجرایی یا فعال، به‌دلایل امنیتی قابل ارسال نیست'],422);
         }
-        $finalType = $ext === 'pdf' ? 'pdf' : 'file';
-        $mime = $mime ?: match ($ext) {
-            'pdf' => 'application/pdf',
-            'txt' => 'text/plain',
-            'zip' => 'application/zip',
-            default => 'application/octet-stream',
-        };
+
+        $audioExt = ['ogg','opus','mp3','wav','m4a','aac','flac','amr','aiff'];
+        $audioMimeAllowed = str_starts_with($mime, 'audio/') || ($ext === 'ogg' && $mime === 'application/ogg') || (in_array($ext, $audioExt, true) && in_array($mime, ['application/octet-stream',''], true));
+        if (in_array($ext, $audioExt, true) && $audioMimeAllowed) {
+            $finalType = 'audio';
+            $mime = $mime ?: 'audio/' . $ext;
+            $storedExt = $ext;
+        } elseif (str_starts_with($mime, 'video/') && in_array($ext, ['mp4','webm','mov','m4v','ogv','3gp','avi'], true)) {
+            // پسوند امن و استاندارد برای پخش ویدیوی مرورگر حفظ می‌شود.
+            $finalType = 'file';
+            $storedExt = $ext;
+        } else {
+            // فایل عمومی با نام ذخیره‌سازی خنثی نگهداری می‌شود؛ نام اصلی برای دانلود حفظ می‌شود.
+            $finalType = $ext === 'pdf' ? 'pdf' : 'file';
+            $mime = $mime ?: 'application/octet-stream';
+            $storedExt = $ext === 'pdf' ? 'pdf' : 'bin';
+        }
     }
 
     $dir = UPLOAD_DIR . '/messages';
     if (!is_dir($dir)) @mkdir($dir, 0775, true);
-    $name = $finalType . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
+    $name = $finalType . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $storedExt;
     $dest = $dir . '/' . $name;
     if (!move_uploaded_file($tmp, $dest)) json_out(['ok'=>false,'error'=>'خطا در ذخیره فایل'],500);
 

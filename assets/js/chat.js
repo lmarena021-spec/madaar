@@ -29,6 +29,19 @@
   const voiceTimer = document.getElementById('voiceTimer');
   const voiceStop = document.getElementById('voiceStop');
   const voiceCancel = document.getElementById('voiceCancel');
+  const uploadProgress = document.getElementById('chatUploadProgress');
+  const uploadProgressBar = document.getElementById('uploadProgressBar');
+  const uploadProgressTrack = uploadProgress?.querySelector('[role="progressbar"]');
+  const uploadProgressTitle = document.getElementById('uploadProgressTitle');
+  const uploadProgressDetail = document.getElementById('uploadProgressDetail');
+  const uploadProgressPercent = document.getElementById('uploadProgressPercent');
+  const uploadCancel = document.getElementById('uploadCancel');
+  const lightbox = document.getElementById('chatLightbox');
+  const lightboxImage = document.getElementById('lightboxImage');
+  const lightboxName = document.getElementById('lightboxName');
+  const lightboxDownload = document.getElementById('lightboxDownload');
+  let activeUploadXHR = null;
+  let lastImageTrigger = null;
   const fa = window.faNum || ((n)=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]));
 
   let active = null;
@@ -165,11 +178,14 @@
 
   function fileBubbleHTML(att) {
     const url = escAttr(att.url);
-    const name = esc(att.name || (att.type === 'pdf' ? 'document.pdf' : 'file'));
-    const kind = att.type === 'pdf' ? 'PDF' : (att.name ? extOf(att.name).toUpperCase() : 'FILE');
-    return `<a class="bubble-file" href="${url}" target="_blank" rel="noopener" download>
-      <span class="file-ico ${att.type==='pdf'?'pdf':''}">${att.type==='pdf'?'PDF':'📎'}</span>
-      <span class="file-info"><b>${name}</b><small>${esc(kind)} ${att.size?`· ${humanSize(att.size)}`:''}</small></span>
+    const originalName = att.name || (att.type === 'pdf' ? 'document.pdf' : 'file');
+    const name = esc(originalName);
+    const extension = (att.type === 'pdf' ? 'PDF' : (extOf(originalName) || 'FILE').slice(0,5).toUpperCase());
+    const iconClass = att.type === 'pdf' ? 'pdf' : 'generic';
+    return `<a class="bubble-file" href="${url}" download="${escAttr(originalName)}" title="دانلود ${escAttr(originalName)}">
+      <span class="file-ico ${iconClass}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3.5H6A2.5 2.5 0 0 0 3.5 6v12A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-7L13 3.5Z"/><path d="M13 3.5V11h7.5M7.5 15h9"/></svg><small>${esc(extension)}</small></span>
+      <span class="file-info"><b>${name}</b><small>${esc(extension)} ${att.size?`· ${humanSize(att.size)}`:''}</small></span>
+      <span class="file-download-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 17v2.5h14V17"/></svg></span>
     </a>`;
   }
 
@@ -177,14 +193,18 @@
     if (!att || !att.url) return '';
     const url = escAttr(att.url);
     if (att.type === 'image') {
-      return `<a class="bubble-media" href="${url}" target="_blank" rel="noopener"><img class="bubble-img" src="${url}" alt="تصویر ارسالی" loading="lazy"></a>`;
+      const name = escAttr(att.name || 'تصویر گفتگو');
+      return `<button class="bubble-media" type="button" data-image-view data-image-url="${url}" data-image-name="${name}" aria-label="نمایش بزرگ تصویر: ${name}"><img class="bubble-img" src="${url}" alt="${name}" loading="lazy"><span class="image-zoom-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 5 5M10.8 7.5v6.6M7.5 10.8h6.6"/></svg></span></button>`;
+    }
+    if (att.type === 'file' && String(att.mime||'').startsWith('video/')) {
+      return `<video class="bubble-video" controls preload="metadata" playsinline aria-label="ویدیوی پیوست‌شده"><source src="${url}" type="${escAttr(att.mime)}">مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند؛ فایل را دانلود کنید.</video>`;
     }
     if (att.type === 'audio') {
       const uid = 'voice_' + Number(messageId || 0);
       return `<div class="bubble-voice" data-voice-id="${uid}" data-message-id="${Number(messageId || 0)}">
         <button class="voice-play-btn" type="button" data-voice-toggle="${uid}" aria-label="پخش ویس">
-          <svg class="v-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-          <svg class="v-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>
+          <svg class="v-play" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l11-6.5-11-6.5Z"/></svg>
+          <svg class="v-pause" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M8 5.5v13M16 5.5v13"/></svg>
         </button>
         <div class="voice-wave-wrap">
           <canvas class="voice-wave" data-voice-canvas="${uid}" width="180" height="36"></canvas>
@@ -277,13 +297,13 @@
     if (type === 'image') {
       const url = URL.createObjectURL(file);
       currentAttachment.url = url;
-      attachPreviewBody.innerHTML = `<img class="ap-thumb" src="${url}" alt=""><span>عکس آماده ارسال <small>${humanSize(file.size)}</small></span>`;
+      attachPreviewBody.innerHTML = `<img class="ap-thumb" src="${url}" alt=""><span class="ap-summary"><b>${esc(file.name||'تصویر')}</b><small>عکس آماده ارسال · ${humanSize(file.size)}</small></span>`;
     } else if (type === 'audio') {
       const url = URL.createObjectURL(file);
       currentAttachment.url = url;
       attachPreviewBody.innerHTML = `
         <div class="ap-voice-ready">
-          <div class="ap-voice-icon">🎙</div>
+          <div class="ap-voice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg></div>
           <div class="ap-voice-info">
             <b>ویس آماده ارسال</b>
             <small>${humanSize(file.size)}</small>
@@ -292,8 +312,9 @@
         </div>`;
     } else {
       const pdf = isPdf(file);
-      currentAttachment.type = 'file'; // field name for backend; backend classifies pdf/file
-      attachPreviewBody.innerHTML = `<span class="ap-file-ico ${pdf?'pdf':''}">${pdf?'PDF':'📎'}</span><span class="ap-file"><b>${esc(file.name)}</b><small>${humanSize(file.size)}</small></span>`;
+      const extension=(extOf(file.name)||'FILE').slice(0,5).toUpperCase();
+      currentAttachment.type = 'file';
+      attachPreviewBody.innerHTML = `<span class="ap-file-ico ${pdf?'pdf':''}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3.5H6A2.5 2.5 0 0 0 3.5 6v12A2.5 2.5 0 0 0 6 20.5h12a2.5 2.5 0 0 0 2.5-2.5v-7L13 3.5Z"/><path d="M13 3.5V11h7.5"/></svg><small>${esc(extension)}</small></span><span class="ap-file"><b>${esc(file.name)}</b><small>${extension} · ${humanSize(file.size)}</small></span>`;
     }
     attachPreview?.classList.remove('hidden');
     text?.focus();
@@ -301,15 +322,18 @@
 
   function validateImage(file) {
     if (!file) return false;
-    if (!file.type.startsWith('image/')) { toast('فقط فایل عکس مجاز است','error'); return false; }
-    if (file.size > 10 * 1024 * 1024) { toast('حجم عکس باید کمتر از ۱۰ مگابایت باشد','error'); return false; }
+    const supported=['image/jpeg','image/png','image/webp','image/gif'];
+    if (!supported.includes(file.type)) { toast('فرمت‌های عکس مجاز: JPG، PNG، WebP و GIF','error'); return false; }
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) { toast('حداکثر حجم عکس ۱۰ مگابایت است','error'); return false; }
     return true;
   }
   function validateFile(file) {
     if (!file) return false;
-    const allowed = ['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','zip','rar','7z'];
-    if (!allowed.includes(extOf(file.name))) { toast('فقط PDF و فایل‌های رایج مجاز هستند','error'); return false; }
-    if (file.size > 20 * 1024 * 1024) { toast('حجم فایل باید کمتر از ۲۰ مگابایت باشد','error'); return false; }
+    const blocked = ['php','php3','php4','php5','phtml','phar','html','htm','xhtml','shtml','svg','js','mjs','cjs','css','xml','xsl','exe','dll','so','dylib','msi','com','bat','cmd','sh','bash','ps1','vbs','wsf','jar','war','apk','app','swf'];
+    const ext=extOf(file.name);
+    if (blocked.includes(ext)) { toast('این نوع فایل به‌دلایل امنیتی قابل ارسال نیست','error'); return false; }
+    if (file.size <= 0) { toast('فایل خالی قابل ارسال نیست','error'); return false; }
+    if (file.size > 20 * 1024 * 1024) { toast('حداکثر حجم هر فایل ۲۰ مگابایت است','error'); return false; }
     return true;
   }
 
@@ -331,15 +355,69 @@
   });
   galleryInput?.addEventListener('change', () => {
     const file = galleryInput.files?.[0];
-    if (validateImage(file)) setAttachment(file, 'image');
+    if(file?.type?.startsWith('video/')){
+      if(validateFile(file)) setAttachment(file,'file');
+      else galleryInput.value='';
+    }else if (validateImage(file)) setAttachment(file, 'image');
     else galleryInput.value = '';
   });
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0];
+    if (file?.type?.startsWith('image/')) {
+      if (validateImage(file)) setAttachment(file, 'image');
+      else fileInput.value = '';
+      return;
+    }
     if (validateFile(file)) setAttachment(file, 'file');
     else fileInput.value = '';
   });
   attachClear?.addEventListener('click', () => clearAttachment());
+
+  function closeImageLightbox() {
+    if (!lightbox?.classList.contains('open')) return;
+    window.closeModal?.(lightbox);
+    lightbox.setAttribute('aria-hidden','true');
+    lastImageTrigger?.focus?.();
+  }
+  document.addEventListener('click', e => {
+    const trigger=e.target.closest('[data-image-view]');
+    if (trigger && lightbox) {
+      e.preventDefault();
+      lastImageTrigger=trigger;
+      const src=trigger.dataset.imageUrl || trigger.querySelector('img')?.src || '';
+      const name=trigger.dataset.imageName || 'تصویر گفتگو';
+      lightboxImage.src=src;
+      lightboxImage.alt=name;
+      lightboxName.textContent=name;
+      lightboxDownload.href=src;
+      lightboxDownload.download=name;
+      lightbox.setAttribute('aria-hidden','false');
+      window.openModal?.('chatLightbox');
+      lightbox.querySelector('[data-close]')?.focus();
+      return;
+    }
+    if (e.target === lightbox || e.target.classList?.contains('lightbox-stage')) closeImageLightbox();
+  });
+  lightbox?.addEventListener('click',event=>{
+    if(event.target===lightbox||event.target.classList?.contains('lightbox-stage')){lightbox.setAttribute('aria-hidden','true');lastImageTrigger?.focus?.();}
+  });
+  lightbox?.querySelector('[data-close]')?.addEventListener('click',()=>setTimeout(()=>{
+    lightbox.setAttribute('aria-hidden','true');
+    lastImageTrigger?.focus?.();
+  },0));
+  document.addEventListener('keydown',e=>{
+    if(!lightbox?.classList.contains('open')) return;
+    if(e.key==='Escape'){
+      e.preventDefault();e.stopImmediatePropagation();closeImageLightbox();
+      return;
+    }
+    if(e.key==='Tab'){
+      const focusable=[...lightbox.querySelectorAll('a[href],button:not([disabled])')];
+      const first=focusable[0],last=focusable.at(-1);
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+    }
+  },true);
 
   function supportedRecorderOptions() {
     const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
@@ -366,6 +444,9 @@
     recordTimerId = null;
     recording = false;
     voiceBtn?.classList.remove('recording');
+    voiceBtn?.setAttribute('aria-pressed','false');
+    voiceBtn?.setAttribute('aria-label','ضبط ویس');
+    voiceBtn?.setAttribute('title','ضبط ویس');
     voiceRecordBar?.classList.add('hidden');
     voiceBtn?.setAttribute('data-tip','ضبط ویس');
     setState('');
@@ -399,6 +480,9 @@
       recorder.start(1000);
       recording = true;
       voiceBtn?.classList.add('recording');
+      voiceBtn?.setAttribute('aria-pressed','true');
+      voiceBtn?.setAttribute('aria-label','پایان ضبط ویس');
+      voiceBtn?.setAttribute('title','پایان ضبط');
       voiceRecordBar?.classList.remove('hidden');
       voiceBtn?.setAttribute('data-tip','پایان ضبط');
       setState('در حال ضبط ویس…');
@@ -482,9 +566,42 @@
     }
   });
 
+  function updateUploadProgress(loaded, total) {
+    if(!total) return;
+    const percent=Math.min(100,Math.max(0,Math.round(loaded/total*100)));
+    if(uploadProgressBar) uploadProgressBar.style.width=percent+'%';
+    uploadProgressTrack?.setAttribute('aria-valuenow',String(percent));
+    if(uploadProgressPercent) uploadProgressPercent.textContent=fa(percent)+'٪';
+    if(uploadProgressTitle) uploadProgressTitle.textContent=percent>=100?'در حال نهایی‌سازی فایل':'در حال بارگذاری فایل';
+    if(uploadProgressDetail) uploadProgressDetail.textContent=`${humanSize(loaded)} از ${humanSize(total)}`;
+  }
+  function sendChatRequest(fd, hasAttachment) {
+    if(!hasAttachment) return api(window.API_MSG,{method:'POST',body:fd});
+    return new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      activeUploadXHR=xhr;
+      xhr.open('POST',window.API_MSG,true);
+      xhr.withCredentials=true;
+      xhr.setRequestHeader('X-CSRF-Token',window.MADAR?.csrf||document.querySelector('meta[name="csrf-token"]')?.content||'');
+      xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable) updateUploadProgress(event.loaded,event.total);});
+      xhr.addEventListener('load',()=>{
+        let result=null;try{result=JSON.parse(xhr.responseText);}catch(_){}
+        activeUploadXHR=null;
+        if(xhr.status>=200&&xhr.status<300&&result?.ok!==false) resolve(result);
+        else reject(result||{error:`خطای ارتباط با سرور (${xhr.status||'نامشخص'})`});
+      });
+      xhr.addEventListener('error',()=>{activeUploadXHR=null;reject({error:'ارتباط هنگام بارگذاری قطع شد؛ فایل را دوباره ارسال کن'});});
+      xhr.addEventListener('timeout',()=>{activeUploadXHR=null;reject({error:'بارگذاری بیش از حد طول کشید؛ دوباره تلاش کن'});});
+      xhr.addEventListener('abort',()=>{activeUploadXHR=null;reject({error:'بارگذاری لغو شد',cancelled:true});});
+      xhr.timeout=180000;
+      xhr.send(fd);
+    });
+  }
+  uploadCancel?.addEventListener('click',()=>activeUploadXHR?.abort());
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!active) return;
+    if (!active || activeUploadXHR) return;
     if (recording) { toast('اول ضبط ویس را تمام کن','info'); return; }
     const body = text.value.trim();
     if (!body && !currentAttachment) return;
@@ -502,11 +619,22 @@
     }
 
     sendBtn.disabled = true;
+    sendBtn.classList.add('is-sending');
+    sendBtn.setAttribute('aria-label','در حال ارسال پیام');
     attachBtn.disabled = true;
     voiceBtn.disabled = true;
-    setState('در حال ارسال…');
+    if(attachClear) attachClear.disabled=Boolean(attachment);
+    if(attachment){
+      uploadProgress.hidden=false;
+      if(uploadProgressTitle) uploadProgressTitle.textContent='در حال آماده‌سازی فایل';
+      if(uploadProgressDetail) uploadProgressDetail.textContent=`${attachment.file.name} · ${humanSize(attachment.file.size)}`;
+      if(uploadProgressPercent) uploadProgressPercent.textContent='۰٪';
+      if(uploadProgressBar) uploadProgressBar.style.width='0%';
+      uploadProgressTrack?.setAttribute('aria-valuenow','0');
+      setState('در حال بارگذاری…');
+    } else setState('در حال ارسال…');
     try {
-      await api(window.API_MSG, { method:'POST', body: fd });
+      await sendChatRequest(fd,Boolean(attachment));
       drafts.delete(recipient);
       if (active === recipient && token === conversationToken) {
         if (text.value.trim() === body) { text.value = ''; resizeComposer(); }
@@ -516,11 +644,17 @@
       }
       loadContacts();
     } catch(err) {
-      toast(err.error || 'خطا در ارسال پیام','error');
+      if(err.cancelled) toast('بارگذاری لغو شد؛ پیوست برای ارسال دوباره باقی ماند','info');
+      else toast(err.error || 'خطا در ارسال پیام','error');
     } finally {
+      activeUploadXHR=null;
+      if(uploadProgress) uploadProgress.hidden=true;
       sendBtn.disabled = false;
+      sendBtn.classList.remove('is-sending');
+      sendBtn.setAttribute('aria-label','ارسال پیام');
       attachBtn.disabled = false;
       voiceBtn.disabled = false;
+      if(attachClear) attachClear.disabled=false;
       setState('');
       text.focus();
     }
