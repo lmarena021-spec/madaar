@@ -79,6 +79,11 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
       <?= icon('arrow-left',15) ?> ادامهٔ برنامه
     </button>
 
+    <button class="btn btn-ghost btn-sm pb-undo-move" id="undoMoveBtn" type="button"
+            title="برگرداندن آخرین جابه‌جایی" aria-label="برگرداندن آخرین جابه‌جایی" disabled>
+      <span aria-hidden="true">↶</span> برگشت حرکت
+    </button>
+
     <div class="pb-more">
       <button class="btn btn-ghost btn-sm pb-more-btn" type="button" id="moreBtn"
               aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">
@@ -114,7 +119,8 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 </div>
 
 <?php if ($historyPlans): ?>
-<div class="copy-plan-panel plan-memory-panel" id="planMemoryPanel">
+<div class="copy-plan-panel plan-memory-panel" id="planMemoryPanel" hidden>
+  <button type="button" class="plan-panel-close" data-panel-close aria-label="بستن حافظهٔ برنامه‌ها">×</button>
   <div>
     <b><?= icon('history',16) ?> حافظه برنامه‌های قبلی این دانش‌آموز</b>
     <span class="muted">یک برنامه قبلی را انتخاب کنید تا جایگزین برنامه هفته جاری شود.</span>
@@ -134,7 +140,8 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 <?php endif; ?>
 
 <?php if ($copyTargets): ?>
-<div class="copy-plan-panel" id="planCopyPanel">
+<div class="copy-plan-panel" id="planCopyPanel" hidden>
+  <button type="button" class="plan-panel-close" data-panel-close aria-label="بستن کپی برنامه">×</button>
   <div>
     <b><?= icon('copy',16) ?> کپی کل برنامه هفته</b>
     <span class="muted">همه تسک‌های این هفته را برای دانش‌آموز دیگر می‌سازد (در مقصد به حالت پیش‌نویس).</span>
@@ -544,14 +551,18 @@ function builder_task_pill(array $t): string {
     $metaStr = implode(' · ', $meta);
     $src = trim((string)($t['source'] ?? ''));
     $type = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
-    return '<div class="task-pill type-'.e($t['task_type']).' '.$done.'" draggable="true" data-id="'.(int)$t['id'].'"'
+    return '<div class="task-pill type-'.e($t['task_type']).' '.$done.'" draggable="true" data-id="'.(int)$t['id'].'" title="'.e($t['title']).'"'
         .' data-json="'.e(json_encode([
             'id'=>(int)$t['id'],'title'=>$t['title'],'description'=>$t['description'],'source'=>$src,'task_type'=>$t['task_type'],
-            'day_index'=>(int)$t['day_index'],'unit_index'=>(int)$t['unit_index'],
+            'day_index'=>(int)$t['day_index'],'unit_index'=>(int)$t['unit_index'],'sort_order'=>(int)($t['sort_order'] ?? 0),
             'target_count'=>$t['target_count']!==null?(int)$t['target_count']:'','target_unit'=>$t['target_unit'],
             'duration_min'=>$t['duration_min']!==null?(int)$t['duration_min']:'','priority'=>$t['priority'],
             'subject_id'=>$t['subject_id']!==null?(int)$t['subject_id']:'',
-            'is_done'=>(int)$t['is_done'],'completion_status'=>$st,
+            'is_done'=>(int)$t['is_done'],'done_count'=>(int)($t['done_count'] ?? 0),'completion_status'=>$st,
+            'course_percent'=>$t['course_percent'] ?? null,'student_feeling'=>$t['student_feeling'] ?? null,
+            'student_note'=>$t['student_note'] ?? null,'completed_at'=>$t['completed_at'] ?? null,
+            'status_updated_at'=>$t['status_updated_at'] ?? null,'advisor_feedback'=>$t['advisor_feedback'] ?? null,
+            'feedback_at'=>$t['feedback_at'] ?? null,
         ], JSON_UNESCAPED_UNICODE)).'">'
         .'<div class="tp-actions">'
         .'<button class="tp-copy" data-copy title="کپی این تسک">'.icon('copy',13).'</button>'

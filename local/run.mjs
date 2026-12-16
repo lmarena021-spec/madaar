@@ -17,6 +17,7 @@ import { existsSync, statSync, readdirSync } from 'node:fs';
 import { extname, join, normalize, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { randomUUID } from 'node:crypto';
 import { PHP } from '@php-wasm/universal';
 import { loadNodeRuntime, useHostFilesystem } from '@php-wasm/node';
 
@@ -81,6 +82,15 @@ await copyFile(join(HERE, 'shim_db.php'), join(MIRROR, 'includes/db.php'));
     .join("'samesite' => (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'None' : 'Lax')"));
 }
 
+// بدنهٔ JSON در PHP-WASM از php://input در دسترس نیست؛ برای APIها از فایل موقتِ همین درخواست استفاده می‌کنیم.
+{
+  const p = join(MIRROR, 'includes/helpers.php');
+  const h = await readFile(p, 'utf8');
+  const from = "function body_json(): array\n{\n    $raw = file_get_contents('php://input');";
+  const to = "function body_json(): array\n{\n    $raw = file_get_contents('php://input');\n    if (($raw === '' || $raw === false) && ($__f = getenv('MADAR_LOCAL_BODY_FILE')) && is_file($__f)) { $raw = (string)file_get_contents($__f); @unlink($__f); }";
+  if (h.includes(from)) await writeFile(p, h.replace(from, to));
+}
+
 // BASE_URL نسبی
 {
   const p = join(MIRROR, 'config/config.php');
@@ -130,9 +140,12 @@ const server = createServer(async (req, res) => {
 
     let body = '';
     for await (const c of req) body += c;
+    const contentType = String(req.headers['content-type'] || '');
+    const bodyFile = join(tmpdir(), `madar_local_body_${randomUUID()}.json`);
 
     // PHP تازه از منبع، تا ویرایش‌ها فوری دیده شوند
     copyFile(join(ROOT, rel), fp).catch(() => {});
+    if (body && contentType.toLowerCase().includes('application/json')) await writeFile(bodyFile, body);
 
     const code = `<?php
 error_reporting(E_ALL); ini_set('display_errors','1');
@@ -152,6 +165,7 @@ $_SERVER["PHP_SELF"]=${JSON.stringify(rel)};
 $_SERVER["QUERY_STRING"]=${JSON.stringify(u.search.replace(/^\?/, ''))};
 parse_str($_SERVER["QUERY_STRING"], $_GET);
 $_SERVER["REQUEST_METHOD"]=${JSON.stringify(req.method)};
+$_SERVER["CONTENT_TYPE"]=${JSON.stringify(contentType)};
 $_SERVER["HTTP_HOST"]=${JSON.stringify(String(req.headers['x-forwarded-host'] || req.headers.host || ('localhost:' + PORT)))};
 $_SERVER["SERVER_PORT"]="${PORT}";
 $_SERVER["HTTP_X_FORWARDED_PROTO"]=${JSON.stringify(String(req.headers['x-forwarded-proto'] || ''))};
@@ -159,8 +173,9 @@ $_SERVER["HTTPS"]="off";
 $_SERVER["SCRIPT_FILENAME"]=${JSON.stringify(fp)};
 $_SERVER["HTTP_USER_AGENT"]=${JSON.stringify(String(req.headers['user-agent'] || ''))};
 putenv("MADAR_LOCAL=1");
+putenv("MADAR_LOCAL_BODY_FILE=${bodyFile}");
 chdir(${JSON.stringify(MIRROR)});
-if (${JSON.stringify(body || '')} !== '') parse_str(${JSON.stringify(body || '')}, $_POST);
+if (${JSON.stringify(body || '')} !== '' && stripos(${JSON.stringify(contentType)}, 'application/json') === false) parse_str(${JSON.stringify(body || '')}, $_POST);
 ob_start();
 include ${JSON.stringify(fp)};
 if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }

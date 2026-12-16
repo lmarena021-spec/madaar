@@ -66,6 +66,7 @@
       if (jump) {
         const target = document.querySelector(jump);
         if (target) {
+          target.hidden = false;
           safeScroll(target, 'center');
           target.classList.add('pb-flash');
           setTimeout(function () { target.classList.remove('pb-flash'); }, 1400);
@@ -74,6 +75,13 @@
       closeMore();
     });
   }
+
+  document.addEventListener('click', function (e) {
+    const close = e.target?.closest?.('[data-panel-close]');
+    if (!close) return;
+    const panel = close.closest('#planMemoryPanel, #planCopyPanel');
+    if (panel) panel.hidden = true;
+  });
 
   /* ====================================================== ۲) نوار پیشرفت */
   const barEl = document.getElementById('pbProgressBar');

@@ -38,6 +38,8 @@
   let stickyPaste = false;   // true => keep pasting until stopped
   let draggedId = null;
   let titleTouched = false;
+  let lastMove = null;
+  const undoMoveBtn = document.getElementById('undoMoveBtn');
 
   const closeIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
   const copyIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -124,12 +126,16 @@
     const src = t.source || '';
     const data = {
       id:t.id, title:t.title, description:t.description||'', source:src, task_type:t.task_type,
-      day_index:t.day_index, unit_index:t.unit_index,
+      day_index:t.day_index, unit_index:t.unit_index, sort_order:t.sort_order??0,
       target_count:t.target_count??'', target_unit:t.target_unit||'تست',
       duration_min:t.duration_min??'', priority:t.priority||'normal', subject_id:t.subject_id??'',
-      is_done:t.is_done?1:0
+      is_done:t.is_done?1:0, done_count:t.done_count??0, completion_status:t.completion_status||'pending',
+      course_percent:t.course_percent??null, student_feeling:t.student_feeling??null,
+      student_note:t.student_note??null, completed_at:t.completed_at??null,
+      status_updated_at:t.status_updated_at??null, advisor_feedback:t.advisor_feedback??null,
+      feedback_at:t.feedback_at??null
     };
-    return `<div class="task-pill type-${esc(t.task_type)}" draggable="true" data-id="${t.id}" data-json='${dataAttr(data)}'>
+    return `<div class="task-pill type-${esc(t.task_type)}" draggable="true" data-id="${t.id}" title="${esc(t.title)}" data-json='${dataAttr(data)}'>
       <div class="tp-actions">
         <button class="tp-copy" data-copy title="کپی این تسک">${copyIco}</button>
         <button class="tp-del" data-del title="حذف">${closeIco}</button>
@@ -485,15 +491,92 @@
     } catch(err){ toast(err.error||'خطا در کپی','error'); }
   }
 
+  function updateMoveUndoButton() {
+    if (!undoMoveBtn) return;
+    undoMoveBtn.disabled = !lastMove;
+    undoMoveBtn.title = lastMove
+      ? 'برگرداندن آخرین جابه‌جایی · Ctrl+Z'
+      : 'هنوز جابه‌جایی‌ای برای بازگرداندن نیست';
+  }
+
   async function moveToCell(id, cell) {
+    const pill = document.querySelector(`.task-pill[data-id="${id}"]`);
+    const sourceCell = pill?.closest('.cell');
+    if (!pill || !sourceCell || !cell) throw new Error('تسک یا خانهٔ مبدأ پیدا نشد');
+
+    const fromDay = Number(sourceCell.dataset.day), fromUnit = Number(sourceCell.dataset.unit);
+    const toDay = Number(cell.dataset.day), toUnit = Number(cell.dataset.unit);
+    if (fromDay === toDay && fromUnit === toUnit) return JSON.parse(pill.dataset.json);
+
+    let displaced = null;
+    if (toUnit !== 8) {
+      const existing = cell.querySelector('.task-pill:not([data-id="' + id + '"])');
+      if (existing) { try { displaced = JSON.parse(existing.dataset.json); } catch (_) {} }
+    }
+
     setStatus('saving','در حال جابه‌جایی…');
-    const d = await api(window.API_TASKS, { method:'POST', body:{ action:'move', id, day_index:cell.dataset.day, unit_index:cell.dataset.unit } });
-    document.querySelector(`.task-pill[data-id="${id}"]`)?.remove();
+    const d = await api(window.API_TASKS, { method:'POST', body:{ action:'move', id, day_index:toDay, unit_index:toUnit } });
+    pill.remove();
     insertTaskIntoCell(d.task, cell);
+    lastMove = { id:String(id), fromDay, fromUnit, toDay, toUnit, displaced };
+    updateMoveUndoButton();
     setStatus('saved','جابه‌جا شد');
     recalc();
     return d.task;
   }
+
+  async function undoLastMove() {
+    if (!lastMove || !undoMoveBtn) return;
+    const move = lastMove;
+    undoMoveBtn.disabled = true;
+    undoMoveBtn.classList.add('is-loading');
+    undoMoveBtn.setAttribute('aria-busy','true');
+    try {
+      const movedPill = document.querySelector(`.task-pill[data-id="${move.id}"]`);
+      if (!movedPill) throw new Error('تسک جابه‌جا‌شده دیگر در برنامه نیست');
+      const oldCell = findCell(move.fromDay, move.fromUnit);
+      const currentCell = findCell(move.toDay, move.toUnit);
+      if (!oldCell || !currentCell) throw new Error('خانهٔ اصلی یا مقصد پیدا نشد');
+      if (move.fromUnit !== 8 && oldCell.querySelector('.task-pill')) {
+        throw new Error('خانهٔ قبلی دیگر خالی نیست؛ برای جلوگیری از حذف تسک، بازگردانی متوقف شد');
+      }
+      if (move.fromUnit === 8 && oldCell.querySelectorAll('.task-pill').length >= 3) {
+        throw new Error('واحد ویژهٔ روز قبلی پر شده؛ ابتدا یک تسک را جابه‌جا کن');
+      }
+
+      const d = await api(window.API_TASKS, { method:'POST', body:{
+        action:'undo_move', id:move.id,
+        from_day:move.toDay, from_unit:move.toUnit,
+        to_day:move.fromDay, to_unit:move.fromUnit,
+        displaced:move.displaced
+      }});
+      movedPill.remove();
+      insertTaskIntoCell(d.task, oldCell);
+      if (d.restored) insertTaskIntoCell(d.restored, currentCell);
+      lastMove = null;
+      updateMoveUndoButton();
+      setStatus('saved','جابه‌جایی برگشت داده شد');
+      recalc();
+      toast('آخرین جابه‌جایی برگشت داده شد','success',1600);
+    } catch(err) {
+      undoMoveBtn.disabled = false;
+      updateMoveUndoButton();
+      toast(err.error || err.message || 'بازگردانی انجام نشد','error',2800);
+    } finally {
+      undoMoveBtn.classList.remove('is-loading');
+      undoMoveBtn.removeAttribute('aria-busy');
+    }
+  }
+
+  undoMoveBtn?.addEventListener('click', undoLastMove);
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || !lastMove) return;
+    if (document.getElementById('taskModal')?.classList.contains('open')) return;
+    if (e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    e.preventDefault();
+    undoLastMove();
+  });
+  updateMoveUndoButton();
 
   /* ---------------- grid clicks ---------------- */
   grid.addEventListener('click', async (e) => {

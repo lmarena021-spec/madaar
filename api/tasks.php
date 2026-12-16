@@ -414,6 +414,99 @@ case 'move': {
     json_out(['ok'=>true,'task'=>render_task(task_row($id))]);
 }
 
+/* ============ بازگردانی یک جابه‌جایی (اتمی، بدون از دست‌رفتن تسک مقصد) ============ */
+case 'undo_move': {
+    if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
+
+    $id = (int)($in['id'] ?? 0);
+    $t = task_row($id);
+    if (!$t || !plan_owned_by_advisor((int)$t['plan_id'],$me,$role)) json_out(['ok'=>false,'error'=>'تسک یافت نشد'],404);
+
+    if (!isset($in['from_day'],$in['from_unit'],$in['to_day'],$in['to_unit'])) {
+        json_out(['ok'=>false,'error'=>'نشانی خانهٔ اصلی یا مقصد ارسال نشده است.'],422);
+    }
+    $fromDay = clamp_int($in['from_day'], 0, 6);
+    $fromUnit = clamp_int($in['from_unit'], 1, 8);
+    $toDay = clamp_int($in['to_day'], 0, 6);
+    $toUnit = clamp_int($in['to_unit'], 1, 8);
+    if ((int)$t['day_index'] !== $fromDay || (int)$t['unit_index'] !== $fromUnit) {
+        json_out(['ok'=>false,'error'=>'این تسک بعد از جابه‌جایی تغییر کرده؛ برای جلوگیری از حذف داده، بازگردانی انجام نشد.'],409);
+    }
+
+    $displaced = $in['displaced'] ?? null;
+    if ($displaced !== null && (!is_array($displaced) || $fromUnit === 8)) {
+        json_out(['ok'=>false,'error'=>'اطلاعات تسک جایگزین برای بازگردانی معتبر نیست.'],422);
+    }
+
+    // مقصد قبلی باید همچنان خالی باشد؛ هیچ تسک تازه‌ای را بی‌صدا حذف نمی‌کنیم.
+    $occupied = db()->prepare('SELECT COUNT(*) FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=? AND id<>?');
+    $occupied->execute([(int)$t['plan_id'],$toDay,$toUnit,$id]);
+    $occupiedCount = (int)$occupied->fetchColumn();
+    if ($toUnit !== 8 && $occupiedCount > 0) {
+        json_out(['ok'=>false,'error'=>'خانهٔ قبلی دیگر خالی نیست؛ ابتدا تسک آن خانه را جابه‌جا کن.'],409);
+    }
+    if ($toUnit === 8 && $occupiedCount >= 3) {
+        json_out(['ok'=>false,'error'=>'واحد ویژهٔ روز قبلی پر شده؛ ابتدا یک تسک را جابه‌جا کن.'],409);
+    }
+
+    try {
+        db()->beginTransaction();
+        $sortq = db()->prepare('SELECT COALESCE(MAX(sort_order),0)+1 FROM tasks WHERE plan_id=? AND day_index=? AND unit_index=?');
+        $sortq->execute([(int)$t['plan_id'],$toDay,$toUnit]);
+        $sort = (int)$sortq->fetchColumn();
+        db()->prepare('UPDATE tasks SET day_index=?, unit_index=?, sort_order=? WHERE id=?')
+            ->execute([$toDay,$toUnit,$sort,$id]);
+
+        $restored = null;
+        if ($displaced !== null) {
+            $type = in_array($displaced['task_type'] ?? '', array_keys(TASK_TYPES), true) ? $displaced['task_type'] : 'study';
+            $hasSource = ensure_source_column();
+            $priority = in_array($displaced['priority'] ?? '', ['low','normal','high'], true) ? $displaced['priority'] : 'normal';
+            $status = in_array($displaced['completion_status'] ?? '', ['pending','full','partial','missed'], true) ? $displaced['completion_status'] : 'pending';
+            $target = ($displaced['target_count'] ?? '') !== '' && $displaced['target_count'] !== null ? max(0,(int)$displaced['target_count']) : null;
+            $duration = ($displaced['duration_min'] ?? '') !== '' && $displaced['duration_min'] !== null ? max(0,(int)$displaced['duration_min']) : null;
+            $subject = !empty($displaced['subject_id']) ? (int)$displaced['subject_id'] : null;
+            $title = trim((string)($displaced['title'] ?? '')) ?: default_task_title($type,$subject);
+            $description = trim((string)($displaced['description'] ?? '')) ?: null;
+            $source = trim((string)($displaced['source'] ?? '')) ?: null;
+            $targetUnit = trim((string)($displaced['target_unit'] ?? 'تست')) ?: 'تست';
+            $restoreSort = max(0,(int)($displaced['sort_order'] ?? $sort));
+            $restoreId = !empty($displaced['id']) ? (int)$displaced['id'] : null;
+
+            $restoredValues = [
+                $restoreId,(int)$t['plan_id'],(int)$t['student_id'],$subject,$title,$description,
+                $type,$fromDay,$fromUnit,$target,$targetUnit,$duration,$priority,$restoreSort,
+                max(0,(int)($displaced['done_count'] ?? 0)),!empty($displaced['is_done'])?1:0,$status,
+                isset($displaced['course_percent']) && $displaced['course_percent'] !== '' ? max(0,min(100,(int)$displaced['course_percent'])) : null,
+                trim((string)($displaced['student_feeling'] ?? '')) ?: null,
+                trim((string)($displaced['student_note'] ?? '')) ?: null,
+                $displaced['completed_at'] ?? null,$displaced['status_updated_at'] ?? null,
+                trim((string)($displaced['advisor_feedback'] ?? '')) ?: null,$displaced['feedback_at'] ?? null,
+            ];
+            if ($hasSource) {
+                array_splice($restoredValues, 6, 0, [$source]);
+                $ins = db()->prepare('INSERT INTO tasks
+                    (id,plan_id,student_id,subject_id,title,description,source,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order,done_count,is_done,completion_status,course_percent,student_feeling,student_note,completed_at,status_updated_at,advisor_feedback,feedback_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            } else {
+                $ins = db()->prepare('INSERT INTO tasks
+                    (id,plan_id,student_id,subject_id,title,description,task_type,day_index,unit_index,target_count,target_unit,duration_min,priority,sort_order,done_count,is_done,completion_status,course_percent,student_feeling,student_note,completed_at,status_updated_at,advisor_feedback,feedback_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            }
+            $ins->execute($restoredValues);
+            $restored = render_task(task_row((int)db()->lastInsertId()));
+        }
+
+        db()->commit();
+        log_activity($me, 'plan_updated', 'task', $id, ['عملیات'=>'بازگردانی جابه‌جایی']);
+        json_out(['ok'=>true,'task'=>render_task(task_row($id)),'restored'=>$restored]);
+    } catch (Throwable $e) {
+        if (db()->inTransaction()) db()->rollBack();
+        error_log('Madar undo_move error: '.$e->getMessage());
+        json_out(['ok'=>false,'error'=>'بازگردانی انجام نشد؛ تغییری از دست نرفته است.'],500);
+    }
+}
+
 /* ============ افزودن/ترمیم واحد ویژه پیش‌فرض ============ */
 case 'seed_special': {
     if (!in_array($role, ['advisor','admin'], true)) json_out(['ok'=>false,'error'=>'دسترسی ندارید'],403);
@@ -571,7 +664,10 @@ function render_task(array $t): array {
         'duration_min'=>$t['duration_min']!==null?(int)$t['duration_min']:null,'priority'=>$t['priority'],
         'is_done'=>(int)$t['is_done'],'done_count'=>(int)$t['done_count'],
         'completion_status'=>task_status($t),'course_percent'=>$t['course_percent']!==null?(int)$t['course_percent']:null,
-        'student_feeling'=>$t['student_feeling']??null,
+        'student_feeling'=>$t['student_feeling']??null,'student_note'=>$t['student_note']??null,
+        'completed_at'=>$t['completed_at']??null,'status_updated_at'=>$t['status_updated_at']??null,
+        'advisor_feedback'=>$t['advisor_feedback']??null,'feedback_at'=>$t['feedback_at']??null,
+        'sort_order'=>(int)($t['sort_order']??0),
         'subject_id'=>$t['subject_id']!==null?(int)$t['subject_id']:null,
     ];
 }

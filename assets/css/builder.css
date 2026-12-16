@@ -2336,3 +2336,137 @@ body.copy-mode .cell { cursor:copy; }
     padding-inline: max(20px, calc((100% - 1560px) / 2 + 20px)) !important;
   }
 }
+
+
+/* ============================================================================
+   Plan builder — desktop fit mode (100% zoom)
+   Keep the full week visible; reserve scrolling for the task details, not the page.
+   ============================================================================ */
+@media (min-width: 861px) {
+  .builder-top { padding: 10px 12px; margin-bottom: 8px; gap: 10px; }
+  .builder-student .u-ava { width: 40px; height: 40px; }
+  .builder-toolbar { gap: 6px; }
+  .pb-toolbar { margin-bottom: 7px; padding: 6px 9px; gap: 8px; }
+  .pb-toolbar-actions { gap: 6px; }
+  .pb-toolbar-actions .btn { min-height: 36px; padding-block: 6px; }
+  .pb-progress { margin-bottom: 8px; gap: 10px; }
+  .pb-progress-text { min-width: 130px; }
+  .pb-progress-text b { font-size: .78rem; }
+  .pb-progress-text .muted { font-size: .68rem; }
+
+  /* Optional bulk actions live in «بیشتر» and open only on demand. */
+  #planMemoryPanel[hidden], #planCopyPanel[hidden] { display: none !important; }
+  #planMemoryPanel, #planCopyPanel { position: relative; padding-inline-end: 44px; }
+  .plan-panel-close {
+    position: absolute; inset-inline-end: 10px; top: 10px;
+    width: 28px; height: 28px; border: 1px solid var(--border-soft);
+    border-radius: 9px; background: var(--surface-2); color: var(--text-3);
+    font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer;
+  }
+  .plan-panel-close:hover { color: var(--text); border-color: var(--gold); }
+
+  /* 8 units + day label share the available width instead of forcing a horizontal scroll. */
+  .plan-wrap { overflow-x: hidden; }
+  .plan-grid { width: 100%; min-width: 0; table-layout: fixed; }
+  .plan-grid thead th { min-width: 0; padding: 6px 3px; font-size: .72rem; }
+  .plan-grid thead th.day-col { width: 78px; min-width: 78px; }
+  .plan-grid .day-cell { width: 78px; min-width: 78px; padding: 5px 3px; font-size: .72rem; }
+  .plan-grid .day-cell .dnum { font-size: .61rem; margin-top: 0; }
+  .plan-grid .day-cell .btn { width: 22px !important; height: 22px !important; min-height: 22px; margin: 3px auto 0 !important; }
+  .unit-head { gap: 3px; }
+  .unit-head .unit-name { font-size: .69rem; line-height: 1.2; }
+  .unit-clear { width: 19px; height: 19px; border-radius: 6px; }
+  .cell { height: clamp(54px, calc((100dvh - 300px) / 7), 66px); min-height: 0; padding: 4px; }
+  .cell-tasks { gap: 2px; }
+  .task-pill {
+    min-width: 0; min-height: 42px; margin: 0; padding: 19px 5px 3px !important;
+    gap: 1px; border-radius: 8px; overflow: hidden;
+  }
+  .task-pill .tp-actions { top: 2px; left: 3px; right: 3px; height: 15px; gap: 3px; }
+  .task-pill .tp-copy, .task-pill .tp-del { height: 15px; min-height: 15px; width: 20px; padding: 0 3px; border-radius: 5px; }
+  .task-pill .tp-copy svg, .task-pill .tp-del svg { width: 11px; height: 11px; }
+  .task-pill .tp-title {
+    display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font-size: .69rem; line-height: 1.25;
+  }
+  .task-pill .tp-meta { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .59rem; line-height: 1.2; }
+  .task-pill .tp-src, .task-pill .tp-type { display: none !important; }
+  .cell.special .task-pill { min-height: 22px; padding: 3px 4px !important; }
+  .cell.special .task-pill .tp-title { font-size: .63rem; }
+  .cell.special .task-pill .tp-meta { display: none; }
+  .cell.special .task-pill .tp-actions { top: 1px; left: 2px; right: 2px; height: 13px; }
+  .cell.special .task-pill .tp-copy, .cell.special .task-pill .tp-del { height: 13px; min-height: 13px; width: 17px; }
+
+  /* The first-use guide stays useful without pushing the weekly grid below the fold. */
+  .pb-onboarding { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin-bottom: 8px; }
+  .pb-onb-head { flex: 0 0 auto; margin: 0; font-size: .8rem; }
+  .pb-onb-steps { display: flex; flex: 1 1 auto; gap: 10px; margin: 0; }
+  .pb-onb-steps li { gap: 5px; font-size: .72rem; }
+  .pb-onb-steps li::before { width: 18px; height: 18px; font-size: .64rem; }
+  .pb-onb-steps li span { font-size: .68rem; }
+  .pb-onb-close { min-height: 32px; padding: 5px 9px; font-size: .72rem; }
+  .plan-summary { margin-top: 8px; gap: 8px; }
+  .plan-summary .ps-item { padding: 7px 10px; gap: 6px; }
+}
+
+/* Undo last move: visually clear, but never active before there is something to undo. */
+.pb-undo-move { white-space: nowrap; }
+.pb-undo-move:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.pb-undo-move:not(:disabled) { border-color: rgba(203,172,128,.42); color: var(--gold-light); }
+.pb-undo-move:not(:disabled):hover { background: var(--gold-glass); }
+
+/* Task editor: centered, contained dialog on desktop; no forced full-screen at 100% zoom. */
+@media (min-width: 900px) {
+  #taskModal {
+    padding: 28px 24px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #taskModal .task-modal-full {
+    width: min(1060px, calc(100vw - 64px)) !important;
+    max-width: 1060px !important;
+    height: auto !important;
+    max-height: calc(100dvh - 56px) !important;
+    min-height: 0 !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 28px 90px rgba(0,0,0,.58) !important;
+    overflow: hidden !important;
+  }
+  #taskModal .tm-head { padding: 12px 20px !important; }
+  #taskModal .tm-title { gap: 10px; }
+  #taskModal .tm-title .tm-ico { width: 34px !important; height: 34px !important; }
+  #taskModal .tm-dest { padding: 8px 20px !important; }
+  #taskModal .tm-form { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; }
+  #taskModal .tm-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    gap: 14px !important;
+    width: 100% !important; max-width: none !important;
+    margin: 0 !important; padding: 14px 20px !important;
+    flex: 1 1 auto !important; min-height: 0 !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    align-items: start !important;
+  }
+  #taskModal .tm-col { min-width: 0 !important; gap: 10px !important; }
+  #taskModal .tm-col .field { padding: 9px !important; border-radius: 12px !important; }
+  #taskModal .tm-col .field > label { margin-bottom: 5px !important; font-size: .77rem !important; }
+  #taskModal .tm-subj-search, #taskModal .tm-col .input, #taskModal .tm-col .select { min-height: 38px !important; }
+  #taskModal .subj-chips { max-height: 94px !important; gap: 5px !important; }
+  #taskModal .subj-chip { min-height: 30px !important; padding: 5px 9px !important; font-size: .73rem !important; }
+  #taskModal .type-grid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; gap: 5px !important; }
+  #taskModal .type-opt { min-width: 0; padding: 7px 4px !important; }
+  #taskModal .type-opt .icon-tile { width: 25px !important; height: 25px !important; margin-bottom: 3px !important; }
+  #taskModal .type-opt .t { font-size: .66rem !important; line-height: 1.2 !important; }
+  #taskModal .tm-summary { padding: 8px 10px !important; font-size: .76rem !important; }
+  #taskModal .tm-more-toggle, #taskModal .type-more-toggle { min-height: 34px; padding: 6px 10px; margin-top: 4px; }
+  #taskModal .tm-footer { padding: 10px 20px !important; gap: 10px !important; }
+  #taskModal .tm-footer .tm-save { min-width: 150px !important; min-height: 42px !important; }
+  #taskModal .tm-footer .tm-delete { min-height: 36px !important; }
+}
+
+@media (min-width: 900px) and (max-height: 720px) {
+  #taskModal { padding-block: 16px !important; }
+  #taskModal .tm-grid { padding-block: 10px !important; }
+  #taskModal .tm-col { gap: 7px !important; }
+}
