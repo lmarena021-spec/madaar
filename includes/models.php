@@ -456,7 +456,12 @@ function touch_streak(int $studentId): void
 /* ---------- پیام‌ها ---------- */
 function conversation(int $a, int $b, int $limit = 200): array
 {
-    $st = db()->prepare('SELECT * FROM messages WHERE (sender_id=? AND receiver_id=?) OR (sender_id=? AND receiver_id=?) ORDER BY created_at ASC LIMIT ?');
+    // Return the newest page, then restore chronological order for the UI.
+    $st = db()->prepare('SELECT * FROM (
+        SELECT * FROM messages
+        WHERE (sender_id=? AND receiver_id=?) OR (sender_id=? AND receiver_id=?)
+        ORDER BY created_at DESC, id DESC LIMIT ?
+    ) recent_messages ORDER BY created_at ASC, id ASC');
     $st->bindValue(1,$a,PDO::PARAM_INT); $st->bindValue(2,$b,PDO::PARAM_INT);
     $st->bindValue(3,$b,PDO::PARAM_INT); $st->bindValue(4,$a,PDO::PARAM_INT);
     $st->bindValue(5,$limit,PDO::PARAM_INT);

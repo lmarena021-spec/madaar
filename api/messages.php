@@ -58,20 +58,26 @@ function chat_only_users(): array {
 /** بررسی مجاز بودن گفتگو (مشاور↔دانش‌آموز) */
 function can_chat(array $u, int $other): bool {
     $o = get_user($other);
-    if (!$o) return false;
+    if (!$o || ($o['status'] ?? '') !== 'active') return false;
     $meChatOnly = chat_is_chat_only_user((int)$u['id']);
     $otherChatOnly = chat_is_chat_only_user((int)$other);
 
     // کاربر فقط-چت فقط با مشاوران/ادمین‌های واقعی گفتگو می‌کند.
     if ($meChatOnly) return in_array($o['role'], ['advisor','admin'], true) && !$otherChatOnly;
 
-    // مشاور/ادمین واقعی: دانش‌آموزان + کاربران مهمان چت
+    // مشاور/ادمین واقعی: دانش‌آموزان مجاز + کاربران مهمان چت
     if (in_array($u['role'], ['advisor','admin'], true)) {
-        return $o['role'] === 'student' || $otherChatOnly;
+        if ($otherChatOnly) return true;
+        if ($o['role'] !== 'student' || ($o['status'] ?? '') !== 'active') return false;
+        if ($u['role'] === 'admin') return true;
+        $allowed = db()->prepare('SELECT 1 FROM advisor_student_access WHERE advisor_id=? AND student_id=? LIMIT 1');
+        $allowed->execute([(int)$u['id'],$other]);
+        if ($allowed->fetchColumn()) return true;
+        return ($u['access_mode'] ?? 'all') !== 'restricted' && (int)($o['advisor_id'] ?? 0) === (int)$u['id'];
     }
 
     // دانش‌آموز: فقط مشاور/ادمین واقعی؛ مهمان‌های چت در لیست دانش‌آموز نمی‌آیند.
-    return in_array($o['role'], ['advisor','admin'], true) && !$otherChatOnly;
+    return in_array($o['role'], ['advisor','admin'], true) && !$otherChatOnly && ($o['status'] ?? '') === 'active';
 }
 
 function chat_letters(string $name): string {

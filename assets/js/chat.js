@@ -23,6 +23,7 @@
   const attachSheet = document.getElementById('attachSheet');
   const chatShell = document.querySelector('.chat-shell');
   const contactsToggle = document.getElementById('chatContactsToggle');
+  const mobileScrim = document.getElementById('chatMobileScrim');
   const chatState = document.getElementById('chatState');
   const voiceRecordBar = document.getElementById('voiceRecordBar');
   const voiceTimer = document.getElementById('voiceTimer');
@@ -32,7 +33,13 @@
 
   let active = null;
   let pollTimer = null;
+  let contactPollTimer = null;
+  let contactRequestBusy = false;
+  let conversationToken = 0;
+  let messageRequestBusy = false;
+  let lastMessageSignature = '';
   let contacts = [];
+  const drafts = new Map();
   let currentAttachment = null; // {type, file, url?}
 
   let recorder = null;
@@ -71,57 +78,85 @@
     if (window.closeModal && attachSheet) closeModal(attachSheet);
     else attachSheet?.classList.remove('open');
   }
-  function openContactsPanel() { contactsEl.closest('.chat-list')?.classList.add('open'); }
-  function closeContactsPanel() { contactsEl.closest('.chat-list')?.classList.remove('open'); }
+  function openContactsPanel() {
+    const list = contactsEl.closest('.chat-list');
+    list?.classList.add('open');
+    chatShell?.classList.add('contacts-open');
+    contactsToggle?.setAttribute('aria-expanded','true');
+  }
+  function closeContactsPanel() {
+    const list = contactsEl.closest('.chat-list');
+    list?.classList.remove('open');
+    chatShell?.classList.remove('contacts-open');
+    contactsToggle?.setAttribute('aria-expanded','false');
+  }
 
+  const normalizeSearch = value => String(value||'').toLocaleLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').trim();
   function renderContacts() {
-    const q = (searchInput?.value || '').trim().toLowerCase();
-    const rows = q ? contacts.filter(c => String(c.full_name||'').toLowerCase().includes(q) || String(c.field||'').toLowerCase().includes(q)) : contacts;
+    const q = normalizeSearch(searchInput?.value || '');
+    const rows = q ? contacts.filter(c => normalizeSearch(c.full_name).includes(q) || normalizeSearch(c.field).includes(q) || normalizeSearch(c.last).includes(q)) : contacts;
     if (!rows.length) {
       contactsEl.innerHTML = '<div class="empty-state" style="padding:30px">گفتگویی پیدا نشد</div>';
       return;
     }
     contactsEl.innerHTML = rows.map(c => `
-      <div class="chat-item ${active==c.id?'active':''}" data-id="${c.id}" data-name="${escAttr(c.full_name)}" data-sub="${escAttr(c.role_label==='chat_guest'?'مهمان چت':(c.field||''))}">
-        <span class="u-ava">${esc(c.avatar || letters(c.full_name))}</span>
-        <div style="flex:1;min-width:0">
-          <div class="nm">${esc(c.full_name)}</div>
-          <div class="lm">${c.role_label==='chat_guest'?'مهمان چت · ':''}${esc(c.last || 'بدون پیام')}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+      <button type="button" class="chat-item ${active==c.id?'active':''}" aria-current="${active==c.id?'true':'false'}" data-id="${Number(c.id)}" data-name="${escAttr(c.full_name)}" data-sub="${escAttr(c.role_label==='chat_guest'?'مهمان چت':(c.field||''))}">
+        <span class="u-ava" aria-hidden="true">${esc(c.avatar || letters(c.full_name))}</span>
+        <span class="chat-item-copy">
+          <span class="nm">${esc(c.full_name)}</span>
+          <span class="lm">${c.role_label==='chat_guest'?'مهمان چت · ':''}${esc(c.last || 'بدون پیام')}</span>
+        </span>
+        <span class="chat-item-meta">
           ${c.last_ago?`<span class="meta-time">${esc(c.last_ago)}</span>`:''}
-          ${c.unread>0?`<span class="badge-count">${fa(c.unread)}</span>`:''}
-        </div>
-      </div>`).join('');
+          ${c.unread>0?`<span class="badge-count" aria-label="${fa(c.unread)} پیام خوانده‌نشده">${fa(c.unread)}</span>`:''}
+        </span>
+      </button>`).join('');
   }
 
   async function loadContacts() {
+    if (contactRequestBusy) return;
+    contactRequestBusy = true;
     try {
       const d = await api(window.API_MSG + '?action=contacts');
       contacts = d.items || [];
       renderContacts();
-      if (window.INIT_WITH && !active) openChat(window.INIT_WITH);
-      else if (!active && window.MY_ROLE === 'student' && contacts.length > 0) openChat(contacts[0].id);
+      if (window.INIT_WITH && !active) await openChat(window.INIT_WITH);
+      else if (!active && window.MY_ROLE === 'student' && contacts.length > 0) await openChat(contacts[0].id);
       else if (!active && window.matchMedia('(max-width: 900px)').matches) openContactsPanel();
+      else if (!contacts.length) {
+        contactsEl.innerHTML = '<div class="chat-empty-state"><b>هنوز گفتگویی نیست</b><div style="margin-top:5px;font-size:.78rem">وقتی گفتگویی در دسترس باشد، اینجا نمایش داده می‌شود.</div></div>';
+      }
     } catch(e) {
-      contactsEl.innerHTML = '<div class="empty-state" style="padding:30px">خطا در دریافت گفتگوها</div>';
-    }
+      contactsEl.innerHTML = '<div class="chat-empty-state" role="alert"><b>دریافت گفتگوها ناموفق بود</b><div style="margin-top:5px;font-size:.78rem">اتصال را بررسی کنید؛ تلاش دوباره خودکار انجام می‌شود.</div></div>';
+    } finally { contactRequestBusy = false; }
   }
 
   async function openChat(id) {
-    active = parseInt(id);
+    const nextId = parseInt(id,10);
+    if (!Number.isFinite(nextId) || nextId <= 0) return;
+    if (recording) stopRecording(true);
+    if (active && active !== nextId) drafts.set(active,{body:text?.value||'',attachment:currentAttachment?{file:currentAttachment.file,type:currentAttachment.type}:null});
+    active = nextId;
+    const token = ++conversationToken;
+    clearInterval(pollTimer);
+    lastMessageSignature = '';
     renderContacts();
-    const item = contacts.find(c => parseInt(c.id) === active) || {};
+    const item = contacts.find(c => parseInt(c.id,10) === active) || {};
     document.getElementById('chatName').textContent = item.full_name || 'گفتگو';
-    document.getElementById('chatSub').textContent = item.role_label === 'chat_guest' ? 'مهمان چت' : (item.field || 'آنلاین نیست؟ پیام را بفرست، بعداً می‌بیند.');
+    document.getElementById('chatSub').textContent = item.role_label === 'chat_guest' ? 'مهمان چت' : (item.field || 'پیام بفرست؛ به‌محض آنلاین‌شدن پاسخ می‌دهد.');
     document.getElementById('chatAva').textContent = item.avatar || letters(item.full_name || 'م');
+    document.getElementById('chatAva').setAttribute('aria-label',item.full_name || 'مخاطب گفتگو');
     form.style.display = 'flex';
     chatShell?.classList.add('has-active');
     closeContactsPanel();
     clearAttachment();
-    await loadMessages(true);
-    clearInterval(pollTimer);
-    pollTimer = setInterval(()=>loadMessages(false), 2000); // لایو: هر ۲ ثانیه
+    const draft=drafts.get(active);
+    text.value=draft?.body||'';
+    if(draft?.attachment) setAttachment(draft.attachment.file,draft.attachment.type);
+    bodyEl.innerHTML = '<div class="chat-empty-state"><span class="spinner" aria-hidden="true"></span><p>در حال دریافت پیام‌ها…</p></div>';
+    await loadMessages(true,token);
+    if (token !== conversationToken) return;
+    pollTimer = setInterval(()=>{if(!document.hidden) loadMessages(false,token);},3000);
   }
 
   function fileBubbleHTML(att) {
@@ -134,15 +169,15 @@
     </a>`;
   }
 
-  function mediaHTML(att) {
+  function mediaHTML(att, messageId) {
     if (!att || !att.url) return '';
     const url = escAttr(att.url);
     if (att.type === 'image') {
       return `<a class="bubble-media" href="${url}" target="_blank" rel="noopener"><img class="bubble-img" src="${url}" alt="تصویر ارسالی" loading="lazy"></a>`;
     }
     if (att.type === 'audio') {
-      const uid = 'voice_' + Math.random().toString(36).slice(2,8);
-      return `<div class="bubble-voice" data-voice-id="${uid}">
+      const uid = 'voice_' + Number(messageId || 0);
+      return `<div class="bubble-voice" data-voice-id="${uid}" data-message-id="${Number(messageId || 0)}">
         <button class="voice-play-btn" type="button" data-voice-toggle="${uid}" aria-label="پخش ویس">
           <svg class="v-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
           <svg class="v-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>
@@ -159,46 +194,53 @@
     return '';
   }
 
-  let lastMsgId = 0;
-  let lastMsgCount = 0;
-
-  async function loadMessages(scroll) {
-    if (!active) return;
+  const messageRequests = new Set();
+  async function loadMessages(scroll = false, token = conversationToken) {
+    const conversationId = active;
+    if (!conversationId || token !== conversationToken || messageRequests.has(token)) return;
+    messageRequests.add(token);
     try {
-      const d = await api(`${window.API_MSG}?action=list&with=${active}`);
+      const d = await api(`${window.API_MSG}?action=list&with=${conversationId}`);
+      if (token !== conversationToken || conversationId !== active) return;
       const items = d.items || [];
-      const atBottom = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 80;
+      const atBottom = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 90;
+      const signature = JSON.stringify(items.map(m=>[m.id,m.mine,m.read,m.body,m.attachment?.url,m.attachment?.type]));
+      const previous = lastMessageSignature ? JSON.parse(lastMessageSignature) : [];
+      const previousLastId = previous.length ? Number(previous.at(-1)[0]) : 0;
+      const newLastId = items.length ? Number(items.at(-1).id) : 0;
+      if (!scroll && signature === lastMessageSignature) return;
+      lastMessageSignature = signature;
 
-      // تشخیص تغییر واقعی — جلوگیری از re-render بی‌مورد (لایو بدون چشمک)
-      const newLastId = items.length ? parseInt(items[items.length-1].id) : 0;
-      const newCount = items.length;
-      const prevLastId = lastMsgId;
-      if (!scroll && newLastId === lastMsgId && newCount === lastMsgCount) return; // بدون تغییر → هیچ‌کاری نکن
-      lastMsgId = newLastId;
-      lastMsgCount = newCount;
-
+      const playing = [...bodyEl.querySelectorAll('[data-voice-audio]')].find(audio=>!audio.paused);
+      const playingMessageId = playing ? playing.closest('.bubble-voice')?.dataset.messageId : null;
+      const playingTime = playingMessageId ? playing.currentTime : 0;
       if (!items.length) {
-        bodyEl.innerHTML = '<div class="empty-state chat-empty"><div class="es-ico">💬</div><p>هنوز پیامی رد و بدل نشده</p><p class="muted" style="font-size:.82rem">اولین پیام را تو بفرست 🌿</p></div>';
-        return;
-      }
-      let lastDate = '';
-      bodyEl.innerHTML = items.map(m => {
-        const sep = m.date !== lastDate ? `<div class="chat-day-sep">${esc(m.date)}</div>` : '';
-        lastDate = m.date;
-        const body = m.body ? `<div class="msg-text">${esc(m.body).replace(/\n/g,'<br>')}</div>` : '';
-        const receipt = m.mine ? `<span class="msg-receipt ${m.read ? 'seen' : 'sent'}" title="${m.read ? 'دیده شده' : 'ارسال شده، هنوز دیده نشده'}">${m.read ? '✓✓' : '✓'}</span>` : '';
-        return `${sep}<div class="bubble ${m.mine?'me':'them'}" data-id="${m.id}">${mediaHTML(m.attachment)}${body}<span class="time">${m.time} ${receipt}</span></div>`;
-      }).join('');
-      if (scroll || atBottom) bodyEl.scrollTop = bodyEl.scrollHeight;
-
-      // اگه پیام جدید از طرف مقابل اومد → صدای نوتیف
-      if (!scroll && items.length > 0) {
-        const lastMsg = items[items.length-1];
-        if (!lastMsg.mine && newLastId > prevLastId) {
-          playMsgSound();
+        bodyEl.innerHTML = '<div class="empty-state chat-empty"><div class="es-ico">💬</div><p>هنوز پیامی رد و بدل نشده</p><p class="muted" style="font-size:.82rem">اولین پیام را بفرست 🌿</p></div>';
+      } else {
+        let lastDate = '';
+        bodyEl.innerHTML = items.map(m => {
+          const sep = m.date !== lastDate ? `<div class="chat-day-sep">${esc(m.date)}</div>` : '';
+          lastDate = m.date;
+          const body = m.body ? `<div class="msg-text">${esc(m.body).replace(/\n/g,'<br>')}</div>` : '';
+          const receipt = m.mine ? `<span class="msg-receipt ${m.read ? 'seen' : 'sent'}" title="${m.read ? 'دیده شده' : 'ارسال شده، هنوز دیده نشده'}" aria-label="${m.read ? 'دیده شده' : 'ارسال شده'}">${m.read ? '✓✓' : '✓'}</span>` : '';
+          return `${sep}<div class="bubble ${m.mine?'me':'them'}" data-id="${Number(m.id)}">${mediaHTML(m.attachment,m.id)}${body}<span class="time">${esc(m.time)} ${receipt}</span></div>`;
+        }).join('');
+        if (playingMessageId) {
+          const restoredAudio=bodyEl.querySelector(`[data-message-id="${Number(playingMessageId)}"] [data-voice-audio]`);
+          if(restoredAudio){
+            const resume=()=>{restoredAudio.currentTime=playingTime;restoredAudio.play().catch(()=>{});};
+            if(restoredAudio.readyState>=1) resume(); else restoredAudio.addEventListener('loadedmetadata',resume,{once:true});
+          }
         }
       }
-    } catch(e) { /* keep current view */ }
+      if (scroll || atBottom) bodyEl.scrollTop = bodyEl.scrollHeight;
+      if (!scroll && items.length && newLastId > previousLastId && !items.at(-1).mine) playMsgSound();
+      renderContacts();
+    } catch(e) {
+      if (token === conversationToken && !bodyEl.querySelector('.bubble')) {
+        bodyEl.innerHTML='<div class="chat-empty-state" role="alert">اتصال برقرار نشد. پیام‌ها با تلاش بعدی دوباره دریافت می‌شوند.</div>';
+      }
+    } finally { messageRequests.delete(token); }
   }
 
   // صدای ملایم پیام جدید
@@ -328,9 +370,11 @@
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       toast('مرورگر شما ضبط ویس را پشتیبانی نمی‌کند','error'); return;
     }
+    const recordingFor=active;
     try {
       clearAttachment();
       recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
+      if (!recordingFor || active !== recordingFor) { recStream.getTracks().forEach(t=>t.stop()); recStream=null; return; }
       recChunks = [];
       cancelRecord = false;
       recorder = new MediaRecorder(recStream, supportedRecorderOptions());
@@ -371,7 +415,11 @@
   voiceStop?.addEventListener('click', () => stopRecording(false));
   voiceCancel?.addEventListener('click', () => stopRecording(true));
 
-  contactsToggle?.addEventListener('click', openContactsPanel);
+  contactsToggle?.addEventListener('click', () => {
+    if (contactsEl.closest('.chat-list')?.classList.contains('open')) closeContactsPanel();
+    else openContactsPanel();
+  });
+  mobileScrim?.addEventListener('click',closeContactsPanel);
   document.addEventListener('click', (e) => {
     const list = contactsEl.closest('.chat-list');
     if (!list?.classList.contains('open')) return;
@@ -405,6 +453,9 @@
     else if (validateFile(file)) setAttachment(file, 'file');
   });
 
+  text?.addEventListener('input',()=>{
+    if(active) drafts.set(active,{body:text.value,attachment:currentAttachment?{file:currentAttachment.file,type:currentAttachment.type}:null});
+  });
   text?.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -418,14 +469,17 @@
     if (recording) { toast('اول ضبط ویس را تمام کن','info'); return; }
     const body = text.value.trim();
     if (!body && !currentAttachment) return;
+    const recipient = active;
+    const attachment = currentAttachment;
+    const token = conversationToken;
 
     const fd = new FormData();
     fd.append('action','send');
-    fd.append('with',active);
+    fd.append('with',recipient);
     fd.append('body',body);
-    if (currentAttachment) {
-      const field = currentAttachment.type === 'image' ? 'image' : (currentAttachment.type === 'audio' ? 'audio' : 'file');
-      fd.append(field, currentAttachment.file);
+    if (attachment) {
+      const field = attachment.type === 'image' ? 'image' : (attachment.type === 'audio' ? 'audio' : 'file');
+      fd.append(field, attachment.file);
     }
 
     sendBtn.disabled = true;
@@ -434,9 +488,13 @@
     setState('در حال ارسال…');
     try {
       await api(window.API_MSG, { method:'POST', body: fd });
-      text.value = '';
-      clearAttachment();
-      await loadMessages(true);
+      drafts.delete(recipient);
+      if (active === recipient && token === conversationToken) {
+        if (text.value.trim() === body) text.value = '';
+        if (attachment && currentAttachment === attachment) clearAttachment();
+        if (text.value || currentAttachment) drafts.set(recipient,{body:text.value,attachment:currentAttachment?{file:currentAttachment.file,type:currentAttachment.type}:null});
+        await loadMessages(true,token);
+      }
       loadContacts();
     } catch(err) {
       toast(err.error || 'خطا در ارسال پیام','error');
@@ -450,7 +508,12 @@
   });
 
   loadContacts();
-  setInterval(loadContacts, 2000); // لیست مخاطبین هم هر ۲ ثانیه آپدیت
+  contactPollTimer=setInterval(()=>{if(!document.hidden) loadContacts();},12000);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) return;
+    loadContacts();
+    if(active) loadMessages(false,conversationToken);
+  });
 
   // ======== Custom Voice Player ========
   function drawVoiceWave(canvas, progress = 0) {
@@ -503,16 +566,22 @@
           if (otherBtn) {
             otherBtn.querySelector('.v-play').style.display = '';
             otherBtn.querySelector('.v-pause').style.display = 'none';
+            otherBtn.setAttribute('aria-label','پخش ویس');
           }
         }
       });
-      audio.play();
+      audio.play().catch(()=>{
+        playIcon.style.display=''; pauseIcon.style.display='none';
+        toast('پخش این ویس ممکن نشد؛ فایل را دوباره امتحان کن.','error',2200);
+      });
       playIcon.style.display = 'none';
       pauseIcon.style.display = '';
+      btn.setAttribute('aria-label','توقف پخش ویس');
     } else {
       audio.pause();
       playIcon.style.display = '';
       pauseIcon.style.display = 'none';
+      btn.setAttribute('aria-label','ادامه پخش ویس');
     }
 
     // Update duration display on load
@@ -538,6 +607,7 @@
     audio.onended = () => {
       playIcon.style.display = '';
       pauseIcon.style.display = 'none';
+      btn.setAttribute('aria-label','پخش دوباره ویس');
       if (barEl) barEl.style.width = '0%';
       if (canvas) drawVoiceWave(canvas, 0);
       if (durEl && audio.duration && isFinite(audio.duration)) {
