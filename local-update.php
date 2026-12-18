@@ -130,7 +130,7 @@ function updater_apply_self_update(array $release, array &$state): array
         if (!is_array($blob) || ($blob['encoding'] ?? '') !== 'base64') throw new RuntimeException('پاسخ updater از GitHub معتبر نیست.');
         $content = base64_decode((string)preg_replace('/\\s+/', '', (string)($blob['content'] ?? '')), true);
         $expectedSha = strtolower((string)($blob['sha'] ?? ''));
-    } elseif (updater_is_rate_limited($response)) {
+    } elseif (updater_is_rate_limited($response) || in_array((int)$response['status'], [403, 429], true)) {
         // Keep the explicit self-update action usable when REST quota is exhausted.
         $archivePath = tempnam(sys_get_temp_dir(), 'madaar-updater-');
         if ($archivePath === false) throw new RuntimeException('فایل موقت بستهٔ updater ساخته نشد.');
@@ -405,10 +405,18 @@ function updater_http_retry(string $url, ?string $saveTo = null, ?int $maxBytes 
 
 function updater_is_rate_limited(array $response): bool
 {
-    if ((int)($response['status'] ?? 0) !== 403) return false;
+    $status = (int)($response['status'] ?? 0);
+    if ($status === 429) return true;
+    if ($status !== 403) return false;
+
     $body = (string)($response['body'] ?? '');
-    return stripos($body, 'rate limit') !== false
-        || stripos($body, 'abuse detection') !== false;
+    $error = (string)($response['error'] ?? '');
+    $payload = json_decode($body, true);
+    $message = is_array($payload) ? (string)($payload['message'] ?? '') : '';
+    $details = strtolower($body . ' ' . $error . ' ' . $message);
+    return str_contains($details, 'rate limit')
+        || str_contains($details, 'abuse detection')
+        || str_contains($details, 'secondary rate limit');
 }
 
 function updater_latest_commit_from_atom(): string
@@ -462,35 +470,50 @@ function updater_read_pinned_file(string $path, string $ref, int $maxBytes): str
 function updater_fetch_release(string $baseSha = '', bool $withContent = false): array
 {
     if ($withContent) updater_progress_set(['phase'=>'metadata','percent'=>4,'message'=>'در حال دریافت شناسهٔ دقیق نسخه از GitHub','downloaded_bytes'=>0,'files_done'=>0,'files_total'=>0], true);
-    $ref = rawurlencode(updater_branch());
-    $meta = updater_http_retry('https://api.github.com/repos/' . UPDATER_REPO . '/commits/' . $ref);
     $forceFull = false;
-    if ($meta['status'] !== 200 || $meta['error'] !== '') {
-        if (!updater_is_rate_limited($meta)) {
-            $details = (string)($meta['error'] ?: ((json_decode($meta['body'], true)['message'] ?? '') ?: ''));
-            throw new RuntimeException('دریافت اطلاعات نسخه از GitHub ناموفق بود (HTTP ' . $meta['status'] . ')' . ($details !== '' ? ': ' . $details : '.'));
-        }
-        // REST quota is shared by all installs behind one hosting IP; Atom is not quota-limited.
+    $atomError = '';
+    try {
+        // Prefer GitHub's public Atom feed: unlike the REST API, it does not
+        // consume the small unauthenticated quota shared by every install IP.
         $sha = updater_latest_commit_from_atom();
-        $forceFull = true;
-    } else {
-        $commit = json_decode($meta['body'], true);
-        $sha = strtolower((string)($commit['sha'] ?? ''));
+    } catch (Throwable $feedError) {
+        $atomError = $feedError->getMessage();
+        // Keep a REST fallback for hosts that block GitHub's Atom feed.
+        $ref = rawurlencode(updater_branch());
+        $meta = updater_http_retry('https://api.github.com/repos/' . UPDATER_REPO . '/commits/' . $ref);
+        if ($meta['status'] === 200 && $meta['error'] === '') {
+            $commit = json_decode($meta['body'], true);
+            $sha = strtolower((string)($commit['sha'] ?? ''));
+        } else {
+            $details = (string)($meta['error'] ?: ((json_decode($meta['body'], true)['message'] ?? '') ?: ''));
+            $reason = 'دریافت شناسهٔ نسخه از GitHub ناموفق بود (HTTP ' . $meta['status'] . ')' . ($details !== '' ? ': ' . $details : '.');
+            if (updater_is_rate_limited($meta) || in_array((int)$meta['status'], [403, 429], true)) {
+                $reason = 'سهمیهٔ REST گیت‌هاب تمام شده و Atom هم در دسترس نیست؛ ' . $reason;
+            }
+            throw new RuntimeException($reason . ' خطای Atom: ' . $atomError);
+        }
     }
     if (!preg_match('/^[a-f0-9]{40}$/', $sha)) throw new RuntimeException('پاسخ نسخهٔ GitHub معتبر نیست.');
 
     if ($withContent) updater_progress_set(['phase'=>'metadata','percent'=>10,'message'=>'نسخهٔ مقصد پیدا شد؛ در حال بررسی VERSION','target_commit'=>$sha], true);
-    $versionResponse = updater_http_retry('https://api.github.com/repos/' . UPDATER_REPO . '/contents/VERSION?ref=' . $sha);
-    if ($versionResponse['status'] === 200 && $versionResponse['error'] === '') {
-        $versionData = json_decode($versionResponse['body'], true);
-        $encodedVersion = is_array($versionData) ? (string)($versionData['content'] ?? '') : '';
-        $version = trim((string)base64_decode(preg_replace('/\\s+/', '', $encodedVersion), true));
-    } elseif (updater_is_rate_limited($versionResponse)) {
+    try {
+        // VERSION is immutable at this SHA and can be read without REST quota.
         $version = trim(updater_read_pinned_file('VERSION', $sha, 1024));
-        $forceFull = true;
-    } else {
-        $details = (string)($versionResponse['error'] ?: ((json_decode($versionResponse['body'], true)['message'] ?? '') ?: ''));
-        throw new RuntimeException('خواندن نسخه از GitHub ناموفق بود (HTTP ' . $versionResponse['status'] . ')' . ($details !== '' ? ': ' . $details : '.'));
+    } catch (Throwable $rawError) {
+        // Retain compatibility with hosts that only allow api.github.com.
+        $versionResponse = updater_http_retry('https://api.github.com/repos/' . UPDATER_REPO . '/contents/VERSION?ref=' . $sha);
+        if ($versionResponse['status'] === 200 && $versionResponse['error'] === '') {
+            $versionData = json_decode($versionResponse['body'], true);
+            $encodedVersion = is_array($versionData) ? (string)($versionData['content'] ?? '') : '';
+            $version = trim((string)base64_decode(preg_replace('/\\s+/', '', $encodedVersion), true));
+        } else {
+            $details = (string)($versionResponse['error'] ?: ((json_decode($versionResponse['body'], true)['message'] ?? '') ?: ''));
+            $reason = 'خواندن نسخه از GitHub ناموفق بود (HTTP ' . $versionResponse['status'] . ')' . ($details !== '' ? ': ' . $details : '.');
+            if (updater_is_rate_limited($versionResponse) || in_array((int)$versionResponse['status'], [403, 429], true)) {
+                $reason = 'فایل VERSION از مسیر مستقیم خوانده نشد و سهمیهٔ REST هم در دسترس نیست؛ ' . $reason;
+            }
+            throw new RuntimeException($reason . ' خطای مسیر مستقیم: ' . $rawError->getMessage());
+        }
     }
     if (!preg_match('/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/', $version)) {
         throw new RuntimeException('فایل VERSION در GitHub وجود ندارد یا قالب آن معتبر نیست.');
@@ -519,11 +542,11 @@ function updater_fetch_release(string $baseSha = '', bool $withContent = false):
                 && count($changeList) <= UPDATER_MAX_INCREMENTAL_FILES) {
                 $mode = 'incremental';
             }
-        } elseif (!in_array($compare['status'], [404, 422], true) && !updater_is_rate_limited($compare)) {
+        } elseif (!in_array((int)$compare['status'], [403, 404, 422, 429], true) && !updater_is_rate_limited($compare)) {
             $details = (string)($compare['error'] ?: ((json_decode($compare['body'], true)['message'] ?? '') ?: ''));
             throw new RuntimeException('مقایسهٔ نسخه‌ها در GitHub ناموفق بود (HTTP ' . $compare['status'] . ')' . ($details !== '' ? ': ' . $details : '.'));
         }
-        // تاریخچهٔ مبنا در دسترس نیست/شاخه بازنویسی شده/فهرست بسیار بزرگ است:
+        // تاریخچهٔ مبنا در دسترس نیست/شاخه بازنویسی شده/سهمیهٔ REST تمام شده:
         // یک بستهٔ کامل و پین‌شده جایگزین می‌شود تا هیچ تغییر جا نماند.
     }
 
