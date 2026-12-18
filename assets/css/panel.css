@@ -534,21 +534,6 @@
   .app-shell.sidebar-collapsed .side-foot .side-user .ava{width:35px;height:35px}
 }
 
-/* Same-origin page navigation: short compositor-friendly transition, no JS delay. */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:madar-page-out 110ms ease-out both}
-::view-transition-new(root){animation:madar-page-in 190ms cubic-bezier(.2,.72,.25,1) both}
-@keyframes madar-page-out{to{opacity:.82;transform:translateY(-3px) scale(.998)}}
-@keyframes madar-page-in{from{opacity:0;transform:translateY(7px) scale(.996)}to{opacity:1;transform:translateY(0) scale(1)}}
-@supports not (view-transition-name:root){
-  .content{animation:madar-content-in 190ms cubic-bezier(.2,.72,.25,1) both}
-  @keyframes madar-content-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-}
-@media(prefers-reduced-motion:reduce){
-  ::view-transition-old(root),::view-transition-new(root){animation-duration:.01ms!important}
-  .content{animation:none!important}
-}
-
 /* Refined navigation: single-line labels, one quiet scroll surface, and a softer page hand-off. */
 .sidebar{
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
@@ -591,20 +576,31 @@
   }
 }
 
-/* Cross-document View Transitions animate only the page body; the frame stays still. */
-.content{view-transition-name:madar-page-content}
+/* Polished multi-page navigation: preserve the panel frame; animate only the incoming view. */
 @view-transition{navigation:auto}
+.sidebar{view-transition-name:madar-panel-sidebar}
+.topbar{view-transition-name:madar-panel-topbar}
+.content{view-transition-name:madar-page-content}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
-::view-transition-group(madar-page-content){animation-duration:150ms}
-::view-transition-old(madar-page-content){animation:madar-content-out 110ms ease-out both}
-::view-transition-new(madar-page-content){animation:madar-content-in 150ms cubic-bezier(.2,.72,.25,1) both}
-@keyframes madar-content-out{to{opacity:.94;transform:translateY(-2px)}}
-@keyframes madar-content-in{from{opacity:.9;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-@supports not (view-transition-name:madar-page-content){
-  .content{animation:madar-content-in 150ms cubic-bezier(.2,.72,.25,1) both}
-}
+::view-transition-old(madar-panel-sidebar),::view-transition-old(madar-panel-topbar){animation:madar-shell-out 115ms ease-out both}
+::view-transition-new(madar-panel-sidebar),::view-transition-new(madar-panel-topbar){animation:madar-shell-in 145ms ease-out both}
+::view-transition-group(madar-page-content){animation-duration:190ms;animation-timing-function:cubic-bezier(.2,.72,.25,1)}
+::view-transition-old(madar-page-content){animation:madar-content-exit 115ms ease-out both}
+::view-transition-new(madar-page-content){animation:madar-content-enter 190ms cubic-bezier(.2,.72,.25,1) both}
+@keyframes madar-content-exit{to{opacity:.72;transform:translateY(-4px)}}
+@keyframes madar-content-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes madar-shell-out{to{opacity:.86}}
+@keyframes madar-shell-in{from{opacity:.86}to{opacity:1}}
+
+/* A tiny, honest-as-indeterminate signal covers server wait before the new page arrives. */
+.page-navigation-progress{position:fixed;z-index:2000;inset:env(safe-area-inset-top,0px) 0 auto;height:3px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .16s ease}
+.page-navigation-progress.is-active{opacity:1}
+.page-navigation-progress.is-complete{opacity:0;transition-delay:.12s}
+.page-navigation-progress>span{display:block;width:100%;height:100%;transform:scaleX(var(--nav-progress,0));transform-origin:right center;background:linear-gradient(90deg,#7c9d7e 0%,#cbb080 55%,#f3d69d 100%);box-shadow:0 0 12px rgba(203,176,128,.42);transition:transform .24s cubic-bezier(.2,.72,.25,1)}
+.page-navigation-progress.is-complete>span{transform:scaleX(1);transition-duration:.12s}
+.page-navigation-progress.is-complete{opacity:0;transition-delay:.12s}
 @media(prefers-reduced-motion:reduce){
-  .content{animation:none!important}
-  ::view-transition-old(root),::view-transition-new(root),
-  ::view-transition-old(madar-page-content),::view-transition-new(madar-page-content){animation-duration:.01ms!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-delay:0ms!important}
+  .page-navigation-progress,.page-navigation-progress>span{transition:none!important}
+  .page-navigation-progress>span{transform:scaleX(.32)!important}
 }

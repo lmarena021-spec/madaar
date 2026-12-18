@@ -26,6 +26,62 @@
   ov?.addEventListener('click', close);
   sb?.querySelectorAll('.side-link').forEach(link => link.addEventListener('click', () => { if (!isDesktop()) close(); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  // Lightweight navigation feedback while the next server-rendered panel page is loading.
+  const navProgress = document.getElementById('page-navigation-progress');
+  if (navProgress) {
+    let progress = 0;
+    let progressTimer = 0;
+    let safetyTimer = 0;
+    let finishTimer = 0;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clearProgress = () => {
+      if (!navProgress.classList.contains('is-active')) return;
+      window.clearInterval(progressTimer);
+      window.clearTimeout(safetyTimer);
+      window.clearTimeout(finishTimer);
+      progressTimer = safetyTimer = 0;
+      navProgress.classList.add('is-complete');
+      navProgress.style.setProperty('--nav-progress', '1');
+      finishTimer = window.setTimeout(() => {
+        navProgress.classList.remove('is-active', 'is-complete');
+        navProgress.style.removeProperty('--nav-progress');
+        navProgress.setAttribute('aria-hidden', 'true');
+        progress = 0;
+        finishTimer = 0;
+      }, 220);
+    };
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const clickTarget = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const link = clickTarget?.closest('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') || link.relList.contains('external')) return;
+      let target;
+      try { target = new URL(link.href, location.href); } catch (_) { return; }
+      if (target.origin !== location.origin || target.href === location.href) return;
+      if (target.pathname === location.pathname && target.search === location.search && target.hash) return;
+      if (!navProgress.classList.contains('is-active') || navProgress.classList.contains('is-complete')) {
+        window.clearTimeout(finishTimer);
+        progress = prefersReducedMotion ? .32 : .08;
+        navProgress.setAttribute('aria-hidden', 'false');
+        navProgress.classList.remove('is-complete');
+        navProgress.classList.add('is-active');
+        navProgress.style.setProperty('--nav-progress', String(progress));
+        window.clearInterval(progressTimer);
+        if (!prefersReducedMotion) {
+          progressTimer = window.setInterval(() => {
+            progress += Math.max(.012, (0.9 - progress) * .12);
+            progress = Math.min(progress, .9);
+            navProgress.style.setProperty('--nav-progress', String(progress));
+            if (progress >= .9) { window.clearInterval(progressTimer); progressTimer = 0; }
+          }, 180);
+        }
+      }
+      window.clearTimeout(safetyTimer);
+      safetyTimer = window.setTimeout(clearProgress, 15000);
+    });
+    window.addEventListener('pageshow', clearProgress);
+  }
   window.addEventListener('resize', () => {
     close();
     if (isDesktop()) {

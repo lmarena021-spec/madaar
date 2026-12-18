@@ -72,6 +72,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
     // ذخیره برای ساخت نوار پایین موبایل در panel_end
     $GLOBALS['_panel_ctx'] = ['items'=>$items, 'active'=>$active, 'role'=>$role, 'msg'=>$msgCount];
     ?>
+<div class="page-navigation-progress" id="page-navigation-progress" role="progressbar" aria-label="در حال باز کردن صفحه" aria-valuemin="0" aria-valuemax="100" aria-hidden="true"><span></span></div>
 <div class="app-shell">
   <div class="sidebar-overlay" data-side-close></div>
   <aside class="sidebar" aria-label="ناوبری اصلی" id="sidebar">
