@@ -562,7 +562,7 @@ function builder_task_pill(array $t): string {
     $metaStr = implode(' · ', $meta);
     $src = trim((string)($t['source'] ?? ''));
     $type = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
-    return '<div class="task-pill type-'.e($t['task_type']).' '.$done.'" draggable="true" tabindex="0" role="group" aria-label="تسک: '.e($t['title']).' · '.e($type).'" data-id="'.(int)$t['id'].'" title="'.e($t['title']).'"'
+    return '<div class="task-pill type-'.e($t['task_type']).' '.$done.'" draggable="true" data-id="'.(int)$t['id'].'" title="'.e($t['title']).'"'
         .' data-json="'.e(json_encode([
             'id'=>(int)$t['id'],'title'=>$t['title'],'description'=>$t['description'],'source'=>$src,'task_type'=>$t['task_type'],
             'day_index'=>(int)$t['day_index'],'unit_index'=>(int)$t['unit_index'],'sort_order'=>(int)($t['sort_order'] ?? 0),

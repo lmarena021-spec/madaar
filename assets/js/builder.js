@@ -35,9 +35,8 @@
   const chapQuick = document.getElementById('chapQuick');
 
   const CLIP_KEY = 'madar_planner_task_clipboard_v1';
-  let copiedTask = null;     // clipboard داخلی برنامه برای Ctrl/Cmd+C و Ctrl/Cmd+V
+  let copiedTask = null;     // payload currently on the clipboard
   let stickyPaste = false;   // true => keep pasting until stopped
-  let activeCell = null;
   let draggedId = null;
   let titleTouched = false;
   let targetTouched = false;
@@ -147,7 +146,7 @@
       status_updated_at:t.status_updated_at??null, advisor_feedback:t.advisor_feedback??null,
       feedback_at:t.feedback_at??null
     };
-    return `<div class="task-pill type-${esc(t.task_type)}" draggable="true" tabindex="0" role="group" aria-label="تسک: ${esc(t.title)} · ${esc(typeLabel)}" data-id="${t.id}" title="${esc(t.title)}" data-json='${dataAttr(data)}'>
+    return `<div class="task-pill type-${esc(t.task_type)}" draggable="true" data-id="${t.id}" title="${esc(t.title)}" data-json='${dataAttr(data)}'>
       <div class="tp-actions">
         <button class="tp-copy" data-copy title="کپی این تسک">${copyIco}</button>
         <button class="tp-del" data-del title="حذف">${closeIco}</button>
@@ -166,33 +165,6 @@
     try { return { ...JSON.parse(pill.dataset.json), plan_id:Number(planId) }; }
     catch (_) { return null; }
   }
-  function updateCellAccessibility(cell) {
-    if (!cell) return;
-    const dayCell = grid.querySelector(`.day-cell[data-day="${cell.dataset.day}"]`);
-    const dayName = dayCell?.childNodes?.[0]?.textContent?.trim() || 'روز';
-    const unitHead = grid.querySelectorAll('thead th')[Number(cell.dataset.unit)];
-    const unitName = unitHead?.querySelector('.unit-name')?.textContent?.trim() || 'واحد';
-    const count = cell.querySelectorAll('.task-pill').length;
-    cell.setAttribute('aria-label', `${dayName}، ${unitName}، ${count ? faNumLocal(count) + ' تسک' : 'خالی'}`);
-    cell.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight Enter Delete Control+C Control+V Meta+C Meta+V');
-  }
-  function setActiveCell(cell, focus = false) {
-    if (!cell || !cell.isConnected) return;
-    activeCell = cell;
-    grid.querySelectorAll('.cell').forEach(c=>{
-      const active = c === cell;
-      c.tabIndex = active ? 0 : -1;
-      c.classList.toggle('pb-cell-active', active);
-      c.classList.toggle('pb-paste-target', active && Boolean(copiedTask));
-      updateCellAccessibility(c);
-    });
-    if (focus) {
-      try { cell.focus({preventScroll:true}); } catch (_) { cell.focus(); }
-    }
-  }
-  const firstFocusableCell = [...grid.querySelectorAll('.cell')].find(c=>c.getClientRects().length) || grid.querySelector('.cell');
-  if (firstFocusableCell) setActiveCell(firstFocusableCell);
-
   function pushUndo(action) {
     undoHistory.push(action);
     if (undoHistory.length > 50) undoHistory.shift();
@@ -215,7 +187,6 @@
     document.body.classList.remove('copy-mode');
     if (copyHint) copyHint.style.display = 'none';
     document.querySelectorAll('.task-pill.copy-source').forEach(p=>p.classList.remove('copy-source'));
-    grid.querySelectorAll('.cell.pb-paste-target').forEach(c=>c.classList.remove('pb-paste-target'));
   }
   function setCopyMode(pill) {
     copiedTask = JSON.parse(pill.dataset.json);
@@ -223,16 +194,12 @@
     stickyPaste = (CFG.pasteMode === 'sticky');
     document.body.classList.add('copy-mode');
     if (copyHint) copyHint.style.display = 'inline-flex';
+    if (copyHintText) copyHintText.textContent = stickyPaste
+      ? 'حالت چسبان: روی هر خانه بزنید تا پیست شود (Esc = پایان)'
+      : 'برای پیست، خانه مقصد را بزنید';
     document.querySelectorAll('.task-pill.copy-source').forEach(p=>p.classList.remove('copy-source'));
     pill.classList.add('copy-source');
-    const sourceCell = pill.closest('.cell');
-    const suggested = sourceCell ? findNextEmptyCell(sourceCell.dataset.day, sourceCell.dataset.unit) : null;
-    if (suggested) setActiveCell(suggested, true);
-    else if (sourceCell) setActiveCell(sourceCell, true);
-    if (copyHintText) copyHintText.textContent = stickyPaste
-      ? 'کپی آماده است؛ خانه را انتخاب کن و Ctrl/Cmd+V بزن · Esc پایان'
-      : 'خانهٔ مقصد روشن است؛ Ctrl/Cmd+V یا کلیک · Esc لغو';
-    toast(stickyPaste ? 'کپی شد؛ خانهٔ پیشنهادی روشن است، برای چند مقصد Ctrl/Cmd+V بزن' : 'کپی شد؛ خانهٔ مقصد روشن است، Ctrl/Cmd+V بزن', 'info', 2400);
+    toast(stickyPaste ? 'کپی شد؛ چند خانه پشت‌سرهم پیست کنید' : 'کپی شد؛ خانه مقصد را بزنید', 'info', 2400);
   }
 
   // نگه‌داری کلیپ‌بورد تسک بین هفته‌ها؛ می‌توان یک تسک را در هفته بعد پیست کرد.
@@ -243,9 +210,7 @@
       stickyPaste = (CFG.pasteMode === 'sticky');
       document.body.classList.add('copy-mode');
       if (copyHint) copyHint.style.display = 'inline-flex';
-      if (copyHintText) copyHintText.textContent = 'کپی قبلی آماده است؛ خانهٔ مقصد را انتخاب کن و Ctrl/Cmd+V بزن · Esc لغو';
-      const suggested = findNextEmptyCell(copiedTask.day_index, copiedTask.unit_index);
-      if (suggested) setActiveCell(suggested);
+      if (copyHintText) copyHintText.textContent = 'تسک کپی‌شده آماده پیست است؛ خانه مقصد را بزنید (Esc = لغو)';
     }
   } catch(_) {}
 
@@ -588,20 +553,9 @@
     titleInput.focus();
   }
 
-  async function createInCell(data, cell, learn=false, options={}) {
-    if (!cell) throw new Error('خانهٔ مقصد پیدا نشد');
-    const isSpecial = Number(cell.dataset.unit) === 8;
-    const occupants = cell.querySelectorAll('.task-pill');
-    if (isSpecial && occupants.length >= 3) {
-      toast('واحد ویژهٔ این روز پر است؛ یک خانهٔ دیگر انتخاب کن','error',2200);
-      return null;
-    }
-    const displacedPill = !isSpecial ? cell.querySelector('.task-pill') : null;
+  async function createInCell(data, cell, learn=false) {
+    const displacedPill = cell && Number(cell.dataset.unit) !== 8 ? cell.querySelector('.task-pill') : null;
     const displaced = displacedPill ? taskSnapshot(displacedPill) : null;
-    if (displaced && options.confirmedReplace !== true) {
-      const title = displacedPill.querySelector('.tp-title')?.textContent?.trim() || 'تسک موجود';
-      if (!confirm(`«${title}» در مقصد هست. با تکرار جایگزین می‌شود و با Ctrl/Cmd+Z برمی‌گردد. ادامه؟`)) return null;
-    }
     const payload = {
       action:'create', plan_id:planId,
       title:data.title || '', description:data.description || '', source:data.source || '', task_type:data.task_type || 'study',
@@ -620,27 +574,12 @@
   }
 
   async function pasteInto(cell) {
-    if (!copiedTask || !cell) return;
-    const sameSourceCell = String(copiedTask.day_index) === String(cell.dataset.day)
-      && String(copiedTask.unit_index) === String(cell.dataset.unit);
-    if (sameSourceCell && String(cell.dataset.unit) !== '8') {
-      toast('این همان خانهٔ مبدأ است؛ با کلیدهای جهت یک مقصد دیگر انتخاب کن.','info',2200);
-      return;
-    }
-    if (String(cell.dataset.unit) !== '8') {
-      const occupant = cell.querySelector('.task-pill');
-      if (occupant) {
-        const title = occupant.querySelector('.tp-title')?.textContent?.trim() || 'تسک موجود';
-        if (!window.confirm(`«${title}» در مقصد هست. با چسباندن جایگزین می‌شود و با Ctrl/Cmd+Z برمی‌گردد. ادامه؟`)) return;
-      }
-    }
+    if (!copiedTask) return;
     try {
-      const pasted = await createInCell(copiedTask, cell, false, {confirmedReplace:true});
-      if (!pasted) return;
-      setActiveCell(cell, true);
-      toast('تسک چسبانده شد · Ctrl/Cmd+Z برای واگرد','success',1800);
+      await createInCell(copiedTask, cell);
+      toast('تسک پیست شد','success',1200);
       if (!stickyPaste) clearCopyMode();
-    } catch(err){ toast(err.error||'خطا در چسباندن تسک','error'); }
+    } catch(err){ toast(err.error||'خطا در کپی','error'); }
   }
 
   function updateUndoButton() {
@@ -781,79 +720,12 @@
     const del = e.target.closest('[data-del]');
     if (del) { e.stopPropagation(); deleteTask(del.closest('.task-pill')); return; }
     const pill = e.target.closest('.task-pill');
-    if (pill) {
-      e.stopPropagation();
-      const cell = pill.closest('.cell');
-      setActiveCell(cell, true);
-      if (copiedTask) { await pasteInto(cell); return; }
-      openEdit(pill); return;
-    }
+    if (pill) { e.stopPropagation(); if (copiedTask) { /* clicking pill while pasting still pastes into its cell */ }
+      openEdit(pill); return; }
     const cell = e.target.closest('.cell');
     if (!cell) return;
-    setActiveCell(cell, true);
     if (copiedTask) { await pasteInto(cell); return; }
     openNew(cell.dataset.day, cell.dataset.unit);
-  });
-
-  grid.addEventListener('focusin', e=>{
-    const cell = e.target.closest('.cell');
-    if (cell && cell !== activeCell) setActiveCell(cell);
-  });
-
-  grid.addEventListener('keydown', e=>{
-    const cell = e.target.closest('.cell') || activeCell;
-    if (!cell) return;
-    const pill = e.target.closest('.task-pill');
-    const modified = e.ctrlKey || e.metaKey;
-    const keyCode = e.code || '';
-
-    if (modified && !e.altKey && (keyCode === 'KeyC' || e.key.toLowerCase() === 'c')) {
-      const source = pill || (cell.querySelectorAll('.task-pill').length === 1 ? cell.querySelector('.task-pill') : null);
-      if (source) {
-        e.preventDefault();
-        setCopyMode(source);
-      } else if (cell.querySelectorAll('.task-pill').length > 1) {
-        e.preventDefault();
-        toast('این خانه چند تسک دارد؛ با Tab به تسک موردنظر برو و Ctrl/Cmd+C بزن.','info',2600);
-      }
-      return;
-    }
-    if (modified && !e.altKey && (keyCode === 'KeyV' || e.key.toLowerCase() === 'v')) {
-      e.preventDefault();
-      if (!copiedTask) { toast('اول یک تسک را انتخاب و Ctrl/Cmd+C بزن.','info',2200); return; }
-      pasteInto(activeCell || cell);
-      return;
-    }
-
-    if (e.altKey || modified || e.target.closest('button')) return;
-    if (e.key === 'Delete' && (pill || cell.querySelectorAll('.task-pill').length === 1)) {
-      e.preventDefault();
-      deleteTask(pill || cell.querySelector('.task-pill'));
-      return;
-    }
-    const day = Number(cell.dataset.day), unit = Number(cell.dataset.unit);
-    let nextDay = day, nextUnit = unit;
-    const rtl = getComputedStyle(grid).direction === 'rtl';
-    if (e.key === 'ArrowUp') nextDay--;
-    else if (e.key === 'ArrowDown') nextDay++;
-    else if (e.key === 'ArrowLeft') nextUnit += rtl ? 1 : -1;
-    else if (e.key === 'ArrowRight') nextUnit += rtl ? -1 : 1;
-    else if (e.key === 'Home') nextUnit = 1;
-    else if (e.key === 'End') nextUnit = 8;
-    else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (copiedTask) { pasteInto(cell); return; }
-      if (pill) { openEdit(pill); return; }
-      const existing = cell.querySelector('.task-pill');
-      if (existing) openEdit(existing);
-      else openNew(cell.dataset.day, cell.dataset.unit);
-      return;
-    } else return;
-
-    const next = findCell(nextDay, nextUnit);
-    if (!next || !next.getClientRects().length) return;
-    e.preventDefault();
-    setActiveCell(next, true);
   });
 
   /* ---------------- right-click context menu ---------------- */
@@ -932,7 +804,7 @@
     else if (act === 'clear_cell') {
       const pills = [...cell.querySelectorAll('.task-pill')];
       if (!pills.length) return;
-      if (pills.length > 1 && !confirm(`همهٔ ${faNumLocal(pills.length)} تسک این خانه حذف شود؟ با Ctrl/Cmd+Z قابل بازگردانی است.`)) return;
+      if (!confirm('همه‌ی تسک‌های این خانه حذف شود؟')) return;
       const removed = [];
       for (const p of pills) {
         try {
@@ -943,7 +815,7 @@
         } catch(_) {}
       }
       if (removed.length) pushUndo({type:'bulk_delete',tasks:removed});
-      recalc(); toast('خانه خالی شد · Ctrl/Cmd+Z برای بازگردانی','success',2200);
+      recalc(); toast('خانه خالی شد؛ با Ctrl/Cmd+Z قابل بازگشت است','success',1600);
     }
   });
 
@@ -1377,23 +1249,25 @@
 
   document.getElementById('deleteTaskBtn').addEventListener('click', async function(){
     const id = this.dataset.id;
+    if (!confirm('این تسک حذف شود؟')) return;
     try {
       const pill = document.querySelector(`.task-pill[data-id="${id}"]`);
       const snapshot = taskSnapshot(pill);
       await api(window.API_TASKS,{method:'POST',body:{action:'delete',id}});
       if (snapshot) pushUndo({ type:'delete', task:snapshot });
       pill?.remove();
-      closeModal('taskModal'); recalc(); toast('تسک حذف شد · Ctrl/Cmd+Z برای بازگردانی','success',2200);
+      closeModal('taskModal'); recalc(); toast('تسک حذف شد','success',1400);
     } catch(e){ toast(e.error||'خطا','error'); }
   });
   async function deleteTask(pill){
     if(!pill) return;
     const id = pill.dataset.id;
+    if(!confirm('این تسک حذف شود؟')) return;
     try {
       const snapshot = taskSnapshot(pill);
       await api(window.API_TASKS,{method:'POST',body:{action:'delete',id}});
       if (snapshot) pushUndo({ type:'delete', task:snapshot });
-      pill.remove(); recalc(); toast('تسک حذف شد · Ctrl/Cmd+Z برای بازگردانی','success',2200);
+      pill.remove(); recalc(); toast('حذف شد','success',1200);
     } catch(e){ toast(e.error||'خطا','error'); }
   }
 
@@ -1402,14 +1276,13 @@
     b.addEventListener('click', async (e)=>{
       e.stopPropagation();
       const day=b.dataset.clearDay;
-      const count = grid.querySelectorAll(`.cell[data-day="${day}"] .task-pill`).length;
-      if (count && !confirm(`همهٔ ${faNumLocal(count)} تسک این روز حذف شود؟ با Ctrl/Cmd+Z قابل بازگردانی است.`)) return;
+      if(!confirm('همه تسک‌های این روز پاک شود؟')) return;
       try{
         const snapshots = [...grid.querySelectorAll(`.cell[data-day="${day}"] .task-pill`)].map(taskSnapshot).filter(Boolean);
         await api(window.API_TASKS,{method:'POST',body:{action:'clear_day',plan_id:planId,day_index:day}});
         if (snapshots.length) pushUndo({type:'bulk_delete',tasks:snapshots});
         grid.querySelectorAll(`.cell[data-day="${day}"] .task-pill`).forEach(p=>p.remove());
-        recalc(); toast('روز پاک شد · Ctrl/Cmd+Z برای بازگردانی','success',2200);
+        recalc(); toast('روز پاک شد','success',1200);
       }catch(e){ toast(e.error||'خطا','error'); }
     });
   });
@@ -1419,14 +1292,13 @@
     b.addEventListener('click', async (e)=>{
       e.stopPropagation();
       const unit=b.dataset.clearUnit;
-      const count = grid.querySelectorAll(`.cell[data-unit="${unit}"] .task-pill`).length;
-      if (count && !confirm(`همهٔ ${faNumLocal(count)} تسک این واحد در هفته حذف شود؟ با Ctrl/Cmd+Z قابل بازگردانی است.`)) return;
+      if(!confirm('این واحد در همه‌ی روزهای هفته حذف شود؟')) return;
       try{
         const snapshots = [...grid.querySelectorAll(`.cell[data-unit="${unit}"] .task-pill`)].map(taskSnapshot).filter(Boolean);
         const d = await api(window.API_TASKS,{method:'POST',body:{action:'clear_unit',plan_id:planId,unit_index:unit}});
         if (snapshots.length) pushUndo({type:'bulk_delete',tasks:snapshots});
         grid.querySelectorAll(`.cell[data-unit="${unit}"] .task-pill`).forEach(p=>p.remove());
-        recalc(); toast(faNumLocal(d.removed||0)+' تسک حذف شد · Ctrl/Cmd+Z برای بازگردانی','success',2400);
+        recalc(); toast(faNumLocal(d.removed||0)+' تسک حذف شد','success',1400);
       }catch(e){ toast(e.error||'خطا','error'); }
     });
   });
@@ -1525,12 +1397,6 @@
   // در دسترس گذاشتن برای اسکریپت‌های کمکی (builder_ux / builder_mobile)
   window.builderPillHTML = pillHTML;
   window.builderRecalc = recalc;
-  window.builderCreateTask = async (data, cell, options={}) => {
-    if (!cell || !grid.contains(cell)) throw new Error('خانهٔ مقصد پیدا نشد');
-    const task = await createInCell(data, cell, false, options);
-    if (task && options.focus !== false) setActiveCell(cell, true);
-    return task;
-  };
 
   function recalc(){
     const all = grid.querySelectorAll('.task-pill');
@@ -1542,40 +1408,5 @@
     document.getElementById('sumDone').textContent = faNumLocal(normalFilled);
     document.getElementById('sumPct').textContent = faNumLocal(specialCount);
     document.getElementById('sumBar').style.width = pct+'%';
-    grid.querySelectorAll('.cell').forEach(updateCellAccessibility);
-
-    const daily = Array.from({length:7}, (_,day)=>{
-      const pills = grid.querySelectorAll(`.cell[data-day="${day}"] .task-pill`);
-      let minutes = 0, timed = 0;
-      pills.forEach(p=>{
-        try {
-          const duration = Number(JSON.parse(p.dataset.json).duration_min);
-          if (Number.isFinite(duration) && duration > 0) { minutes += duration; timed++; }
-        } catch (_) {}
-      });
-      return {day, count:pills.length, minutes, unknown:pills.length-timed};
-    });
-    const maxMinutes = Math.max(0, ...daily.map(d=>d.minutes));
-    daily.forEach(d=>{
-      const dayCell = grid.querySelector(`.day-cell[data-day="${d.day}"]`);
-      if (!dayCell) return;
-      let summary = dayCell.querySelector('.cell-day-summary');
-      if (!summary) {
-        summary = document.createElement('span');
-        summary.className = 'cell-day-summary';
-        summary.innerHTML = '<span class="cell-day-summary-text"></span><span class="cell-day-load" aria-hidden="true"><span></span></span>';
-        dayCell.appendChild(summary);
-      }
-      const text = d.count
-        ? `${faNumLocal(d.count)} تسک · ${faNumLocal(d.minutes)} دقیقه${d.unknown ? ` · ${faNumLocal(d.unknown)} بدون زمان` : ''}`
-        : 'بدون تسک';
-      summary.querySelector('.cell-day-summary-text').textContent = text;
-      summary.setAttribute('aria-label', d.count
-        ? `جمع زمان ثبت‌شده ${faNumLocal(d.minutes)} دقیقه از ${faNumLocal(d.count)} تسک؛ ${faNumLocal(d.unknown)} تسک بدون زمان`
-        : 'بدون تسک برنامه‌ریزی‌شده');
-      summary.title = 'جمع زمان ثبت‌شدهٔ تسک‌ها؛ نوار فقط مقایسهٔ نسبی روزهای همین هفته است.';
-      summary.querySelector('.cell-day-load > span').style.width = `${maxMinutes ? Math.round(d.minutes/maxMinutes*100) : 0}%`;
-    });
   }
-  recalc();
 })();

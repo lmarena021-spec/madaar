@@ -22,10 +22,10 @@
     const bar = document.createElement('div');
     bar.className = 'pb-hints';
     bar.innerHTML =
-      '<span class="pb-hint">کلیدهای جهت جابه‌جایی · <kbd>Enter</kbd> افزودن/ویرایش</span>' +
-      '<span class="pb-hint"><kbd>Ctrl/Cmd</kbd>+<kbd>C</kbd>/<kbd>V</kbd> کپی/چسباندن</span>' +
-      '<span class="pb-hint"><kbd>Ctrl/Cmd</kbd>+<kbd>Z</kbd> واگرد</span>' +
-      '<span class="pb-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ذخیره · <kbd>Esc</kbd> لغو کپی</span>' +
+      '<span class="pb-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ذخیره</span>' +
+      '<span class="pb-hint"><kbd>Esc</kbd> بستن</span>' +
+      '<span class="pb-hint"><kbd>Shift</kbd>+کلیک تکرار در خانهٔ بعد</span>' +
+      '<span class="pb-hint">راست‌کلیک = منوی سریع</span>' +
       '<button type="button" class="pb-hints-close" aria-label="بستن راهنما">×</button>';
     WRAP.parentNode.insertBefore(bar, WRAP);
 
@@ -56,12 +56,27 @@
     if (!cell) return;
 
     try {
-      if (!window.builderCreateTask) throw new Error('تاریخچهٔ برنامه‌ریز آماده نیست');
-      const created = await window.builderCreateTask(data, cell);
-      if (!created) return;
-      cell.classList.add('just-added');
-      setTimeout(function () { cell.classList.remove('just-added'); }, 900);
-      if (window.toast) window.toast('تسک در خانهٔ بعدی تکرار شد · Ctrl/Cmd+Z برای واگرد', 'success', 1800);
+      const payload = {
+        action: 'create', plan_id: grid.dataset.plan,
+        title: data.title || '', description: data.description || '', source: data.source || '',
+        task_type: data.task_type || 'study',
+        day_index: targetDay, unit_index: unit,
+        target_count: data.target_count ?? '', target_unit: data.target_unit || 'تست',
+        duration_min: data.duration_min ?? '', subject_id: data.subject_id || '',
+        priority: data.priority || '', _no_learn: 1
+      };
+      const d = await window.api(window.API_TASKS, { method: 'POST', body: payload });
+      if (d && d.task) {
+        const box = cell.querySelector('.cell-tasks');
+        const isSpecial = String(unit) === '8';
+        if (!isSpecial && box) box.innerHTML = '';
+        if (box) box.insertAdjacentHTML('beforeend', window.builderPillHTML ? window.builderPillHTML(d.task) : '');
+        cell.classList.add('just-added');
+        setTimeout(function () { cell.classList.remove('just-added'); }, 900);
+        if (window.toast) window.toast('در خانهٔ بعدی تکرار شد', 'success', 1300);
+        // شمارنده‌ها را به‌روز کن
+        if (window.builderRecalc) window.builderRecalc();
+      }
     } catch (err) {
       if (window.toast) window.toast((err && err.error) || 'خطا در تکرار', 'error');
     }
@@ -79,7 +94,7 @@
       if (unit < 1 || unit > 8) return;
 
       const name = th.querySelector('.unit-name')?.textContent.trim() || ('واحد ' + unit);
-      if (!confirm('تسک‌های «' + name + '» از روز اول به روزهای دیگر کپی شود؟ تسک‌های موجود در خانه‌های مقصد جایگزین می‌شوند؛ Ctrl/Cmd+Z هر تکرار را جداگانه برمی‌گرداند.')) return;
+      if (!confirm('تسک‌های «' + name + '» از روز اول به همهٔ روزهای هفته کپی شود؟')) return;
 
       const firstRow = grid.querySelector('tbody tr');
       const firstCell = firstRow && firstRow.querySelector('.cell[data-unit="' + unit + '"]');
@@ -96,13 +111,24 @@
         for (const pill of pills) {
           let data; try { data = JSON.parse(pill.dataset.json); } catch (_) { continue; }
           try {
-            if (!window.builderCreateTask) throw new Error('تاریخچهٔ برنامه‌ریز آماده نیست');
-            const created = await window.builderCreateTask(data, cell, {confirmedReplace:true, focus:false});
-            if (created) made++;
+            const d = await window.api(window.API_TASKS, {
+              method: 'POST',
+              body: {
+                action: 'create', plan_id: grid.dataset.plan,
+                title: data.title || '', description: data.description || '', source: data.source || '',
+                task_type: data.task_type || 'study',
+                day_index: day, unit_index: unit,
+                target_count: data.target_count ?? '', target_unit: data.target_unit || 'تست',
+                duration_min: data.duration_min ?? '', subject_id: data.subject_id || '',
+                priority: data.priority || '', _no_learn: 1
+              }
+            });
+            if (d && d.task) { made++; }
           } catch (_) { /* یکی شکست خورد، بقیه ادامه */ }
         }
       }
-      if (window.toast) window.toast(made + ' تسک کپی شد · Ctrl/Cmd+Z برای واگرد تکی', 'success', 2200);
+      if (window.toast) window.toast(made + ' تسک کپی شد — صفحه بازخوانی می‌شود', 'success', 1500);
+      if (made) setTimeout(function () { location.reload(); }, 900);
     });
   });
 
