@@ -242,7 +242,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
         <span class="tm-ico" id="taskHeadIco"><?= icon('plus',20) ?></span>
         <div>
           <h3 id="taskModalTitle">افزودن تسک</h3>
-          <span class="tm-sub" id="taskModalSub">نوع، درس و جزئیات؛ یک‌جا و بدون رفت‌وبرگشت.</span>
+          <span class="tm-sub" id="taskModalSub" aria-live="polite">نوع و درس را انتخاب کن؛ بعد از انتخاب درس، فصل مرتبط خودکار باز می‌شود.</span>
         </div>
       </div>
       <button class="modal-close" data-close aria-label="بستن پنجرهٔ تسک"><?= icon('close',18) ?></button>
@@ -320,7 +320,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
 
           <div class="field tm-subject-field">
             <label for="subjSearch"><?= icon('book',15) ?> درس
-              <span class="muted" style="font-weight:500">جستجو یا انتخاب از فهرست</span>
+              <span class="muted" style="font-weight:500">انتخاب کن؛ فصل‌های همان کتاب خودکار باز می‌شوند</span>
             </label>
             <input class="input tm-subj-search" id="subjSearch" type="search" role="searchbox" aria-controls="subjChips" aria-label="جستجو در درس‌ها"
                    placeholder="جستجو در همهٔ درس‌ها…" autocomplete="off">
@@ -343,14 +343,14 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
           </div>
 
           <div class="field chapter-step-field" id="chapterStepField">
-            <label><?= icon('book-open',15) ?> فصل / درس کتاب</label>
+            <label><?= icon('book-open',15) ?> فصل کتاب <span class="muted">(اختیاری)</span></label>
             <div class="chap-picker-wrap" id="chapPickerWrap" hidden>
               <button type="button" class="btn btn-sage btn-sm" id="chapPickerBtn">
-                <?= icon('book-open',15) ?> انتخاب فصل / درس از کتاب درسی
+                <?= icon('book-open',15) ?> انتخاب یا تغییر فصل
               </button>
-              <span class="muted" style="font-size:.74rem">اختیاری · رشتهٔ <?= e($student['field'] ?: '—') ?></span>
+              <span class="muted" style="font-size:.74rem">متناسب با رشتهٔ <?= e($student['field'] ?: 'دانش‌آموز') ?></span>
             </div>
-            <div class="muted no-chapter-hint" style="font-size:.76rem;line-height:1.7">اگر فصل مشخص است، انتخابش کن؛ در غیر این صورت مستقیم ادامه بده.</div>
+            <div class="muted no-chapter-hint" style="font-size:.76rem;line-height:1.7">فصل اختیاری است؛ بعد از انتخاب درس، فهرست مناسب خودکار باز می‌شود.</div>
           </div>
 
         </section>
@@ -438,8 +438,8 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
   <div class="modal chapter-picker-modal">
     <div class="modal-head">
       <div>
-        <h3><?= icon('book-open',20) ?> انتخاب فصل / درس</h3>
-        <span class="muted" style="font-size:.78rem">کتاب و فصل یا درس‌های موردنظر را انتخاب کنید؛ عنوان تسک خودکار پر می‌شود</span>
+        <h3><?= icon('book-open',20) ?> <span id="chapterPickerTitle">انتخاب فصل / درس</span></h3>
+        <span class="muted" id="chapterPickerHint" style="font-size:.78rem">یک فصل را بزن تا عنوان خودکار کامل شود؛ انتخاب فصل اختیاری است.</span>
       </div>
       <button class="modal-close" data-close><?= icon('close',18) ?></button>
     </div>
@@ -447,8 +447,8 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
       <div class="empty-state" style="padding:40px"><span class="spinner" style="width:28px;height:28px"></span><span>در حال بارگذاری فصل‌ها…</span></div>
     </div>
     <div class="chapter-picker-footer">
-      <button type="button" class="btn btn-ghost btn-sm" data-close>بستن</button>
-      <button type="button" class="btn btn-gold btn-sm" id="applyChapterSelectionBtn"><?= icon('check',15) ?> ثبت انتخاب</button>
+      <span class="chapter-picker-optional muted">فصل اختیاری است؛ می‌توانی بعداً هم ویرایشش کنی.</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="chapterSkipBtn">ادامه بدون فصل</button>
     </div>
   </div>
 </div>

@@ -47,6 +47,9 @@
   let saveAndNext = false;
   let modalOpenToken = 0;
   let suggestionTouched = false;
+  let selectedChapterSubjectId = '';
+  let selectedChapterTitle = '';
+  let chapterFetchToken = 0;
 
   const closeIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
   const copyIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -235,6 +238,35 @@
   }
 
   /* ---------------- modal helpers ---------------- */
+  const typeMoreBox = document.getElementById('typeMore');
+  const typeMoreToggle = document.getElementById('typeMoreToggle');
+  const tmMoreBox = document.getElementById('tmMore');
+  const tmMoreToggle = document.getElementById('tmMoreToggle');
+  const primaryTypeKeys = new Set(['study_test','test','study','review','reading']);
+
+  function setTypeMoreOpen(open) {
+    if (!typeMoreBox || !typeMoreToggle) return;
+    typeMoreBox.hidden = !open;
+    typeMoreToggle.setAttribute('aria-expanded', String(open));
+    typeMoreToggle.classList.toggle('open', open);
+    const label = typeMoreToggle.querySelector('[data-type-more-label]');
+    if (label) label.textContent = open ? 'پنهان‌کردن انواع دیگر' : `انواع دیگر (${faNumLocal(typeMoreBox.querySelectorAll('.type-opt').length)})`;
+  }
+
+  function setOptionalDetailsOpen(open) {
+    if (!tmMoreBox || !tmMoreToggle) return;
+    tmMoreBox.hidden = !open;
+    tmMoreToggle.setAttribute('aria-expanded', String(open));
+    tmMoreToggle.classList.toggle('open', open);
+    const label = tmMoreToggle.querySelector('[data-more-label]');
+    if (label) label.textContent = open ? 'بستن جزئیات اختیاری' : 'منبع و توضیحات اختیاری';
+  }
+
+  function setTaskGuidance(text) {
+    const sub = document.getElementById('taskModalSub');
+    if (sub && text) sub.textContent = text;
+  }
+
   function setType(type, applyDefaults = true, force = false) {
     document.getElementById('taskType').value = type;
     document.querySelectorAll('.type-opt').forEach(o=>{
@@ -242,6 +274,7 @@
       o.classList.toggle('active', active);
       o.setAttribute('aria-pressed', String(active));
     });
+    if (!primaryTypeKeys.has(type)) setTypeMoreOpen(true);
     if (applyDefaults) applyTypeDefaults(type, force);
     updatePreview();
   }
@@ -302,7 +335,10 @@
     if (srcInput) srcInput.value = '';
     titleInput.value = buildTitle(p.type, p.title);
     titleTouched = false;
+    selectedChapterSubjectId = '';
+    selectedChapterTitle = '';
     updatePreview();
+    setTaskGuidance('الگوی «' + p.title + '» اعمال شد؛ اگر درس را انتخاب کنی، فصل‌های همان کتاب باز می‌شوند.');
   }
 
   /* ---------------- live preview ---------------- */
@@ -314,14 +350,15 @@
     const sumEl = document.getElementById('tmSummaryText');
     if (sumEl) {
       const parts = [];
-      if (titleInput.value.trim()) parts.push(titleInput.value.trim());
-      const subj = currentSubjectName();
-      if (subj) parts.push(subj);
+      const title = titleInput.value.trim();
+      const subject = currentSubjectName();
       const typeLabel = (window.TASK_TYPES?.[type]?.label) || type;
-      parts.push(typeLabel);
+      if (title) parts.push(title);
+      if (subject && !title.toLocaleLowerCase().includes(subject.toLocaleLowerCase())) parts.push(subject);
+      if (!title.toLocaleLowerCase().includes(typeLabel.toLocaleLowerCase())) parts.push('نوع: ' + typeLabel);
       if (targetInput.value !== '') parts.push(faNumLocal(targetInput.value) + ' ' + (unitInput.value || ''));
       if (durInput.value) parts.push(faNumLocal(durInput.value) + ' دقیقه');
-      if (srcInput && srcInput.value.trim()) parts.push(srcInput.value.trim());
+      if (srcInput && srcInput.value.trim()) parts.push('منبع: ' + srcInput.value.trim());
       sumEl.textContent = parts.join(' · ');
     }
 
@@ -331,18 +368,12 @@
       let n = 0;
       if (srcInput && srcInput.value.trim()) n++;
       if (descInput && descInput.value.trim()) n++;
-      countEl.textContent = n ? '(' + faNumLocal(n) + ')' : '';
+      countEl.textContent = n ? (faNumLocal(n) + ' مورد آماده') : 'اختیاری';
     }
 
     // ── مقصد را نشان بده: کاربر باید بداند کدام خانه را پر می‌کند
     renderDest();
 
-    const sub = document.getElementById('taskModalSub');
-    if (sub && !document.getElementById('taskId').value) {
-      sub.textContent = currentSubjectName()
-        ? ('درس: ' + currentSubjectName() + ' — بقیه موارد خودکار پر شد.')
-        : 'درس را انتخاب کنید؛ بقیه‌ی موارد خودکار پر می‌شوند.';
-    }
   }
 
   /* ---------------- مقصد (روز / واحد) ---------------- */
@@ -404,6 +435,7 @@
     if (srcInput) srcInput.value = '';
     if (!titleTouched) titleInput.value = buildTitle(s.task_type || 'study');
     updatePreview();
+    setTaskGuidance('مقدار و زمان بر اساس برنامهٔ مشاور پیشنهاد شد؛ اگر لازم است تغییرشان بده.');
     return true;
   }
 
@@ -428,6 +460,8 @@
   async function openNew(day, unit) {
     const requestToken = ++modalOpenToken;
     suggestionTouched = false;
+    selectedChapterSubjectId = '';
+    selectedChapterTitle = '';
     targetTouched = false;
     saveAndNext = false;
     if (saveNextBtn) { saveNextBtn.hidden = false; saveNextBtn.disabled = false; }
@@ -442,7 +476,7 @@
     const defaultType = String(unit) === '8' ? 'reading' : 'test';
     setType(defaultType, true, true);
     document.getElementById('taskModalTitle').textContent = 'افزودن تسک';
-    document.getElementById('taskModalSub').textContent = 'نوع، درس و جزئیات؛ یک‌جا و بدون رفت‌وبرگشت.';
+    setTaskGuidance('نوع و درس را انتخاب کن؛ بعد از انتخاب درس، فصل مرتبط خودکار باز می‌شود. بقیهٔ مقدارها پیشنهاد می‌شوند.');
     document.getElementById('taskHeadIco') && (document.getElementById('taskHeadIco').innerHTML = document.querySelector('.type-opt.active .icon-tile')?.innerHTML || document.getElementById('taskHeadIco').innerHTML);
     document.getElementById('deleteTaskBtn').style.display = 'none';
 
@@ -453,26 +487,15 @@
     if (sEmpty) sEmpty.hidden = true;
     filterSubjects('');
 
-    const moreBox = document.getElementById('tmMore');
-    const moreBtn = document.getElementById('tmMoreToggle');
-    if (moreBox) moreBox.hidden = false;
-    if (moreBtn) {
-      moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open');
-      const label = moreBtn.querySelector('[data-more-label]');
-      if (label) label.textContent = 'منبع و توضیحات تکمیلی را جمع کن';
-    }
+    // اطلاعات اختیاری را پیش‌فرض جمع می‌کنیم؛ خلاصهٔ خودکار همچنان قابل‌مشاهده است.
+    setOptionalDetailsOpen(false);
     const destPicker = document.getElementById('tmDestPicker');
     if (destPicker) destPicker.hidden = true;
     const destChange = document.getElementById('tmDestChange');
     if (destChange) { destChange.disabled = false; destChange.title = 'تغییر خانهٔ مقصد'; }
-    const typeMore = document.getElementById('typeMore');
-    const typeMoreBtn = document.getElementById('typeMoreToggle');
-    if (typeMore) typeMore.hidden = false;
-    if (typeMoreBtn) {
-      typeMoreBtn.setAttribute('aria-expanded','true'); typeMoreBtn.classList.add('open');
-      const label = typeMoreBtn.querySelector('[data-type-more-label]');
-      if (label) label.textContent = 'انواع کمتر';
-    }
+    // پنج نوع رایج پیش‌رو هستند؛ بقیه فقط با درخواست کاربر باز می‌شوند.
+    setTypeMoreOpen(!primaryTypeKeys.has(defaultType));
+    setTaskGuidance('نوع و درس را انتخاب کن؛ بعد از انتخاب درس، فصل مرتبط خودکار باز می‌شود. بقیهٔ مقدارها پیشنهاد می‌شوند.');
 
     openModal('taskModal');
     renderDest();
@@ -490,6 +513,8 @@
   function openEdit(pill) {
     const t = JSON.parse(pill.dataset.json);
     ++modalOpenToken;
+    selectedChapterSubjectId = '';
+    selectedChapterTitle = '';
     suggestionTouched = true;
     form.reset();
     titleTouched = true;
@@ -510,29 +535,15 @@
     if (prioInput) prioInput.value = t.priority || PRIO;
     setSubject(t.subject_id || '');
     if (subjSearch) { subjSearch.value = ''; filterSubjects(''); }
-    const typeMore = document.getElementById('typeMore');
-    const typeMoreBtn = document.getElementById('typeMoreToggle');
-    if (typeMore) typeMore.hidden = false;
-    if (typeMoreBtn) {
-      typeMoreBtn.setAttribute('aria-expanded','true'); typeMoreBtn.classList.add('open');
-      const label = typeMoreBtn.querySelector('[data-type-more-label]');
-      if (label) label.textContent = 'انواع کمتر';
-    }
     setType(t.task_type, false);
+    setTypeMoreOpen(!primaryTypeKeys.has(t.task_type));
+    setOptionalDetailsOpen(Boolean(t.source || t.description));
     const activeOpt = document.querySelector('.type-opt.active');
-    const more = document.getElementById('tmMore');
-    const moreBtn = document.getElementById('tmMoreToggle');
-    if (more) more.hidden = false;
-    if (moreBtn) {
-      moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open');
-      const label = moreBtn.querySelector('[data-more-label]');
-      if (label) label.textContent = 'منبع و توضیحات تکمیلی را جمع کن';
-    }
     if (saveNextBtn) { saveNextBtn.hidden = true; saveNextBtn.disabled = false; }
     const submitButton = form.querySelector('.tm-save');
     if (submitButton) submitButton.disabled = false;
     document.getElementById('taskModalTitle').textContent = 'ویرایش تسک';
-    document.getElementById('taskModalSub').textContent = 'تغییرات فقط روی همین تسک ذخیره می‌شوند.';
+    setTaskGuidance('پیشنهادها و جزئیات این تسک را بررسی کن؛ فقط چیزهایی را که لازم است تغییر بده.');
     const editIcon = activeOpt?.querySelector('.icon-tile');
     if (editIcon) document.getElementById('taskHeadIco').innerHTML = editIcon.innerHTML;
     document.getElementById('deleteTaskBtn').style.display = '';
@@ -859,6 +870,7 @@
     const o = e.target.closest('.type-opt'); if (!o) return;
     suggestionTouched = true;
     setType(o.dataset.type, true, true);
+    setTaskGuidance('نوع «' + (window.TASK_TYPES?.[o.dataset.type]?.label || 'تسک') + '» انتخاب شد؛ حالا درس را بزن تا فصل‌هایش را پیدا کنم.');
     document.querySelectorAll('.type-opt').forEach(opt => opt.setAttribute('aria-pressed', String(opt === o)));
     const hi = document.getElementById('taskHeadIco');
     if (hi) hi.innerHTML = o.querySelector('.icon-tile')?.innerHTML || hi.innerHTML;
@@ -868,36 +880,47 @@
   document.getElementById('typeMore')?.addEventListener('click', onTypePick);
 
   // باز/بستن «انواع بیشتر» — و اگر نوع فعال در بخش دوم بود، باز بماند
-  const typeMoreToggle = document.getElementById('typeMoreToggle');
-  const typeMoreBox = document.getElementById('typeMore');
   if (typeMoreToggle && typeMoreBox) {
-    typeMoreToggle.addEventListener('click', () => {
-      const open = typeMoreBox.hidden;
-      typeMoreBox.hidden = !open;
-      typeMoreToggle.setAttribute('aria-expanded', String(open));
-      typeMoreToggle.classList.toggle('open', open);
-      const label = typeMoreToggle.querySelector('[data-type-more-label]');
-      if (label) label.textContent = open ? 'انواع کمتر' : 'نمایش انواع بیشتر';
-    });
+    typeMoreToggle.addEventListener('click', () => setTypeMoreOpen(typeMoreBox.hidden));
   }
   document.getElementById('quickPresets')?.addEventListener('click', e=>{
     const b=e.target.closest('[data-preset]'); if(b) applyPreset(b.dataset.preset);
   });
-  titleInput.addEventListener('input', ()=>{ titleTouched = true; updatePreview(); });
+  titleInput.addEventListener('input', ()=>{ titleTouched = true; selectedChapterSubjectId = ''; selectedChapterTitle = ''; updatePreview(); });
   targetInput.addEventListener('input', () => { targetTouched = true; updatePreview(); });
   unitInput.addEventListener('change', updatePreview);
   durInput.addEventListener('change', updatePreview);
   srcInput?.addEventListener('input', updatePreview);
 
-  // subject chips → set hidden select + smart refresh
+  // انتخاب درس، گام بعدی را روشن می‌کند و فهرست فصل همان کتاب را خودکار باز می‌کند.
   subjChips?.addEventListener('click', (e)=>{
     const chip = e.target.closest('.subj-chip'); if(!chip) return;
+    const previousId = currentSubjectId();
     const sid = chip.dataset.subject || '';
+    const changed = sid !== previousId;
+
+    // اگر عنوان هنوز همان عنوان فصلِ انتخاب‌شدهٔ قبلی است، نام درس قبلی را حمل نکن.
+    if (changed && selectedChapterSubjectId === previousId && selectedChapterTitle && titleInput.value.trim() === selectedChapterTitle) {
+      titleInput.value = '';
+      titleTouched = false;
+    }
+    if (changed) { selectedChapterSubjectId = ''; selectedChapterTitle = ''; }
+
     setSubject(sid);
     if (subjSearch) subjSearch.value = '';
     filterSubjects('');
     onSubjectChange();
-    // انتخاب فصل اختیاری است؛ انتخاب درس نباید کاربر را از جریان اصلی بیرون ببرد.
+
+    if (sid && changed) {
+      setTaskGuidance(`درس «${currentSubjectName()}» انتخاب شد؛ حالا فصل مناسبش را انتخاب کن. اگر فصل لازم نیست، ادامه بده.`);
+      const openNext = () => {
+        if (currentSubjectId() === sid && taskModal?.classList.contains('open')) openChapterPicker(true);
+      };
+      if (window.requestAnimationFrame) requestAnimationFrame(openNext);
+      else setTimeout(openNext, 0);
+    } else if (!sid) {
+      setTaskGuidance('بدون انتخاب درس هم می‌توانی ادامه بدهی؛ عنوان و پیشنهادها را هر وقت خواستی ویرایش کن.');
+    }
   });
   /* ---------- جستجوی درس + «تنظیمات بیشتر» + انتخابگر مقصد ---------- */
   const subjSearch = document.getElementById('subjSearch');
@@ -981,17 +1004,8 @@
   });
 
   // «تنظیمات بیشتر»
-  const tmMoreToggle = document.getElementById('tmMoreToggle');
-  const tmMore = document.getElementById('tmMore');
-  if (tmMoreToggle && tmMore) {
-    tmMoreToggle.addEventListener('click', () => {
-      const open = tmMore.hidden;
-      tmMore.hidden = !open;
-      tmMoreToggle.setAttribute('aria-expanded', String(open));
-      tmMoreToggle.classList.toggle('open', open);
-      const label = tmMoreToggle.querySelector('[data-more-label]');
-      if (label) label.textContent = open ? 'منبع و توضیحات تکمیلی را جمع کن' : 'نمایش منبع و توضیحات تکمیلی';
-    });
+  if (tmMoreToggle && tmMoreBox) {
+    tmMoreToggle.addEventListener('click', () => setOptionalDetailsOpen(tmMoreBox.hidden));
   }
 
   // با تغییر مقدار هدف/مدت/منبع، خلاصه و شمارنده به‌روز شود
@@ -1014,56 +1028,121 @@
   const chapterPickerBody = document.getElementById('chapterPickerBody');
   const chapterPickerBtn = document.getElementById('chapPickerBtn');
 
-  chapterPickerBtn?.addEventListener('click', async ()=>{
+  async function openChapterPicker(automatic = false) {
     const sid = currentSubjectId();
-    if (!sid) { toast('ابتدا یک درس انتخاب کنید','error'); return; }
-    if (!window.API_CHAPTERS) { toast('سیستم فصل‌ها فعال نشده','error'); return; }
+    if (!sid) { toast('اول یک درس انتخاب کن','info'); return; }
+    if (!window.API_CHAPTERS) {
+      setTaskGuidance('فهرست فصل‌ها در دسترس نیست؛ با همین درس ادامه بده یا عنوان را دستی بنویس.');
+      return;
+    }
+    const requestId = ++chapterFetchToken;
+    const subjectName = currentSubjectName();
+    const heading = document.getElementById('chapterPickerTitle');
+    const hint = document.getElementById('chapterPickerHint');
+    if (heading) heading.textContent = 'فصل مناسبِ ' + subjectName;
+    if (hint) hint.textContent = 'یک فصل را بزن تا عنوان خودکار کامل شود؛ انتخاب فصل اختیاری است.';
+    chapterPickerBody.innerHTML = '<div class="cp-loading" role="status"><span class="spinner"></span><div><b>دارم فصل‌های همین درس را پیدا می‌کنم…</b><span>بر اساس رشته و پایهٔ دانش‌آموز</span></div></div>';
     openModal('chapterPickerModal');
-    chapterPickerBody.innerHTML = '<div class="empty-state" style="padding:40px"><span class="spinner" style="width:28px;height:28px"></span><span>در حال بارگذاری فصل‌ها…</span></div>';
+    if (automatic) setTaskGuidance('در حال پیدا کردن فصل‌های «' + subjectName + '»…');
     try {
       const d = await api(window.API_CHAPTERS, { method:'POST', body: { action:'fetch', subject_id: sid, student_id: window.STUDENT_ID } });
+      if (requestId !== chapterFetchToken || !chapterPickerModal?.classList.contains('open')) return;
       if (!d.ok || !Object.keys(d.chapters||{}).length) {
-        chapterPickerBody.innerHTML = '<div class="empty-state" style="padding:40px"><div class="es-ico">📚</div><p>فصلی برای این درس و رشته/پایه‌ی دانش‌آموز یافت نشد.</p><p class="muted" style="font-size:.84rem">از فصل‌های سریع بالا یا عنوان دستی استفاده کنید.</p></div>';
+        chapterPickerBody.innerHTML = '<div class="cp-empty"><span class="cp-empty-icon">📚</span><b>برای این درس فصلی پیدا نشد</b><p>اشکالی ندارد؛ عنوان درس انتخاب شده و پیشنهادهای تسک آماده‌اند.</p></div>';
+        if (hint) hint.textContent = 'می‌توانی بدون فصل ادامه بدهی؛ عنوان درس حفظ می‌شود.';
+        setTaskGuidance('فصلی پیدا نشد؛ با همین درس ادامه بده. مقدار و زمان پیشنهادی آماده‌اند.');
         return;
       }
-      renderChapterPicker(d.chapters, d.subject_name, d.field);
+      renderChapterPicker(d.chapters, d.subject_name || subjectName, d.field);
+      if (automatic) setTaskGuidance('فصل مناسب را انتخاب کن؛ با یک کلیک به فرم برمی‌گردی.');
     } catch(err) {
-      chapterPickerBody.innerHTML = '<div class="empty-state" style="padding:40px"><div class="es-ico">⚠️</div><p>' + (err.error || 'خطا در بارگذاری فصل‌ها') + '</p></div>';
+      if (requestId !== chapterFetchToken || !chapterPickerModal?.classList.contains('open')) return;
+      chapterPickerBody.innerHTML = '<div class="cp-empty cp-empty-error"><span class="cp-empty-icon">!</span><b>فهرست فصل‌ها بارگذاری نشد</b><p>اتصال را بررسی کن یا فعلاً با همین درس ادامه بده.</p></div>';
+      if (hint) hint.textContent = 'اگر فهرست در دسترس نبود، می‌توانی بدون فصل ادامه بدهی.';
+      setTaskGuidance('فهرست فصل‌ها در دسترس نبود؛ با همین درس ادامه بده یا عنوان را دستی بنویس.');
     }
+  }
+
+  chapterPickerBtn?.addEventListener('click', ()=>openChapterPicker(false));
+
+  const chapterSkipBtn = document.getElementById('chapterSkipBtn');
+  chapterSkipBtn?.addEventListener('click', ()=>{
+    ++chapterFetchToken;
+    closeModal(chapterPickerModal);
+    setTaskGuidance('فصل اختیاری است؛ عنوان درس و مقدارهای پیشنهادی آماده‌اند. بازبینی کن و ذخیره کن.');
+    setTimeout(()=>targetInput?.focus(), 80);
   });
+
+  function normalizeChapterSearch(value) {
+    return String(value || '').toLowerCase()
+      .replace(/[يى]/g,'ی').replace(/ك/g,'ک')
+      .replace(/[\u064B-\u065F\u0670\u200c\u200e\u200f]/g,'').trim();
+  }
 
   function renderChapterPicker(chapters, subjectName, field) {
     const fieldLabels = { tajrobi:'تجربی', riazi:'ریاضی', omumi:'عمومی' };
-    let html = '<div class="cp-meta"><span class="badge badge-sage">' + esc(subjectName) + '</span>';
-    html += '<span class="badge">' + (fieldLabels[field] || field) + '</span>';
-    html += '<span class="badge badge-gold">همه پایه‌ها</span></div>';
-    html += '<div class="cp-books">';
+    let html = '<div class="cp-search"><label for="cpSearch">نام فصل یا کتاب</label>';
+    html += '<input class="input" id="cpSearch" type="search" placeholder="مثلاً فصل ۲ یا زیست دهم" autocomplete="off">';
+    html += '<span class="cp-count" id="cpCount"></span></div>';
+    html += '<div class="cp-empty-results" id="cpEmptyResults" hidden>چیزی با این عبارت پیدا نشد؛ عبارت دیگری را امتحان کن.</div>';
+    html += '<div class="cp-meta"><span class="badge badge-sage">' + esc(subjectName) + '</span>';
+    html += '<span class="badge">' + esc(fieldLabels[field] || field || 'رشتهٔ دانش‌آموز') + '</span>';
+    html += '<span class="badge badge-gold">فهرست کتاب‌ها</span></div><div class="cp-books">';
     let bookIndex = 0;
     for (const [bookName, items] of Object.entries(chapters)) {
       bookIndex++;
-      html += '<div class="cp-book"><div class="cp-book-head"><span class="cp-book-num">' + faNumLocal(bookIndex) + '</span>';
+      html += '<section class="cp-book" data-book="' + esc(bookName) + '"><div class="cp-book-head"><span class="cp-book-num">' + faNumLocal(bookIndex) + '</span>';
       html += '<span class="cp-book-name">' + esc(bookName) + '</span><span class="badge">' + faNumLocal(items.length) + ' فصل</span></div>';
       html += '<div class="cp-chapters-grid">';
       for (const ch of items) {
         const chTitle = ch.chapter_name || '';
         const fullTitle = subjectName + ' ' + chTitle;
         html += '<button type="button" class="cp-chapter" data-chapter-title="' + esc(chTitle) + '" data-full-title="' + esc(fullTitle) + '">';
-        html += '<span class="cp-chap-num">' + faNumLocal(ch.sort_order + 1) + '</span>';
+        html += '<span class="cp-chap-num">' + faNumLocal((Number(ch.sort_order) || 0) + 1) + '</span>';
         html += '<span class="cp-chap-name">' + esc(chTitle) + '</span>';
         html += '</button>';
       }
-      html += '</div></div>';
+      html += '</div></section>';
     }
     html += '</div>';
     chapterPickerBody.innerHTML = html;
+
+    const search = chapterPickerBody.querySelector('#cpSearch');
+    const count = chapterPickerBody.querySelector('#cpCount');
+    const empty = chapterPickerBody.querySelector('#cpEmptyResults');
+    const books = [...chapterPickerBody.querySelectorAll('.cp-book')];
+    const filter = () => {
+      const query = normalizeChapterSearch(search.value);
+      let visibleChapters = 0;
+      books.forEach(book=>{
+        const bookMatches = normalizeChapterSearch(book.dataset.book).includes(query);
+        let inBook = 0;
+        book.querySelectorAll('.cp-chapter').forEach(button=>{
+          const matches = !query || bookMatches || normalizeChapterSearch(button.textContent).includes(query);
+          button.hidden = !matches;
+          if (matches) inBook++;
+        });
+        book.hidden = inBook === 0;
+        visibleChapters += inBook;
+      });
+      if (count) count.textContent = faNumLocal(visibleChapters) + ' فصل';
+      if (empty) empty.hidden = visibleChapters > 0;
+    };
+    search?.addEventListener('input', filter);
+    filter();
+    requestAnimationFrame(()=>search?.focus());
 
     chapterPickerBody.querySelectorAll('.cp-chapter').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const fullTitle = btn.dataset.fullTitle || (subjectName + ' ' + btn.dataset.chapterTitle);
         titleInput.value = fullTitle;
         titleTouched = true;
+        selectedChapterSubjectId = currentSubjectId();
+        selectedChapterTitle = fullTitle;
         updatePreview();
+        ++chapterFetchToken;
         closeModal('chapterPickerModal');
+        setTaskGuidance('فصل انتخاب شد؛ مقدار و زمان پیشنهادی آماده‌اند. عنوان را بررسی کن و ذخیره را بزن.');
         setTimeout(()=>targetInput?.focus(), 80);
       });
     });
