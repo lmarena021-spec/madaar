@@ -40,6 +40,18 @@ function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES 
 
 function url(string $path = ''): string { return BASE_URL . '/' . ltrim($path, '/'); }
 
+function app_version(): string
+{
+    static $version = null;
+    if ($version !== null) return $version;
+    $versionPath = dirname(__DIR__) . '/VERSION';
+    $fromFile = is_file($versionPath) ? trim((string)@file_get_contents($versionPath)) : '';
+    $version = preg_match('/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/', $fromFile)
+        ? $fromFile
+        : (defined('APP_VERSION') ? (string)APP_VERSION : 'نامشخص');
+    return $version;
+}
+
 function asset(string $path): string
 {
     $path = ltrim($path, '/');

@@ -65,7 +65,7 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "All",
     "browserRequirements": "Requires JavaScript. Requires HTML5.",
-    "softwareVersion": "<?= APP_VERSION ?>",
+    "softwareVersion": "<?= e(app_version()) ?>",
     "inLanguage": "fa",
     "image": "<?= e($ogImage) ?>",
     "screenshot": "<?= e($ogImage) ?>",

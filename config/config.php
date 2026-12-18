@@ -92,7 +92,7 @@ define('APP_NAME_EN', 'madaar');
 define('APP_TAGLINE', 'سامانه هوشمند برنامه‌ریزی کنکور');
 define('APP_OWNER', 'دکتر سجاد صیادی');
 define('APP_OWNER_EN', 'Dr. Sajjad Sayyadi');
-define('APP_VERSION', (string)madar_env('APP_VERSION', '2.6.9'));
+define('APP_VERSION', (string)madar_env('APP_VERSION', '2.7.0'));
 
 // --- مسیر پایه (اگر در زیرپوشه نصب شده تنظیم کنید، مثلا '/konkur') ---
 // روی Render از هدرهای X-Forwarded-* پشت پروکسی استفاده می‌شود؛

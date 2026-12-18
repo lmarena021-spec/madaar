@@ -548,7 +548,7 @@ foreach ($faq as [$q, $a]) {
           طراحی و توسعه: تیم وب مانیا
         </a>
         <span class="credit credit-authors">توسعه و طراحی توسط امید عباس‌پور و یاسین بیگی</span>
-        <span class="tech-tag">نسخه <?= fa_num(APP_VERSION) ?></span>
+        <span class="tech-tag">نسخه <?= fa_num(app_version()) ?></span>
       </span>
     </div>
   </div>
