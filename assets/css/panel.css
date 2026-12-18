@@ -2,6 +2,13 @@
 .app-shell { display:grid; grid-template-columns: 256px 1fr; min-height:100vh; }
 .app-main { min-width:0; overflow-x:hidden; }
 
+/* Desktop panels own the viewport scroll instead of growing past it. */
+@media (min-width:861px) {
+  .app-shell { height:100dvh; min-height:0; grid-template-rows:minmax(0,1fr); }
+  .app-main { height:100dvh; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; }
+  .app-main > .content { min-height:0; }
+}
+
 /* ---- sidebar ---- */
 .sidebar {
   position: sticky; top:0; height:100vh; overflow-y:auto;
@@ -794,3 +801,6 @@
   .tb-guide,.topbar .tb-btn.tb-icon-btn{transition:none}
   .tb-guide:hover,.topbar .tb-btn.tb-icon-btn:hover{transform:none}
 }
+
+/* Page entry must not transform the containing block of fixed modal backdrops. */
+@keyframes madar-page-enter{from{opacity:.48}to{opacity:1}}

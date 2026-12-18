@@ -2656,3 +2656,34 @@ body.copy-mode .cell { cursor:copy; }
 @media(prefers-reduced-motion:reduce){
   #taskModal .task-modal-full,#taskModal .subj-chip,#taskModal .type-opt{transition:none !important}
 }
+
+/* Keep the weekly grid and task composer inside the desktop viewport. */
+@media (min-width:861px) {
+  .plan-wrap,
+  .plan-wrap[data-density="compact"] {
+    height:clamp(240px, calc(100dvh - 580px), 400px);
+    max-height:calc(100dvh - 500px) !important;
+    flex:0 0 auto;
+    overflow:auto !important;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+  }
+  .plan-grid,
+  .plan-wrap[data-density="compact"] .plan-grid { min-width:0 !important; }
+  .plan-wrap .plan-grid .cell {
+    height:clamp(42px, calc((100dvh - 550px) / 7), 52px) !important;
+    min-height:0 !important;
+  }
+  #taskModal.modal-backdrop {
+    position:fixed !important; inset:0 !important; width:auto !important; height:auto !important;
+    padding:20px !important; align-items:center !important; justify-content:center !important;
+    overflow-y:auto !important;
+  }
+  #taskModal .task-modal-full {
+    flex:0 1 auto !important; width:min(1060px, calc(100vw - 48px)) !important;
+    max-width:1060px !important; height:auto !important; max-height:calc(100dvh - 40px) !important;
+    min-height:0 !important; margin:auto !important; border-radius:22px !important;
+  }
+  #taskModal .tm-form { flex:1 1 auto !important; min-height:0 !important; overflow:hidden !important; }
+  #taskModal .tm-grid { flex:1 1 auto !important; min-height:0 !important; overflow-y:auto !important; }
+}

@@ -231,6 +231,13 @@
       if (!openCount) bodyOverflowBeforeModal = document.body.style.overflow;
       else openModals[openCount - 1].setAttribute('aria-hidden', 'true');
       modal.__returnFocus = document.activeElement;
+      // Move fixed dialogs out of scrolling/animated page layers so the viewport
+      // (not an ancestor's overflow or transform) owns their positioning.
+      if (modal.parentNode && modal.parentNode !== document.body) {
+        modal.__originPlaceholder = document.createComment(`modal:${id}`);
+        modal.parentNode.insertBefore(modal.__originPlaceholder, modal);
+        document.body.appendChild(modal);
+      }
       modal.setAttribute('aria-hidden', 'false');
       modal.style.zIndex = String(1000 + openCount * 2);
       modalDialog(modal);
@@ -247,6 +254,11 @@
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     modal.style.removeProperty('z-index');
+    if (modal.__originPlaceholder?.parentNode) {
+      modal.__originPlaceholder.parentNode.insertBefore(modal, modal.__originPlaceholder);
+      modal.__originPlaceholder.remove();
+      delete modal.__originPlaceholder;
+    }
     const openModals = [...document.querySelectorAll('.modal-backdrop.open')];
     if (openModals.length) {
       document.body.style.overflow = 'hidden';
