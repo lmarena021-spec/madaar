@@ -229,7 +229,7 @@ function mock_build_analysis(array $report, array $subjects, array $behavior, ar
         $recs[] = 'ریشه پرتکرار خطاها: «' . $top_lbl . '»؛ برنامه هفته آینده باید مستقیم برای کاهش همین عامل طراحی شود.';
 
         if ($top === 'careless_calc' || $top === 'careless_read' || $top === 'careless') {
-            $recs[] = 'تحلیل رفتاری نشان می‌دهد بخش عمده کسر نمره شما از بی‌دقتی است. در آزمون بعدی سرعت خواندن دفترچه را ۱۰٪ کاهش دهید و محاسبات را در فضای مشخص چرک‌نویس کنید.';
+            $recs[] = 'تحلیل رفتاری نشان می‌دهد بخش عمده کسر نمره شما از بی‌دقتی است. در آزمون بعدی سرعت خواندن دفترچه را ۱۰% کاهش دهید و محاسبات را در فضای مشخص چرک‌نویس کنید.';
         } elseif ($top === 'concept' || $top === 'forgot') {
             $recs[] = 'ضعف علمی یا فراموشی عامل اصلی خطاهای شماست. برای دروس درگیر، اختصاص ۲ واحد تست آموزشی و مرور خلاصه‌ها در اول هفته توصیه می‌شود.';
         } elseif ($top === 'time_rush' || $top === 'no_time' || $top === 'time') {
@@ -248,9 +248,9 @@ function mock_build_analysis(array $report, array $subjects, array $behavior, ar
     if (!$recs) $recs[]='روند کلی قابل قبول است؛ تمرکز اصلی روی حفظ نقاط قوت و تحلیل جزئی غلط‌ها باشد.';
 
     $summary = [];
-    $summary[] = 'شاخص کلی تحلیل آزمون '.$overall.'٪ ارزیابی شد.';
-    if ($rankScore !== null) $summary[] = 'جایگاه نسبی دانش‌آموز در این آزمون حدود '.$rankScore.'٪ از جامعه آماری است.';
-    if ($accuracy !== null) $summary[] = 'دقت پاسخ‌گویی '.$accuracy.'٪ و نرخ سوال‌های نزده '.($blankRate??0).'٪ ثبت شده است.';
+    $summary[] = 'شاخص کلی تحلیل آزمون '.$overall.'% ارزیابی شد.';
+    if ($rankScore !== null) $summary[] = 'جایگاه نسبی دانش‌آموز در این آزمون حدود '.$rankScore.'% از جامعه آماری است.';
+    if ($accuracy !== null) $summary[] = 'دقت پاسخ‌گویی '.$accuracy.'% و نرخ سوال‌های نزده '.($blankRate??0).'% ثبت شده است.';
     if ($weak) $summary[] = 'درس‌های نیازمند پیگیری فوری: '.implode('، ', array_map(fn($x)=>$x['name'], array_slice($weak,0,3))).'.';
     if ($strong) $summary[] = 'نقاط قوت آزمون: '.implode('، ', array_map(fn($x)=>$x['name'], array_slice($strong,0,3))).'.';
 
@@ -267,7 +267,7 @@ function mock_build_analysis(array $report, array $subjects, array $behavior, ar
       'action_plan'=>array_slice([
         $weak ? 'تحلیل عمیق '.($weak[0]['name']).' و استخراج ۵ علت اصلی افت' : 'مرور نقاط قوت و حفظ روتین فعلی',
         'ثبت دفترچه غلط‌ها در سه دسته: بی‌دقتی، مفهوم، زمان',
-        'طراحی هدف عددی برای آزمون بعدی: کاهش غلط یا سفید حداقل ۲۰٪',
+        'طراحی هدف عددی برای آزمون بعدی: کاهش غلط یا سفید حداقل ۲۰%',
       ],0,4),
       'summary'=>implode(' ', $summary),
     ];

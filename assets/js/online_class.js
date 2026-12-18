@@ -10,7 +10,7 @@ const onlineUsers=new Map(), tileToUser=new Map(), handUsers=new Set(), seenPerm
 const cssEsc=(v)=>window.CSS&&CSS.escape?CSS.escape(String(v)):String(v).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
 
 function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));}
-function faNum(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+function faNum(n){return (window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48)));}
 function letters(name){name=String(name||'کاربر').trim();return name.slice(0,2)||'ک';}
 function toast(m,t='in'){
  const ic={ok:'✓',wn:'!',er:'×',in:'i'}; const cl={ok:'tok',wn:'twn',er:'ter',in:'tin'};

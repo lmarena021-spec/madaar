@@ -196,7 +196,7 @@ panel_start('مرکز فرماندهی و تنظیمات مَدار', 'پیکر�
       <span style="font-size:2.5rem;color:var(--gold)"><?= icon('settings',40) ?></span>
       <div>
         <h3 style="font-size:1.5rem;font-weight:900;color:var(--text-1)">مرکز فرماندهی کلان مَدار (Enterprise Control Center)</h3>
-        <p class="muted mt-1" style="font-size:.9rem">کنترل یک‌پارچه‌ی بیش از ۹۰٪ قابلیت‌های سامانه، ماتریس برنامه‌ریزی، هوش مصنوعی و گیمیفیکیشن</p>
+        <p class="muted mt-1" style="font-size:.9rem">کنترل یک‌پارچه‌ی بیش از ۹۰% قابلیت‌های سامانه، ماتریس برنامه‌ریزی، هوش مصنوعی و گیمیفیکیشن</p>
       </div>
     </div>
     <span class="badge badge-gold flex gap-1" style="padding:8px 16px;font-weight:900;font-size:1rem;align-items:center"><?= icon('fire',18) ?> مَدار نسخه ۴.۰ لوکس</span>

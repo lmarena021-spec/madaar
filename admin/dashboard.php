@@ -150,7 +150,7 @@ $hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
   <div class="panel stat reveal in"><span class="icon-tile sage"><?= icon('users',26) ?></span><div><div class="v" data-live-advisor="students_total"><?= fa_num($stats['total']) ?></div><div class="k">کل دانش‌آموزان</div></div></div>
   <div class="panel stat reveal" data-d="1"><span class="icon-tile"><?= icon('check-circle',26) ?></span><div><div class="v" data-live-advisor="students_active"><?= fa_num($stats['active']) ?></div><div class="k">فعال</div></div></div>
   <div class="panel stat reveal" data-d="2"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('clock',26) ?></span><div><div class="v" data-live-advisor="students_pending"><?= fa_num($stats['pending']) ?></div><div class="k">در انتظار تأیید</div></div></div>
-  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',26) ?></span><div><div class="v"><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span>٪</div><div class="k">نرخ تکمیل تسک‌ها</div><div class="trend up">از <span data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></span> تسک</div></div></div>
+  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',26) ?></span><div><div class="v"><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span>%</div><div class="k">نرخ تکمیل تسک‌ها</div><div class="trend up">از <span data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></span> تسک</div></div></div>
 </div>
 
 <!-- ── سطح ۳: فعالیت و اقدام‌ها ── -->
@@ -211,7 +211,7 @@ $hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
     .yd-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}.yd-card{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:16px;padding:13px}.yd-card b{display:block;font-size:1.35rem;color:var(--text-1)}.yd-card span{font-size:.78rem;color:var(--text-3);font-weight:800}.yd-list{display:grid;gap:10px}.yd-row{display:grid;grid-template-columns:minmax(190px,1fr) 120px minmax(160px,240px) auto;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(255,255,255,.025),var(--surface-2));border:1px solid var(--border-soft);border-radius:16px;padding:12px}.yd-row.warn{border-color:rgba(217,116,116,.34);background:linear-gradient(135deg,rgba(217,116,116,.08),var(--surface-2))}.yd-pills{display:flex;gap:6px;flex-wrap:wrap}.yd-pill{font-size:.72rem;font-weight:900;padding:4px 8px;border-radius:999px;background:var(--surface-1);border:1px solid var(--border-soft);color:var(--text-2)}.yd-pill.good{color:var(--sage-light);border-color:rgba(95,174,123,.32)}.yd-pill.bad{color:var(--danger);border-color:rgba(217,116,116,.34)}.yd-mini{height:8px;background:var(--surface-3);border-radius:99px;overflow:hidden}.yd-mini span{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:99px}@media(max-width:760px){.yd-row{grid-template-columns:1fr}.yd-row .btn{width:100%}}
   </style>
   <div class="yd-summary">
-    <div class="yd-card"><b><?= fa_num($yPct) ?>٪</b><span>میانگین اجرای دیروز</span></div>
+    <div class="yd-card"><b><?= fa_num($yPct) ?>%</b><span>میانگین اجرای دیروز</span></div>
     <div class="yd-card"><b><?= fa_num($yFull) ?></b><span>تسک کامل</span></div>
     <div class="yd-card"><b><?= fa_num($yPartial) ?></b><span>تسک ناقص</span></div>
     <div class="yd-card"><b><?= fa_num($yMissed) ?></b><span>عدم اجرا</span></div>
@@ -223,7 +223,7 @@ $hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
       <?php foreach(array_slice($yesterdayRows, 0, 10) as $r): $st=$r['student']; $warn = $r['missed']>0 || $r['pct']<50; ?>
       <div class="yd-row <?= $warn?'warn':'' ?>">
         <div class="u-row"><span class="u-ava <?= $warn?'gold':'' ?>"><?= e(avatar_letters($st['full_name'])) ?></span><div><b><?= e($st['full_name']) ?></b><div class="muted" style="font-size:.78rem"><?= e($st['field'] ?: '—') ?></div></div></div>
-        <div><b style="font-size:1.05rem"><?= fa_num($r['pct']) ?>٪</b><div class="yd-mini mt-1"><span style="width:<?= $r['pct'] ?>%"></span></div></div>
+        <div><b style="font-size:1.05rem"><?= fa_num($r['pct']) ?>%</b><div class="yd-mini mt-1"><span style="width:<?= $r['pct'] ?>%"></span></div></div>
         <div class="yd-pills">
           <span class="yd-pill good">کامل <?= fa_num($r['full']) ?></span>
           <span class="yd-pill">ناقص <?= fa_num($r['partial']) ?></span>

@@ -976,7 +976,7 @@ function updater_write_file(string $rel, string $content): void
       <form method="post" data-async-update><?= csrf_field() ?><input type="hidden" name="action" value="self_update"><button class="btn self-update" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M6.1 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 11.9-3"/></svg>به‌روزرسانی خود updater</button></form>
     </div>
     <div class="progress-card" id="operationProgress" data-state="running" role="status" aria-live="polite" hidden>
-      <div class="progress-head"><div class="progress-title"><i class="progress-pulse" aria-hidden="true"></i><span id="progressTitle">عملیات به‌روزرسانی</span></div><span class="progress-percent" id="progressPercent">۰٪</span></div>
+      <div class="progress-head"><div class="progress-title"><i class="progress-pulse" aria-hidden="true"></i><span id="progressTitle">عملیات به‌روزرسانی</span></div><span class="progress-percent" id="progressPercent">۰%</span></div>
       <div class="progress-track" role="progressbar" aria-label="پیشرفت به‌روزرسانی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
       <p class="progress-message" id="progressMessage">آماده‌سازی…</p>
       <div class="progress-details"><span id="progressBytes">۰ بایت دریافت‌شده</span><span id="progressFiles"></span></div>
@@ -1003,12 +1003,12 @@ function updater_write_file(string $rel, string $content): void
   const files = document.getElementById('progressFiles');
   const title = document.getElementById('progressTitle');
   const result = document.getElementById('actionResult');
-  const fmt = new Intl.NumberFormat('fa-IR');
+  const fmt = new Intl.NumberFormat('fa-IR-u-nu-latn');
   const byteLabel = value => {
     const n = Number(value || 0);
     if (n < 1024) return fmt.format(n) + ' بایت';
-    if (n < 1024 * 1024) return (n / 1024).toLocaleString('fa-IR',{maximumFractionDigits:1}) + ' کیلوبایت';
-    return (n / (1024 * 1024)).toLocaleString('fa-IR',{maximumFractionDigits:2}) + ' مگابایت';
+    if (n < 1024 * 1024) return (n / 1024).toLocaleString('fa-IR-u-nu-latn',{maximumFractionDigits:1}) + ' کیلوبایت';
+    return (n / (1024 * 1024)).toLocaleString('fa-IR-u-nu-latn',{maximumFractionDigits:2}) + ' مگابایت';
   };
   function renderProgress(p) {
     if (!card || !p) return;
@@ -1017,7 +1017,7 @@ function updater_write_file(string $rel, string $content): void
     const value = Math.max(0, Math.min(100, Number(p.percent || 0)));
     if (fill) fill.style.width = value + '%';
     if (bar) bar.setAttribute('aria-valuenow', String(Math.round(value)));
-    if (percent) percent.textContent = fmt.format(Math.round(value)) + '٪';
+    if (percent) percent.textContent = fmt.format(Math.round(value)) + '%';
     if (message) message.textContent = p.message || 'در حال انجام…';
     if (bytes) { const sent=Number(p.downloaded_bytes||0), total=Number(p.download_total_bytes||0); bytes.textContent = byteLabel(sent) + (total > sent ? ' از ' + byteLabel(total) : '') + ' دریافت‌شده'; }
     if (files) files.textContent = Number(p.files_total || 0) > 0 ? fmt.format(p.files_done || 0) + ' از ' + fmt.format(p.files_total) + ' فایل' : '';

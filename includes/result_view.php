@@ -40,9 +40,9 @@ function render_result(array $rep, bool $showAnswers = true): void
     if ($total === 0) {
         $smartAdvice = ['title'=>'داده جهت ارزیابی کافی نیست','text'=>'آزمون فاقد پاسخ‌برگ یا سوال ثبت‌شده است.','class'=>'info'];
     } elseif ($wrong === 0 && $correct > 0) {
-        $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی!','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
+        $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی!','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰% موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
     } elseif ($konkurPct >= $actualAvgPct && $precision >= 75) {
-        $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
+        $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵%) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
     } elseif ($wrong > $correct) {
         $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط!','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
     } elseif ($blank > $total * 0.5) {
@@ -100,8 +100,8 @@ function render_result(array $rep, bool $showAnswers = true): void
       <!-- درصد واقعی نمره کل -->
       <div class="text-c relative" style="background:var(--surface-1);border:2px solid <?= $konkurPct>=50 ? 'var(--sage)' : ($konkurPct>=25 ? 'var(--gold)' : 'var(--danger)') ?>;padding:16px 28px;border-radius:20px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,0.3)">
         <span class="muted" style="font-size:.8rem;font-weight:800;display:block">نمره کل (با نمره منفی)</span>
-        <b style="font-size:2.4rem;font-weight:900;color:<?= $konkurPct>=50 ? '#8ae6ab' : ($konkurPct>=25 ? 'var(--gold-light)' : '#ff9a9a') ?>;font-family:monospace;margin:4px 0;display:block"><?= fa_num($konkurPct) ?>٪</b>
-        <span style="font-size:.7۵rem;color:var(--text-3);font-weight:bold">میانگین کل: <?= fa_num($actualAvgPct) ?>٪</span>
+        <b style="font-size:2.4rem;font-weight:900;color:<?= $konkurPct>=50 ? '#8ae6ab' : ($konkurPct>=25 ? 'var(--gold-light)' : '#ff9a9a') ?>;font-family:monospace;margin:4px 0;display:block"><?= fa_num($konkurPct) ?>%</b>
+        <span style="font-size:.7۵rem;color:var(--text-3);font-weight:bold">میانگین کل: <?= fa_num($actualAvgPct) ?>%</span>
       </div>
 
     </div>
@@ -149,7 +149,7 @@ function render_result(array $rep, bool $showAnswers = true): void
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
     <span class="icon-tile" style="background:rgba(111,155,192,0.15);color:var(--info);width:48px;height:48px"><?= icon('target',24) ?></span>
     <div>
-      <div class="v" style="font-size:1.8rem;font-weight:900;color:var(--info)"><?= fa_num($precision) ?>٪</div>
+      <div class="v" style="font-size:1.8rem;font-weight:900;color:var(--info)"><?= fa_num($precision) ?>%</div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:800">ضریب دقت (صحیح از کل‌زده)</div>
     </div>
   </div>

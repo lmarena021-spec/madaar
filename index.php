@@ -40,7 +40,7 @@ function hero_day_panel(): string
       <div class="dp-progress">
         <div class="dp-ring-wrap">
           <div class="dp-ring" style="--p:75"></div>
-          <span class="dp-ring-txt">۷۵٪</span>
+          <span class="dp-ring-txt">۷۵%</span>
         </div>
         <div class="dp-prog-body">
           <div class="dp-prog-top">
@@ -70,7 +70,7 @@ function hero_day_panel(): string
       </div>
 
       <div class="dp-foot">
-        <span><?= icon('target', 13) ?> ۷۶٪ اجرای این هفته</span>
+        <span><?= icon('target', 13) ?> ۷۶% اجرای این هفته</span>
         <span class="dp-foot-sep"></span>
         <span><?= icon('chart', 13) ?> گزارش شفاف هر روز</span>
       </div>
@@ -196,7 +196,7 @@ page_head('', '', ['landing.css']);
             <span class="td-pill">تست</span>
           </div>
           <div class="td-progress">
-            <span class="td-pct" data-td-pct>۰٪</span>
+            <span class="td-pct" data-td-pct>۰%</span>
             <div class="td-bar"><i data-td-bar></i></div>
             <span class="td-hint" data-td-hint>این تسک را تیک بزن</span>
           </div>
@@ -222,7 +222,7 @@ page_head('', '', ['landing.css']);
           <span>روز پیوسته</span>
         </div>
         <div class="mini-stat">
-          <b>۷۶٪</b>
+          <b>۷۶%</b>
           <span>اجرای این هفته</span>
         </div>
       </div>
@@ -269,7 +269,7 @@ page_head('', '', ['landing.css']);
         <!-- سه عدد که ادعا را زمینی می‌کند؛ ستون متن را هم‌قد کارت‌های کنارش می‌کند -->
         <div class="pb-stats">
           <div class="pb-stat">
-            <b>۸۰٪</b>
+            <b>۸۰%</b>
             <span>تسک‌های هفته که به انجام می‌رسد</span>
           </div>
           <div class="pb-stat">
@@ -589,14 +589,14 @@ foreach ($faq as [$q, $a]) {
   var done    = false;
 
   function faNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; });
+    return String(n).replace(/[۰-۹٠-٩]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - (d >= '۰' ? 0x6f0 : 0x660) + 48); });
   }
 
   function setState(isDone) {
     done = isDone;
     demo.classList.toggle('done', isDone);
     bar.style.width = isDone ? '100%' : '0';
-    pct.textContent = faNum(isDone ? 100 : 0) + '٪';
+    pct.textContent = faNum(isDone ? 100 : 0) + '%';
     hint.textContent = isDone ? 'همین یک تیک، پیشرفت را ساخت' : 'این تسک را تیک بزن';
     if (label) label.textContent = isDone ? 'این‌طوری کار می‌کند' : 'مَدار را امتحان کن';
   }

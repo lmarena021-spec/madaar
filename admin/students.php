@@ -56,7 +56,7 @@ panel_start('دانش‌آموزان', fa_num(count($students)) . ' دانش‌�
       <?php endif; ?>
     </div>
     <div>
-      <div class="between" style="font-size:.78rem;margin-bottom:6px"><span class="muted">پیشرفت کل</span><span class="fw-700"><?= fa_num($pct) ?>٪ · <?= fa_num(score_display((float)$s['done_tasks'])) ?>/<?= fa_num($s['total_tasks']) ?></span></div>
+      <div class="between" style="font-size:.78rem;margin-bottom:6px"><span class="muted">پیشرفت کل</span><span class="fw-700"><?= fa_num($pct) ?>% · <?= fa_num(score_display((float)$s['done_tasks'])) ?>/<?= fa_num($s['total_tasks']) ?></span></div>
       <div class="progress"><span data-w="<?= $pct ?>" style="width:0"></span></div>
     </div>
     <div class="sc-actions">

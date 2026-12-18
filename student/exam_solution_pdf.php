@@ -3,7 +3,7 @@
  * مَدار · Madar Study OS — Professional Genuine Exam Solution & Report Card PDF Export
  * -------------------------------------------------------------------------------------
  * خروجی PDF کارنامه واقعی و پاسخنامه کلیدی آزمون (بدون نمایش تصاویر و متن‌های اضافی)
- * تمامی آمارها از جمله رتبه در آزمون، میانگین کل و درصدها ۱۰۰٪ واقعی و محاسبه‌شده از دیتابیس هستند.
+ * تمامی آمارها از جمله رتبه در آزمون، میانگین کل و درصدها ۱۰۰% واقعی و محاسبه‌شده از دیتابیس هستند.
  */
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/models.php';
@@ -57,9 +57,9 @@ $smartAdvice = [];
 if ($total === 0) {
     $smartAdvice = ['title'=>'داده جهت ارزیابی کافی نیست','text'=>'آزمون فاقد پاسخ‌برگ یا سوال ثبت‌شده است.','class'=>'info'];
 } elseif ($wrong === 0 && $correct > 0) {
-    $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی!','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰٪ موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
+    $smartAdvice = ['title'=>'عملکرد بی‌نقص و بدون نمره منفی!','text'=>'تبریک! شما هیچ پاسخ غلطی در این آزمون نداشتید و کنترل نمره منفی شما ۱۰۰% موفق بوده است. استراتژی گزینش سوالات شما کاملاً علمی و دقیق است.','class'=>'success'];
 } elseif ($konkurPct >= $actualAvgPct && $precision >= 75) {
-    $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵٪) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
+    $smartAdvice = ['title'=>'عملکرد قدرتمند و بالاتر از میانگین','text'=>'نمره کل شما از میانگین کل شرکت‌کنندگان بالاتر است و ضریب دقت مطلوبی (بالای ۷۵%) ثبت کرده‌اید. با بررسی و تحلیل دقیق تست‌های غلط، عملکرد خود را ارتقاء دهید.','class'=>'success'];
 } elseif ($wrong > $correct) {
     $smartAdvice = ['title'=>'هشدار: نمره منفی سنگین و پیشی‌گرفتن پاسخ‌های غلط!','text'=>'تعداد پاسخ‌های اشتباه شما از پاسخ‌های صحیح بیشتر است. این موضوع به دلیل حدس‌زنی گزینه‌ها یا بی‌دقتی در محاسبات رخ داده و باعث کاهش درصد کل شده است.','class'=>'warn'];
 } elseif ($blank > $total * 0.5) {
@@ -299,18 +299,18 @@ function printSolution() {
 
     <div class="cover-hero">
       <div class="card hero">
-        <div style="font-size: 11px; font-weight: bold; color: var(--info); margin-bottom: 4px;">گزارش آماری ۱۰۰٪ واقعی دیتابیس</div>
+        <div style="font-size: 11px; font-weight: bold; color: var(--info); margin-bottom: 4px;">گزارش آماری ۱۰۰% واقعی دیتابیس</div>
         <h1><?= e($exam['title']) ?></h1>
         <p class="mt-1">داوطلب: <?= e($att['full_name'] ?? $u['full_name']) ?> · ثبت: <?= jalali_date($att['submitted_at'] ?? '', true) ?></p>
         <div style="margin-top: 14px; display: flex; gap: 8px;">
-          <span class="sec-badge" style="background: var(--info);">میانگین کل داوطلبان: <?= fa_num($actualAvgPct) ?>٪</span>
+          <span class="sec-badge" style="background: var(--info);">میانگین کل داوطلبان: <?= fa_num($actualAvgPct) ?>%</span>
         </div>
       </div>
       
       <!-- Box نمره واقعی کسب‌شده -->
       <div class="card score-card" style="background: linear-gradient(135deg, #112a1e 0%, #1f4230 100%); border: 2px solid #5fae7b; color: #fff;">
         <span class="k" style="color: #a3c9b1; font-size: 11px;">نمره واقعی کسب‌شده</span>
-        <b class="v" style="color: #8ae6ab; font-size: 36px; margin: 4px 0;"><?= fa_num($konkurPct) ?>٪</b>
+        <b class="v" style="color: #8ae6ab; font-size: 36px; margin: 4px 0;"><?= fa_num($konkurPct) ?>%</b>
         <span style="font-size: 10px; color: #dfe7df; font-weight: bold;">با نمره منفی</span>
       </div>
 
@@ -338,7 +338,7 @@ function printSolution() {
       </div>
       <div class="stat-box">
         <span class="k">ضریب دقت </span>
-        <b class="v gold"><?= fa_num($precision) ?>٪</b>
+        <b class="v gold"><?= fa_num($precision) ?>%</b>
       </div>
     </div>
 
@@ -386,7 +386,7 @@ function printSolution() {
                 <span class="green">✓ صحیح: <?= fa_num($secInfo['correct']) ?></span>
                 <span class="red">✗ غلط: <?= fa_num($secInfo['wrong']) ?></span>
                 <span style="background:#e8ece9; color:var(--dark)"> نزده: <?= fa_num($secInfo['blank']) ?></span>
-                <span class="gold font-mono">درصد: <?= fa_num($secInfo['percent']) ?>٪</span>
+                <span class="gold font-mono">درصد: <?= fa_num($secInfo['percent']) ?>%</span>
               </div>
             </div>
 

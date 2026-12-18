@@ -40,7 +40,7 @@ panel_start('آزمون‌ها', 'آزمون‌های تو', 'student', 'exams',
     </div>
     <div class="mt-4">
       <?php if($taken): ?>
-        <div class="between" style="margin-bottom:10px"><span class="muted" style="font-size:.82rem">درصد کل</span><span class="fw-800 gold" style="font-size:1.2rem"><?= fa_num(round((float)$e['total_score'])) ?>٪</span></div>
+        <div class="between" style="margin-bottom:10px"><span class="muted" style="font-size:.82rem">درصد کل</span><span class="fw-800 gold" style="font-size:1.2rem"><?= fa_num(round((float)$e['total_score'])) ?>%</span></div>
         <?php if($e['show_review']):?>
         <a href="<?= url('student/exam_result.php?attempt='.(int)$e['attempt_id']) ?>" class="btn btn-ghost btn-block"><?= icon('chart',16) ?> مشاهده کارنامه و پاسخنامه</a>
         <div class="flex items-center gap-2 mt-2 wrap">

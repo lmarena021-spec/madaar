@@ -58,11 +58,26 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Madar Numeric';
+  src: url('../fonts/DejaVuSans.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Madar Numeric';
+  src: url('../fonts/DejaVuSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---- explicit family hooks ---- */
 :root {
   --font-ui:      'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --font-display: 'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --font-num:     'Peyda', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-num:     'Madar Numeric', 'DejaVu Sans', 'Vazirmatn', sans-serif;
 
   /* semantic weights */
   --fw-thin: 100;

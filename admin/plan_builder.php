@@ -558,7 +558,7 @@ function builder_task_pill(array $t): string {
     $meta = [];
     if ($t['target_count']!==null) $meta[] = fa_num($t['target_count']).' '.e($t['target_unit']);
     if ($t['duration_min']) $meta[] = fa_num($t['duration_min']).' دقیقه';
-    if (($t['course_percent'] ?? null) !== null) $meta[] = fa_num((int)$t['course_percent']).'٪ کورس';
+    if (($t['course_percent'] ?? null) !== null) $meta[] = fa_num((int)$t['course_percent']).'% کورس';
     $metaStr = implode(' · ', $meta);
     $src = trim((string)($t['source'] ?? ''));
     $type = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];

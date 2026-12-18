@@ -149,7 +149,7 @@ panel_start('تحلیل آزمون‌ها', 'میز کار هوشمند ریشه
           <div style="text-align: left; display: flex; align-items: center; gap: 14px;">
             <div style="background: rgba(12,21,18,0.06); padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.03);">
               <span style="font-size: 11px; color: var(--text-3); display: block;">درصد کل</span>
-              <b style="font-size: 16px; color: var(--text-1);"><?= fa_num(round($it['score'], 1)) ?>٪</b>
+              <b style="font-size: 16px; color: var(--text-1);"><?= fa_num(round($it['score'], 1)) ?>%</b>
             </div>
             <?= icon('chevron-left', 16, 'text-muted', 'inherit') ?>
           </div>

@@ -52,7 +52,7 @@
         <div class="sm-goal">
           <div class="sm-goal-bar"><i id="smGoalFill"></i></div>
           <div class="sm-goal-legend">
-            <span id="smGoalPct">۰٪ از هدف</span>
+            <span id="smGoalPct">۰% از هدف</span>
             <span class="sm-goal-target" id="smGoalTarget"></span>
           </div>
         </div>
@@ -68,7 +68,7 @@
             <b>چقدر تسلط داشتی؟</b>
             <small>درصد پوشش این مبحث</small>
           </div>
-          <output class="sm-card-val" id="smCourseOut">۱۰۰٪</output>
+          <output class="sm-card-val" id="smCourseOut">۱۰۰%</output>
         </div>
 
         <input type="range" id="smCourseRange" min="0" max="100" value="100" step="5"
@@ -78,7 +78,7 @@
 
         <div class="sm-presets" role="group" aria-label="درصدهای آماده">
           <button type="button" data-course="100">کامل</button>
-          <button type="button" data-course="75">۷۵٪</button>
+          <button type="button" data-course="75">۷۵%</button>
           <button type="button" data-course="50">نصف</button>
           <button type="button" data-course="25">کم</button>
           <button type="button" data-course="0">صفر</button>

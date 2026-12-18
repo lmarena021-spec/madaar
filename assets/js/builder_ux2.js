@@ -119,7 +119,7 @@
   }
 
   function toFa(n) {
-    return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; });
+    return (window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48)));
   }
 
   /* ============================================ ۴) خانهٔ بعدی پیشنهادی */

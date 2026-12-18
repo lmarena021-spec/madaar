@@ -458,7 +458,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
       <!-- Box پیشرفت وزنی -->
       <div class="card score-card">
         <span class="k">پیشرفت وزنی برنامه</span>
-        <b class="v"><?= fa_num($s['progress_percent']) ?>٪</b>
+        <b class="v"><?= fa_num($s['progress_percent']) ?>%</b>
         <span class="sub">شاخص کل اجرای تسک‌ها</span>
       </div>
     </div>
@@ -502,7 +502,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
     <div class="insight-vip-suite">
       <div class="insight-header">
         <div style="display: flex; align-items: center; gap: 16px;">
-          <div class="insight-score-badge"><?= fa_num($analysis['overall']) ?>٪</div>
+          <div class="insight-score-badge"><?= fa_num($analysis['overall']) ?>%</div>
           <div>
             <div style="font-size: 11px; color: var(--gold); font-weight: 900;">شاخص بازدهی و کیفیت مطالعاتی</div>
             <h3 style="font-size: 19px; font-weight: 900; color: var(--dark); margin: 0;">تحلیل هوشمند مَدار (Madar AI Insight) · بتا</h3>
@@ -518,7 +518,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
         <?php foreach (['execution'=>'اجرای برنامه','consistency'=>'ثبات عملکرد','tests'=>'کیفیت تست‌زنی','study_quality'=>'کیفیت مطالعه','recovery'=>'خواب و ریکاوری','subject_balance'=>'تعادل درس‌ها'] as $k => $lbl): $v = (int)($analysis['scores'][$k] ?? 0); ?>
           <div class="sub-score-cell">
             <span><?= e($lbl) ?></span>
-            <b style="color: <?= $v >= 75 ? 'var(--success)' : ($v >= 50 ? 'var(--dark)' : 'var(--danger)') ?>;"><?= fa_num($v) ?>٪</b>
+            <b style="color: <?= $v >= 75 ? 'var(--success)' : ($v >= 50 ? 'var(--dark)' : 'var(--danger)') ?>;"><?= fa_num($v) ?>%</b>
           </div>
         <?php endforeach; ?>
       </div>
@@ -595,7 +595,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
         ?>
           <div class="trend-card">
             <span class="t-date"><?= jalali_date($hr['period_start']) ?></span>
-            <span class="t-pct"><?= fa_num($hPct) ?>٪</span>
+            <span class="t-pct"><?= fa_num($hPct) ?>%</span>
             <div style="width: 100%; height: 6px; background: #e0e6e2; border-radius: 999px; margin: 6px 0; overflow: hidden;">
               <div style="width: <?= min(100, $hPct) ?>%; height: 100%; background: var(--sage); border-radius: 999px;"></div>
             </div>
@@ -634,7 +634,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
               <td><b><?= e($pex['title']) ?></b></td>
               <td style="text-align: center;"><span class="badge" style="padding:2px 8px; font-size:11px; background:var(--surface-3);"><?= $pex['exam_type']==='comprehensive'?'جامع':'تکی' ?></span></td>
               <td style="text-align: center; font-family: monospace; font-size: 13px;"><?= jalali_date($pex['submitted_at'], true) ?></td>
-              <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--success); font-weight: 1000;"><?= fa_num($pScore) ?>٪</td>
+              <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--success); font-weight: 1000;"><?= fa_num($pScore) ?>%</td>
               <td style="text-align: center; font-family: monospace; font-size: 15px; color: var(--gold); font-weight: 1000;"><?= fa_num($pTaraz) ?></td>
             </tr>
             <?php endforeach; ?>
@@ -774,7 +774,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
               <td style="text-align: center; font-family: monospace; font-size: 14px;"><span style="color: <?= $msd > 0 ? 'var(--danger)' : 'var(--muted)' ?>; font-weight:1000;"><?= fa_num($msd) ?> مورد</span></td>
               <td style="text-align: center;">
                 <div style="display: flex; align-items: center; gap: 10px; justify-content: center;">
-                  <b style="font-family: monospace; font-size: 13px; width: 36px;"><?= fa_num($pct) ?>٪</b>
+                  <b style="font-family: monospace; font-size: 13px; width: 36px;"><?= fa_num($pct) ?>%</b>
                   <div style="width: 80px; height: 8px; background: #e0e6e2; border-radius: 999px; overflow: hidden; display: inline-block;">
                     <div style="width: <?= min(100, $pct) ?>%; height: 100%; background: <?= $pct >= 75 ? 'var(--success)' : ($pct >= 50 ? 'var(--dark)' : 'var(--danger)') ?>; border-radius: 999px;"></div>
                   </div>

@@ -36,10 +36,10 @@ foreach ($pts as $i=>$p) { $path .= ($i===0?'M':'L').round($p[0],1).' '.round($p
 $area = $path . 'L'.round($pts[count($pts)-1][0],1).' '.($h-$pad).' L'.$pad.' '.($h-$pad).' Z';
 ?>
 <div class="stat-cards">
-  <div class="panel stat reveal"><span class="icon-tile sage"><?= icon('target',24) ?></span><div><div class="v"><?= fa_num($atPct) ?>٪</div><div class="k">پیشرفت کلی</div></div></div>
+  <div class="panel stat reveal"><span class="icon-tile sage"><?= icon('target',24) ?></span><div><div class="v"><?= fa_num($atPct) ?>%</div><div class="k">پیشرفت کلی</div></div></div>
   <div class="panel stat reveal" data-d="1"><span class="icon-tile"><?= icon('check-circle',24) ?></span><div><div class="v"><?= fa_num($atDoneDisplay) ?></div><div class="k">امتیاز تسک‌ها</div></div></div>
   <div class="panel stat reveal" data-d="2"><span class="icon-tile sage"><?= icon('fire',24) ?></span><div><div class="v"><?= fa_num($u['streak']) ?></div><div class="k">استریک فعلی</div></div></div>
-  <div class="panel stat reveal" data-d="3"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('calendar',24) ?></span><div><div class="v"><?= fa_num($week['percent']) ?>٪</div><div class="k">این هفته · قرمز <?= fa_num($week['missed']) ?></div></div></div>
+  <div class="panel stat reveal" data-d="3"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('calendar',24) ?></span><div><div class="v"><?= fa_num($week['percent']) ?>%</div><div class="k">این هفته · قرمز <?= fa_num($week['missed']) ?></div></div></div>
 </div>
 
 <div class="panel-grid cols-2">
@@ -64,7 +64,7 @@ $area = $path . 'L'.round($pts[count($pts)-1][0],1).' '.($h-$pad).' L'.$pad.' '.
       <div class="empty-state" style="padding:30px">هنوز داده‌ای نیست</div>
     <?php else: foreach ($subjects as $s): ?>
     <div style="margin-bottom:14px">
-      <div class="between" style="font-size:.85rem;margin-bottom:5px"><span class="flex gap-2" style="align-items:center"><span class="subj-dot" style="background:<?= e($s['color']) ?>"></span><?= e($s['name']) ?></span><span class="fw-700"><?= fa_num($s['pct']) ?>٪</span></div>
+      <div class="between" style="font-size:.85rem;margin-bottom:5px"><span class="flex gap-2" style="align-items:center"><span class="subj-dot" style="background:<?= e($s['color']) ?>"></span><?= e($s['name']) ?></span><span class="fw-700"><?= fa_num($s['pct']) ?>%</span></div>
       <div class="progress"><span data-w="<?= $s['pct'] ?>" style="width:0;background:<?= e($s['color']) ?>"></span></div>
     </div>
     <?php endforeach; endif; ?>

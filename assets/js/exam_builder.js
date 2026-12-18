@@ -8,7 +8,7 @@
   let examId = parseInt(root.dataset.exam) || 0;
   const API = window.API_EXAM;
   const status = document.getElementById('saveStatus');
-  const faNum = (n)=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const faNum = (n)=>(window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48)));
   const esc = (s)=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let dirty = new Set();
   let metaDirty = false;
@@ -212,7 +212,7 @@
     for(let i=0; i<files.length; i++) fd.append('sheet[]', files[i]);
 
     try {
-      const d = await uploadFormData(API, fd, pct => setStatus('saving', 'در حال آپلود… ' + faNum(pct) + '٪'));
+      const d = await uploadFormData(API, fd, pct => setStatus('saving', 'در حال آپلود… ' + faNum(pct) + '%'));
       if (d.sheet_items) renderSheetThumbs(d.sheet_items);
       toast('فایل دفترچه با موفقیت آپلود و اضافه شد 📝', 'success');
       setStatus('saved','✓ آپلود شد');
@@ -270,7 +270,7 @@
         custom_keys: st.custom_keys
       }});
       qsDirty = false;
-      setStatus('saved','✓ ذخیره خودکار '+faNum(d.saved_at||new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})));
+      setStatus('saved','✓ ذخیره خودکار '+faNum(d.saved_at||new Date().toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'})));
       return true;
     }catch(e){
       setStatus('saved','ذخیره ناموفق');
@@ -637,7 +637,7 @@
     setStatus('saving','در حال ذخیره…');
     try{
       await api(API,{method:'POST',body:{action:'autosave',exam_id:examId,questions:payload}});
-      dirty.clear(); setStatus('saved','✓ ذخیره شد · '+faNum(new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})));
+      dirty.clear(); setStatus('saved','✓ ذخیره شد · '+faNum(new Date().toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'})));
     }catch(e){ setStatus('saved','ذخیره ناموفق'); }
   }
   setInterval(autosave, 5000);

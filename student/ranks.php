@@ -58,7 +58,7 @@ panel_start('رتبه‌ها', 'جایگاه شما در میان دانش‌آ�
   <p>رتبه‌بندی بر اساس درصد پیشرفت برنامه‌های منتشرشده، تعداد تسک‌های انجام‌شده و استریک محاسبه می‌شود.</p>
   <div class="rank-summary">
     <div class="rank-sum"><b><?= $myRank ? fa_num($myRank['rank']) : '—' ?></b><span>رتبه شما</span></div>
-    <div class="rank-sum"><b><?= $myRank ? fa_num($myRank['pct']).'٪' : '—' ?></b><span>پیشرفت شما</span></div>
+    <div class="rank-sum"><b><?= $myRank ? fa_num($myRank['pct']).'%' : '—' ?></b><span>پیشرفت شما</span></div>
     <div class="rank-sum"><b><?= fa_num(count($rows)) ?></b><span>دانش‌آموز فعال</span></div>
   </div>
 </section>
@@ -72,7 +72,7 @@ panel_start('رتبه‌ها', 'جایگاه شما در میان دانش‌آ�
         <div class="pod-medal"><?= fa_num($r['rank']) ?></div>
         <div class="pod-name"><?= e($r['name']) ?><?= $r['id']===(int)$u['id'] ? ' <span class="badge badge-gold">شما</span>' : '' ?></div>
         <div class="pod-meta"><?= e($r['field']) ?> <?= $r['grade'] ? '· '.e($r['grade']) : '' ?></div>
-        <div class="between mt-3" style="gap:10px"><div class="mini-progress" style="flex:1"><span style="width:<?= $r['pct'] ?>%"></span></div><b><?= fa_num($r['pct']) ?>٪</b></div>
+        <div class="between mt-3" style="gap:10px"><div class="mini-progress" style="flex:1"><span style="width:<?= $r['pct'] ?>%"></span></div><b><?= fa_num($r['pct']) ?>%</b></div>
       </div>
     <?php endforeach; ?>
   </div>
@@ -90,7 +90,7 @@ panel_start('رتبه‌ها', 'جایگاه شما در میان دانش‌آ�
             <td><span class="badge"><?= e($r['field']) ?></span></td>
             <td><?= fa_num($r['done_display']) ?> / <?= fa_num($r['total']) ?></td>
             <td><span class="badge badge-gold"><?= icon('fire',13) ?> <?= fa_num($r['streak']) ?></span></td>
-            <td style="min-width:170px"><div class="between" style="gap:10px"><div class="mini-progress" style="flex:1"><span style="width:<?= $r['pct'] ?>%"></span></div><b><?= fa_num($r['pct']) ?>٪</b></div></td>
+            <td style="min-width:170px"><div class="between" style="gap:10px"><div class="mini-progress" style="flex:1"><span style="width:<?= $r['pct'] ?>%"></span></div><b><?= fa_num($r['pct']) ?>%</b></div></td>
           </tr>
         <?php endforeach; ?>
         </tbody>

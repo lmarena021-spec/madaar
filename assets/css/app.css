@@ -432,8 +432,15 @@ body{ line-height:var(--lh-body); font-size:var(--fs-base); }
 p, .prose, .lead, .help{ max-width:68ch; }
 .panel p, .card p{ max-width:100%; }   /* داخل کارت، عرض خودش محدود است */
 
-/* اعداد فارسی یک‌عرض بمانند تا ستون‌های آماری نلرزند */
-.v, .stat .v, table td, table th, .fa-num{ font-variant-numeric: tabular-nums; }
+/* اعداد لاتین: شکل lining، عرض ثابت در آمار و فونت واضح‌تر برای KPIها */
+.v, .stat .v, table td, table th, .fa-num{
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.v, .stat .v, .fa-num, .pdp-day, input[type="number"]{
+  font-family: var(--font-num);
+}
+
 
 @media (max-width:520px){
   /* روی موبایل عنوان‌ها کوچک‌تر، ولی بدنه هرگز زیر ۱۵px نمی‌رود */

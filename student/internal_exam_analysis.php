@@ -12,7 +12,7 @@ if(!$attemptId){
   panel_start('تحلیل آزمون داخلی مَدار','یکی از آزمون‌های تکمیل‌شده را برای تحلیل انتخاب کن', 'student','exam_analyses',['mock_exam.css']);
   echo '<div class="mock-hero panel"><div><span class="badge badge-gold">تحلیل آزمون داخلی</span><h2>کدام آزمون را تحلیل کنیم؟</h2><p>بعد از هر آزمون داخلی، از همین صفحه می‌توانی تحلیل رفتاری و خروجی PDF بسازی.</p></div><a class="btn btn-ghost" href="'.url('student/exams.php').'">آزمون‌ها</a></div>';
   if(!$items) echo '<div class="panel"><div class="empty-state">هنوز آزمون داخلی ثبت‌شده‌ای نداری.</div></div>';
-  else { echo '<div class="mock-list">'; foreach($items as $it){ $href=url('student/internal_exam_analysis.php?attempt='.(int)$it['attempt_id']); echo '<a class="panel" href="'.$href.'"><b>'.e($it['exam_title']).'</b><span>'.jalali_date($it['submitted_at'],true).' · نمره '.fa_num(round((float)$it['total_score'],1)).'٪</span><div class="mt-2"><span class="badge '.($it['analysis_id']?'badge-sage':'badge-gold').'">'.($it['analysis_id']?'تحلیل ثبت شده':'نیاز به تحلیل').'</span></div></a>'; } echo '</div>'; }
+  else { echo '<div class="mock-list">'; foreach($items as $it){ $href=url('student/internal_exam_analysis.php?attempt='.(int)$it['attempt_id']); echo '<a class="panel" href="'.$href.'"><b>'.e($it['exam_title']).'</b><span>'.jalali_date($it['submitted_at'],true).' · نمره '.fa_num(round((float)$it['total_score'],1)).'%</span><div class="mt-2"><span class="badge '.($it['analysis_id']?'badge-sage':'badge-gold').'">'.($it['analysis_id']?'تحلیل ثبت شده':'نیاز به تحلیل').'</span></div></a>'; } echo '</div>'; }
   panel_end(); exit;
 }
 $payload=internal_attempt_payload($attemptId);
@@ -34,7 +34,7 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
 <div class="panel">
   <h3><?= icon('target',18) ?> خلاصه خودکار آزمون</h3>
   <div class="ma-grid">
-    <div><span>نمره کل</span><b><?= fa_num(round((float)$rep['attempt']['total_score'],1)) ?>٪</b></div>
+    <div><span>نمره کل</span><b><?= fa_num(round((float)$rep['attempt']['total_score'],1)) ?>%</b></div>
     <div><span>درست</span><b><?= fa_num($rep['attempt']['correct_count']) ?></b></div>
     <div><span>غلط</span><b><?= fa_num($rep['attempt']['wrong_count']) ?></b></div>
     <div><span>نزده</span><b><?= fa_num($rep['attempt']['blank_count']) ?></b></div>
@@ -44,10 +44,10 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
 
 <?php if($an): ?>
 <div class="mock-analysis panel">
-  <div class="ma-head"><div class="ma-score"><?= fa_num($an['overall']) ?>٪</div><div><b>تحلیل هوشمند آزمون داخلی <span class="badge badge-gold">مَدار</span></b><span><?= e($an['overall_label']) ?></span></div></div>
+  <div class="ma-head"><div class="ma-score"><?= fa_num($an['overall']) ?>%</div><div><b>تحلیل هوشمند آزمون داخلی <span class="badge badge-gold">مَدار</span></b><span><?= e($an['overall_label']) ?></span></div></div>
   <p><?= e($an['summary'] ?? '') ?></p>
   <?php if(!empty($an['alerts'])): ?><div class="ma-alerts"><?php foreach($an['alerts'] as $al): ?><div class="ia <?= e($al['level']) ?>"><b><?= e($al['title']) ?></b><span><?= e($al['text']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
-  <div class="ma-grid"><?php foreach(['result'=>'نتیجه','accuracy'=>'دقت','target'=>'هدف','risk'=>'ریسک'] as $k=>$lbl): ?><div><span><?= e($lbl) ?></span><b><?= fa_num($an['scores'][$k]??0) ?>٪</b></div><?php endforeach; ?></div>
+  <div class="ma-grid"><?php foreach(['result'=>'نتیجه','accuracy'=>'دقت','target'=>'هدف','risk'=>'ریسک'] as $k=>$lbl): ?><div><span><?= e($lbl) ?></span><b><?= fa_num($an['scores'][$k]??0) ?>%</b></div><?php endforeach; ?></div>
   <div class="ma-recs"><b>پیشنهادهای عملی</b><ul><?php foreach(($an['recommendations']??[]) as $rec): ?><li><?= e($rec) ?></li><?php endforeach; ?></ul></div>
   <div class="ma-recs action"><b>نقشه اقدام</b><ul><?php foreach(($an['action_plan']??[]) as $rec): ?><li><?= e($rec) ?></li><?php endforeach; ?></ul></div>
 </div>
@@ -118,5 +118,5 @@ panel_start('تحلیل آزمون داخلی مَدار','تحلیل رفتار
   <button class="btn btn-gold btn-lg" style="font-weight:900"><?= icon('check',18) ?> ثبت و ساخت تحلیل آزمون داخلی</button>
 </form>
 
-<div class="panel mt-4"><h3><?= icon('list',18) ?> تحلیل‌های داخلی قبلی</h3><?php if(!$reports): ?><div class="empty-state">هنوز تحلیلی ثبت نشده</div><?php else: ?><div class="mock-list"><?php foreach($reports as $it): ?><a href="?attempt=<?= (int)$it['attempt_id'] ?>"><b><?= e($it['exam_title']) ?></b><span><?= jalali_date($it['submitted_at'],true) ?> · نمره <?= fa_num(round((float)$it['total_score'],1)) ?>٪</span></a><?php endforeach; ?></div><?php endif; ?></div>
+<div class="panel mt-4"><h3><?= icon('list',18) ?> تحلیل‌های داخلی قبلی</h3><?php if(!$reports): ?><div class="empty-state">هنوز تحلیلی ثبت نشده</div><?php else: ?><div class="mock-list"><?php foreach($reports as $it): ?><a href="?attempt=<?= (int)$it['attempt_id'] ?>"><b><?= e($it['exam_title']) ?></b><span><?= jalali_date($it['submitted_at'],true) ?> · نمره <?= fa_num(round((float)$it['total_score'],1)) ?>%</span></a><?php endforeach; ?></div><?php endif; ?></div>
 <?php panel_end(); ?>

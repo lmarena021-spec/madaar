@@ -42,7 +42,7 @@
   const lightboxDownload = document.getElementById('lightboxDownload');
   let activeUploadXHR = null;
   let lastImageTrigger = null;
-  const fa = window.faNum || ((n)=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]));
+  const fa = window.faNum || ((n)=>(window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48))));
 
   let active = null;
   let pollTimer = null;
@@ -638,7 +638,7 @@
     const percent=Math.min(100,Math.max(0,Math.round(loaded/total*100)));
     if(uploadProgressBar) uploadProgressBar.style.width=percent+'%';
     uploadProgressTrack?.setAttribute('aria-valuenow',String(percent));
-    if(uploadProgressPercent) uploadProgressPercent.textContent=fa(percent)+'٪';
+    if(uploadProgressPercent) uploadProgressPercent.textContent=fa(percent)+'%';
     if(uploadProgressTitle) uploadProgressTitle.textContent=percent>=100?'در حال نهایی‌سازی فایل':'در حال بارگذاری فایل';
     if(uploadProgressDetail) uploadProgressDetail.textContent=`${humanSize(loaded)} از ${humanSize(total)}`;
   }
@@ -695,7 +695,7 @@
       uploadProgress.hidden=false;
       if(uploadProgressTitle) uploadProgressTitle.textContent='در حال آماده‌سازی فایل';
       if(uploadProgressDetail) uploadProgressDetail.textContent=`${attachment.file.name} · ${humanSize(attachment.file.size)}`;
-      if(uploadProgressPercent) uploadProgressPercent.textContent='۰٪';
+      if(uploadProgressPercent) uploadProgressPercent.textContent='۰%';
       if(uploadProgressBar) uploadProgressBar.style.width='0%';
       uploadProgressTrack?.setAttribute('aria-valuenow','0');
       setState('در حال بارگذاری…');

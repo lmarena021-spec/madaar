@@ -8,9 +8,58 @@
   const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
   window.MADAR = { csrf: CSRF };
 
-  /* ---------- Persian digits ---------- */
-  const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-  window.faNum = (n) => String(n).replace(/\d/g, d => FA[d]);
+  /* ---------- Latin digits, consistent in all visible UI text ---------- */
+  const DIGIT_MAP = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+  const LOCAL_NUMERALS = /[۰-۹٠-٩٪]/;
+  const normalizeDigits = value => String(value).replace(/[۰-۹٠-٩]/g, digit => DIGIT_MAP[digit]).replace(/٪/g, '%');
+  // Keep the legacy global name so existing page scripts all get the same behavior.
+  window.faNum = window.enNum = normalizeDigits;
+
+  const skipDigitText = node => {
+    const parent = node?.parentElement;
+    return !parent || !!parent.closest('script,style,noscript,textarea,[contenteditable]:not([contenteditable="false"])');
+  };
+  const normalizeTextNode = node => {
+    if (node?.nodeType !== Node.TEXT_NODE || skipDigitText(node) || !LOCAL_NUMERALS.test(node.nodeValue || '')) return;
+    node.nodeValue = normalizeDigits(node.nodeValue);
+  };
+  const DISPLAY_DIGIT_ATTRS = ['title','placeholder','aria-label','alt','data-tip','data-tooltip'];
+  const normalizeDisplayAttrs = element => {
+    if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+    for (const attr of DISPLAY_DIGIT_ATTRS) {
+      const value = element.getAttribute(attr);
+      if (value && LOCAL_NUMERALS.test(value)) element.setAttribute(attr, normalizeDigits(value));
+    }
+    if (element.matches('input[type="button"],input[type="submit"],input[type="reset"]')) {
+      const value = element.getAttribute('value');
+      if (value && LOCAL_NUMERALS.test(value)) element.setAttribute('value', normalizeDigits(value));
+    }
+  };
+  const normalizeDigitTree = root => {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) { normalizeTextNode(root); return; }
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      if (root.matches('script,style,noscript,textarea,[contenteditable]:not([contenteditable="false"])')) return;
+      normalizeDisplayAttrs(root);
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: node => skipDigitText(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    });
+    let node;
+    while ((node = walker.nextNode())) normalizeTextNode(node);
+    if (root.querySelectorAll) root.querySelectorAll('[title],[placeholder],[aria-label],[alt],[data-tip],[data-tooltip],input[type="button"],input[type="submit"],input[type="reset"]').forEach(normalizeDisplayAttrs);
+  };
+  normalizeDigitTree(document.body);
+  if ('MutationObserver' in window && document.body) {
+    const digitObserver = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData') normalizeTextNode(record.target);
+        else if (record.type === 'attributes') normalizeDisplayAttrs(record.target);
+        else record.addedNodes.forEach(normalizeDigitTree);
+      }
+    });
+    digitObserver.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:[...DISPLAY_DIGIT_ATTRS,'value']});
+  }
 
   /* ---------- Toast ---------- */
   const ICONS = {

@@ -33,7 +33,7 @@ panel_start('برنامه من', $plan ? (jalali_date($weekStart) . ' تا ' . j
   <?php if ($plan): $pp = plan_progress((int)$plan['id']); ?>
   <div class="flex gap-2 wrap">
     <a href="<?= url('student/plan_pdf.php?week='.$weekStart) ?>" target="_blank" class="btn btn-gold btn-sm"><?= icon('paperclip',14) ?> چاپ / ذخیره PDF</a>
-    <span class="badge badge-sage"><?= icon('target',14) ?> <?= fa_num($pp['percent']) ?>٪ تکمیل (<?= fa_num($pp['done_display']) ?>/<?= fa_num($pp['total']) ?>)</span>
+    <span class="badge badge-sage"><?= icon('target',14) ?> <?= fa_num($pp['percent']) ?>% تکمیل (<?= fa_num($pp['done_display']) ?>/<?= fa_num($pp['total']) ?>)</span>
   </div>
   <?php endif; ?>
 </div>
@@ -88,7 +88,7 @@ function student_task_card(array $t): string {
     } elseif ($t['duration_min']) {
         $meta[] = '<span class="st-prog">'.fa_num($t['duration_min']).' دقیقه</span>';
     }
-    if (isset($t['course_percent']) && $t['course_percent'] !== null) $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'٪ کورس</span>';
+    if (isset($t['course_percent']) && $t['course_percent'] !== null) $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'% کورس</span>';
     else $meta[] = '<span class="st-prog st-course"></span>';
     $typeLabel = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
     $subjTag = $t['subj_name'] ? '<span class="st-subj" style="background:'.e($color).'22;color:'.e($color).'">'.e($t['subj_name']).'</span>' : '';

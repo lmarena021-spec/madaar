@@ -78,7 +78,7 @@ panel_start('گزارش حرفه‌ای', $student['full_name'].' · '.report_ty
     </a>
   </div>
   <div class="stat-cards compact-stats">
-    <div class="panel stat"><span class="icon-tile sage">٪</span><div><div class="v"><?= fa_num($s['progress_percent']??0) ?>٪</div><div class="k">پیشرفت</div></div></div>
+    <div class="panel stat"><span class="icon-tile sage">%</span><div><div class="v"><?= fa_num($s['progress_percent']??0) ?>%</div><div class="k">پیشرفت</div></div></div>
     <div class="panel stat"><span class="icon-tile sage"><?= icon('clock',20) ?></span><div><div class="v"><?= fa_num($s['study_hours']??0) ?></div><div class="k">ساعت مؤثر</div></div></div>
     <div class="panel stat"><span class="icon-tile"><?= icon('check',20) ?></span><div><div class="v"><?= fa_num($s['tests_done']??0) ?></div><div class="k">تست</div></div></div>
     <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a">×</span><div><div class="v"><?= fa_num($s['missed']??0) ?></div><div class="k">قرمز</div></div></div>
@@ -95,7 +95,7 @@ panel_start('گزارش حرفه‌ای', $student['full_name'].' · '.report_ty
       <div class="insight-score-head" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--border-soft);padding:18px 24px;border-radius:var(--r-lg);margin-bottom:20px">
         <div style="display:flex;align-items:center;gap:16px">
           <div style="background:var(--gold-glass);color:var(--gold);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;box-shadow:0 0 16px rgba(217,178,95,0.2)">
-            <?= fa_num($an['overall']) ?>٪
+            <?= fa_num($an['overall']) ?>%
           </div>
           <div style="text-align:r">
             <div style="font-size:.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;font-weight:700">شاخص بازدهی و کیفیت مطالعاتی</div>
@@ -111,7 +111,7 @@ panel_start('گزارش حرفه‌ای', $student['full_name'].' · '.report_ty
         </div>
       </div>
       <p class="insight-summary"><?= e($an['summary']) ?></p>
-      <div class="insight-mini-row"><?php foreach(['execution'=>'اجرا','consistency'=>'ثبات','tests'=>'تست','recovery'=>'خواب/انرژی','subject_balance'=>'تعادل','burnout_risk'=>'ریسک افت'] as $k=>$lbl): ?><span><?= e($lbl) ?>: <b><?= fa_num($an['scores'][$k]??0) ?>٪</b></span><?php endforeach; ?></div>
+      <div class="insight-mini-row"><?php foreach(['execution'=>'اجرا','consistency'=>'ثبات','tests'=>'تست','recovery'=>'خواب/انرژی','subject_balance'=>'تعادل','burnout_risk'=>'ریسک افت'] as $k=>$lbl): ?><span><?= e($lbl) ?>: <b><?= fa_num($an['scores'][$k]??0) ?>%</b></span><?php endforeach; ?></div>
       <?php if($an['alerts']): ?><div class="insight-alerts compact"><?php foreach($an['alerts'] as $al): ?><div class="ia <?= e($al['level']) ?>"><b><?= e($al['title']) ?></b><span><?= e($al['text']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
       <div class="insight-recs"><b>پیشنهادها</b><ul><?php foreach($an['recommendations'] as $rec): ?><li><?= e($rec) ?></li><?php endforeach; ?></ul></div>
       <?php if(!empty($an['action_plan'])): ?><div class="insight-recs action"><b>نقشه اقدام</b><ul><?php foreach($an['action_plan'] as $rec): ?><li><?= e($rec) ?></li><?php endforeach; ?></ul></div><?php endif; ?>

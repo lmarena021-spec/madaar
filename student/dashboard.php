@@ -117,7 +117,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
     <span class="badge" style="background:rgba(12,21,18,.25);color:#0c1512;border:none"><?= icon('fire',15) ?> <?= fa_num($u['streak']) ?> روز پیاپی</span>
   </div>
   <div class="greet-progress">
-    <div class="between" style="font-size:.85rem;font-weight:700;margin-bottom:6px"><span>پیشرفت امروز</span><span><?= fa_num($todayPct) ?>٪ · کامل <?= fa_num($todayDone) ?> / ناقص <?= fa_num($todayPartial) ?></span></div>
+    <div class="between" style="font-size:.85rem;font-weight:700;margin-bottom:6px"><span>پیشرفت امروز</span><span><?= fa_num($todayPct) ?>% · کامل <?= fa_num($todayDone) ?> / ناقص <?= fa_num($todayPartial) ?></span></div>
     <div class="progress"><span data-w="<?= $todayPct ?>" style="width:0"></span></div>
   </div>
   <div class="mood-wrap">
@@ -181,9 +181,9 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
 <!-- ==== compact stats ==== -->
 <div class="stat-cards">
   <div class="panel stat reveal" data-d="2"><span class="icon-tile"><?= icon('check-circle',24) ?></span><div><div class="v"><?= fa_num($week['done_display']) ?>/<?= fa_num($week['total']) ?></div><div class="k">تسک‌های هفته</div></div></div>
-  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',24) ?></span><div><div class="v"><?= fa_num($week['percent']) ?>٪</div><div class="k">پیشرفت هفته</div></div></div>
+  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',24) ?></span><div><div class="v"><?= fa_num($week['percent']) ?>%</div><div class="k">پیشرفت هفته</div></div></div>
   <div class="panel stat reveal" data-d="4"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('fire',24) ?></span><div><div class="v"><?= fa_num($u['streak']) ?></div><div class="k">استریک</div></div></div>
-  <div class="panel stat reveal" data-d="5"><span class="icon-tile sage"><?= icon('trophy',24) ?></span><div><div class="v"><?= fa_num($todayPct) ?>٪</div><div class="k">امروز</div></div></div>
+  <div class="panel stat reveal" data-d="5"><span class="icon-tile sage"><?= icon('trophy',24) ?></span><div><div class="v"><?= fa_num($todayPct) ?>%</div><div class="k">امروز</div></div></div>
 </div>
 
 <!-- ==== week chart ==== -->
@@ -239,7 +239,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
           const lbl = document.querySelector('.greet-progress .between span:last-child');
           if(lbl && d.today_done !== undefined) {
             const fa = window.faNum || (n=>String(n));
-            lbl.textContent = fa(d.today_pct) + '٪ · کامل ' + fa(d.today_done) + ' / ناقص ' + fa(d.today_partial||0);
+            lbl.textContent = fa(d.today_pct) + '% · کامل ' + fa(d.today_done) + ' / ناقص ' + fa(d.today_partial||0);
           }
         }
         // آپدیت اعلان badge
@@ -264,7 +264,7 @@ panel_start('خانه', jalali_date('now'), 'student', 'dashboard', ['student.cs
         const lbl = document.querySelector('.greet-progress .between span:last-child');
         if(lbl) {
           const fa = window.faNum || (n=>String(n));
-          lbl.textContent = fa(d.today_pct) + '٪ · کامل ' + fa(d.today_full||0) + ' / ناقص ' + fa(d.today_partial||0);
+          lbl.textContent = fa(d.today_pct) + '% · کامل ' + fa(d.today_full||0) + ' / ناقص ' + fa(d.today_partial||0);
         }
       }
     });
@@ -287,7 +287,7 @@ function student_task_card(array $t): string {
     } elseif ($t['duration_min']) {
         $meta[] = '<span class="st-prog">'.fa_num($t['duration_min']).' دقیقه</span>';
     }
-    if (isset($t['course_percent']) && $t['course_percent'] !== null) $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'٪ کورس</span>';
+    if (isset($t['course_percent']) && $t['course_percent'] !== null) $meta[] = '<span class="st-prog st-course">'.fa_num((int)$t['course_percent']).'% کورس</span>';
     else $meta[] = '<span class="st-prog st-course"></span>';
     $typeLabel = TASK_TYPES[$t['task_type']]['label'] ?? $t['task_type'];
     $subjTag = $t['subj_name'] ? '<span class="st-subj" style="background:'.e($color).'22;color:'.e($color).'">'.e($t['subj_name']).'</span>' : '';

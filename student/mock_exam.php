@@ -29,7 +29,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
 <?php if($an): ?>
 <div class="mock-analysis panel">
   <div class="ma-head">
-    <div class="ma-score"><?= fa_num($an['overall']) ?>٪</div>
+    <div class="ma-score"><?= fa_num($an['overall']) ?>%</div>
     <div class="ma-head-info">
       <b>تحلیل هوشمند مَدار <span class="badge badge-gold">بتا</span></b>
       <span><?= e($an['overall_label']) ?></span>
@@ -48,7 +48,7 @@ panel_start('تحلیل آزمون آزمایشی/کنکور','ثبت و تحل�
   <?php endif; ?>
   <div class="ma-grid">
     <?php foreach(['result'=>'نتیجه','accuracy'=>'دقت','target'=>'هدف','risk'=>'ریسک'] as $k=>$lbl): ?>
-    <div><span><?= e($lbl) ?></span><b><?= fa_num($an['scores'][$k]??0) ?>٪</b></div>
+    <div><span><?= e($lbl) ?></span><b><?= fa_num($an['scores'][$k]??0) ?>%</b></div>
     <?php endforeach; ?>
   </div>
   <div class="ma-recs"><b>پیشنهادهای عملی</b>
@@ -331,7 +331,7 @@ let issueDraftRows = issues.length ? issues.map(x=>({...emptyIssue(), ...x})) : 
 function subjectMeta(){return [...document.querySelectorAll('.mock-subject-row')].map(r=>{const ins=[...r.querySelectorAll('input')];return {name:ins[0]?.value||'',from:parseInt(ins[1]?.value||'0'),to:parseInt(ins[2]?.value||'0')}}).filter(x=>x.name)}
 function subjectOptions(){return subjectMeta().map(x=>x.name)}
 function subjectForQuestion(q){const n=parseInt(q||0);const m=subjectMeta().find(x=>x.from&&x.to&&n>=x.from&&n<=x.to);return m?.name||''}
-function parseNums(t){return String(t||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split(/[^0-9]+/).map(Number).filter(Boolean)}
+function parseNums(t){return String(t||'').replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48)).split(/[^0-9]+/).map(Number).filter(Boolean)}
 function refreshBulkSubjects(){const sel=document.getElementById('bulkSubject'); if(!sel)return; const cur=sel.value; sel.innerHTML='<option value="">تشخیص/بدون درس</option>'+subjectOptions().map(s=>`<option ${cur===s?'selected':''}>${s}</option>`).join('')}
 function htmlAttr(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
 
@@ -394,7 +394,7 @@ function renderIssueRows(){
 
 function updateIssueBadge(){
   const b=document.getElementById('issueCountBadge');
-  if(b) b.textContent = `${issues.length} مورد ثبت‌شده`.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  if(b) b.textContent = `${issues.length} مورد ثبت‌شده`;
 }
 
 function collectIssues(){

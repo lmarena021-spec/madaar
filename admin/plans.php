@@ -47,7 +47,7 @@ panel_start('برنامه‌ها', 'مدیریت برنامه‌های هفتگ�
           <?php else:?><span class="badge badge-gold"><?= icon('edit',13) ?> پیش‌نویس</span><?php endif;?>
         </td>
         <td><?= fa_num($prog['total']) ?> تسک</td>
-        <td style="min-width:160px"><div class="between" style="gap:10px"><div class="progress" style="flex:1"><span data-w="<?= $prog['percent'] ?>" style="width:0"></span></div><span style="font-size:.82rem;font-weight:700"><?= fa_num($prog['percent']) ?>٪</span></div></td>
+        <td style="min-width:160px"><div class="between" style="gap:10px"><div class="progress" style="flex:1"><span data-w="<?= $prog['percent'] ?>" style="width:0"></span></div><span style="font-size:.82rem;font-weight:700"><?= fa_num($prog['percent']) ?>%</span></div></td>
         <td class="flex gap-2"><a href="<?= url('admin/plan_builder.php?student='.(int)$s['id'].'&week='.$weekStart) ?>" class="btn btn-gold btn-sm"><?= icon('edit',15) ?> ویرایش</a>
           <a href="<?= url('admin/reports.php?student='.(int)$s['id']) ?>" class="btn btn-ghost btn-sm btn-icon" data-tip="گزارش"><?= icon('chart',16) ?></a></td>
       </tr>

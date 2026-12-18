@@ -29,7 +29,7 @@ if (!$studentId) {
             <td><?= fa_num(score_display((float)$s['done_tasks'])) ?> / <?= fa_num($s['total_tasks']) ?></td>
             <td><span class="mini-status ok">✓ <?= fa_num($s['full_tasks']) ?></span> <span class="mini-status partial">● <?= fa_num($s['partial_tasks']) ?></span> <span class="mini-status missed">× <?= fa_num($s['missed_tasks']) ?></span></td>
             <td><span class="badge badge-gold"><?= icon('fire',13) ?> <?= fa_num($s['streak']) ?></span></td>
-            <td style="min-width:150px"><div class="between" style="gap:10px"><div class="progress" style="flex:1"><span data-w="<?= $pct ?>" style="width:0"></span></div><span style="font-size:.82rem;font-weight:700"><?= fa_num($pct) ?>٪</span></div></td>
+            <td style="min-width:150px"><div class="between" style="gap:10px"><div class="progress" style="flex:1"><span data-w="<?= $pct ?>" style="width:0"></span></div><span style="font-size:.82rem;font-weight:700"><?= fa_num($pct) ?>%</span></div></td>
             <td><a href="?student=<?= (int)$s['id'] ?>" class="btn btn-ghost btn-sm">جزئیات <?= icon('arrow-left',14) ?></a></td>
           </tr>
         <?php endforeach;?>
@@ -100,8 +100,8 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
   <div class="panel stat"><span class="icon-tile sage">✓</span><div><div class="v"><?= fa_num($stats['full']) ?></div><div class="k">کامل</div></div></div>
   <div class="panel stat"><span class="icon-tile">●</span><div><div class="v"><?= fa_num($stats['partial']) ?></div><div class="k">ناقص (نیم امتیاز)</div></div></div>
   <div class="panel stat"><span class="icon-tile" style="background:rgba(217,116,116,.16);color:#ff9a9a">×</span><div><div class="v"><?= fa_num($stats['missed']) ?></div><div class="k">تسک قرمز</div></div></div>
-  <div class="panel stat"><span class="icon-tile sage"><?= icon('target',22) ?></span><div><div class="v"><?= fa_num($stats['pct']) ?>٪</div><div class="k">پیشرفت وزنی</div></div></div>
-  <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)">٪</span><div><div class="v"><?= $stats['avg_course']!==null?fa_num($stats['avg_course']).'٪':'—' ?></div><div class="k">میانگین کورس</div></div></div>
+  <div class="panel stat"><span class="icon-tile sage"><?= icon('target',22) ?></span><div><div class="v"><?= fa_num($stats['pct']) ?>%</div><div class="k">پیشرفت وزنی</div></div></div>
+  <div class="panel stat"><span class="icon-tile" style="background:var(--gold-glass);color:var(--gold-light)">%</span><div><div class="v"><?= $stats['avg_course']!==null?fa_num($stats['avg_course']).'%':'—' ?></div><div class="k">میانگین کورس</div></div></div>
 </div>
 
 <div class="panel reveal mb-4">
@@ -158,7 +158,7 @@ panel_start('گزارش دانش‌آموز', $student['full_name'], 'admin', 'r
         <div class="st-meta">
           <span class="badge" style="font-size:.7rem"><?= e(TASK_TYPES[$t['task_type']]['label']??'') ?></span>
           <?php if($t['target_count']!==null):?><span class="st-prog"><?= fa_num($t['done_count']) ?>/<?= fa_num($t['target_count']) ?> <?= e($t['target_unit']) ?></span><?php endif;?>
-          <?php if($t['course_percent']!==null):?><span class="st-prog"><?= fa_num($t['course_percent']) ?>٪ کورس</span><?php endif;?>
+          <?php if($t['course_percent']!==null):?><span class="st-prog"><?= fa_num($t['course_percent']) ?>% کورس</span><?php endif;?>
           <?php $bonusScore = task_score($t); if($bonusScore > 1): ?><span class="st-prog bonus-score">امتیاز <?= fa_num(number_format($bonusScore,2)) ?></span><?php endif;?>
           <?php if($t['completed_at']):?><span class="st-prog"><?= icon('check',12) ?> <?= jalali_date($t['completed_at'], true) ?></span><?php endif;?>
           <?php if($fi):?><span class="st-feel"><?= icon($fi['icon'] ?? 'smile', 14) ?> <?= e($fi['label']) ?></span><?php endif;?>

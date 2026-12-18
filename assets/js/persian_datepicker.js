@@ -1,11 +1,10 @@
 /* مَدار · Jalali/Persian date picker for every date input */
 (() => {
   'use strict';
-  const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
   const EN = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
   const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
   const WEEK = ['ش','ی','د','س','چ','پ','ج'];
-  const fa = n => String(n).replace(/\d/g, d => FA[d]);
+  const latinDigits = n => String(n);
   const en = s => String(s || '').replace(/[۰-۹٠-٩]/g, d => EN[d] ?? d);
   const pad = n => String(n).padStart(2,'0');
 
@@ -54,7 +53,7 @@
   function gregFromInput(v){ const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? [+m[1],+m[2],+m[3]] : null; }
   function timeFromInput(v){ const m = String(v||'').match(/T(\d{2}:\d{2})/); return m ? m[1] : '08:00'; }
   function inputFromGreg(g){ return `${g[0]}-${pad(g[1])}-${pad(g[2])}`; }
-  function labelFromJ(j){ return `${fa(j[0])}/${fa(pad(j[1]))}/${fa(pad(j[2]))}`; }
+  function labelFromJ(j){ return `${latinDigits(j[0])}/${latinDigits(pad(j[1]))}/${latinDigits(pad(j[2]))}`; }
   function parseJalaliText(t){
     const nums = en(t).match(/\d+/g); if (!nums || nums.length < 3) return null;
     let [jy,jm,jd] = nums.map(Number); if (jy < 100) jy += 1400;
@@ -95,9 +94,9 @@
     for (let d=1; d<=len; d++) {
       const sel = selectedJ && selectedJ[0]===jy && selectedJ[1]===jm && selectedJ[2]===d;
       const tod = tJ[0]===jy && tJ[1]===jm && tJ[2]===d;
-      cells += `<button type="button" class="pdp-day ${sel?'selected':''} ${tod?'today':''}" data-d="${d}">${fa(d)}</button>`;
+      cells += `<button type="button" class="pdp-day ${sel?'selected':''} ${tod?'today':''}" data-d="${d}">${latinDigits(d)}</button>`;
     }
-    picker.innerHTML = `<div class="pdp-head"><button type="button" data-pdp-prev>‹</button><b>${MONTHS[jm-1]} ${fa(jy)}</b><button type="button" data-pdp-next>›</button></div><div class="pdp-week">${WEEK.map(x=>`<span>${x}</span>`).join('')}</div><div class="pdp-grid">${cells}</div><div class="pdp-foot"><button type="button" data-pdp-today>امروز</button><button type="button" data-pdp-clear>پاک‌کردن</button></div>`;
+    picker.innerHTML = `<div class="pdp-head"><button type="button" data-pdp-prev>‹</button><b>${MONTHS[jm-1]} ${latinDigits(jy)}</b><button type="button" data-pdp-next>›</button></div><div class="pdp-week">${WEEK.map(x=>`<span>${x}</span>`).join('')}</div><div class="pdp-grid">${cells}</div><div class="pdp-foot"><button type="button" data-pdp-today>امروز</button><button type="button" data-pdp-clear>پاک‌کردن</button></div>`;
     document.body.appendChild(picker);
     const r = ctx.visible.getBoundingClientRect();
     const top = Math.min(window.innerHeight - picker.offsetHeight - 10, r.bottom + 8);

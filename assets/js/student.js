@@ -1,7 +1,7 @@
 /* =============== Student interactions =============== */
 (() => {
   'use strict';
-  const faNum = (n)=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const faNum = (n)=>(window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48)));
   const feelingTypes = ['study','review','textbook','reading','analysis','custom'];
   let pendingRow = null;
   let selectedFeeling = '';
@@ -20,7 +20,7 @@
     const prog = row.querySelector('.st-prog-count');
     if (prog && d.target!=null) prog.textContent = faNum(d.done_count||0)+'/'+faNum(d.target)+' '+(prog.dataset.unit||'');
     const course = row.querySelector('.st-course');
-    if (course) course.textContent = d.course_percent!==null && d.course_percent!==undefined ? faNum(d.course_percent)+'٪ کورس' : '';
+    if (course) course.textContent = d.course_percent!==null && d.course_percent!==undefined ? faNum(d.course_percent)+'% کورس' : '';
     const badge = row.querySelector('.st-status-text');
     if (badge) badge.textContent = statusLabel(status);
     updateProgress();
@@ -76,7 +76,7 @@
       const pct = Math.min(100, Math.round((val / target) * 100));
       fill.style.width = pct + '%';
       if (val >= target) fill.classList.add(val > target ? 'over' : 'reached');
-      if (pctEl) pctEl.textContent = faNum(pct) + '٪ از هدف';
+      if (pctEl) pctEl.textContent = faNum(pct) + '% از هدف';
       if (tgtEl) tgtEl.textContent = 'هدف: ' + faNum(target) + ' ' + unit;
     } else {
       fill.style.width = val > 0 ? '100%' : '0%';
@@ -98,7 +98,7 @@
     const num = smEl('smCourse'), range = smEl('smCourseRange'), out = smEl('smCourseOut');
     if (num) num.value = v;
     if (range) range.value = v;
-    if (out) out.textContent = faNum(v) + '٪';
+    if (out) out.textContent = faNum(v) + '%';
     document.querySelectorAll('.sm-presets button').forEach(b=>{
       b.classList.toggle('active', parseInt(b.dataset.course,10) === v);
     });
@@ -293,7 +293,7 @@
     const bar = document.querySelector('.greet-progress .progress > span');
     if (bar) { bar.style.width = pct+'%';
       const lbl = bar.closest('.greet-progress')?.querySelector('.between span:last-child');
-      if (lbl) lbl.textContent = faNum(pct)+'٪ · کامل '+faNum(full)+' / ناقص '+faNum(partial);
+      if (lbl) lbl.textContent = faNum(pct)+'% · کامل '+faNum(full)+' / ناقص '+faNum(partial);
     }
   }
 

@@ -66,7 +66,7 @@ function render_chat(string $role): void
     <div class="chat-upload-progress" id="chatUploadProgress" hidden>
       <div class="upload-progress-copy"><span class="upload-progress-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 14v4.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></span><span><b id="uploadProgressTitle" role="status" aria-live="polite">در حال آماده‌سازی</b><small id="uploadProgressDetail">لطفاً صفحه را نبندید</small></span></div>
       <div class="upload-progress-track" role="progressbar" aria-label="پیشرفت بارگذاری" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="uploadProgressBar"></span></div>
-      <b class="upload-progress-percent" id="uploadProgressPercent">۰٪</b>
+      <b class="upload-progress-percent" id="uploadProgressPercent">۰%</b>
       <button type="button" id="uploadCancel" class="upload-cancel" aria-label="لغو بارگذاری">لغو</button>
     </div>
 

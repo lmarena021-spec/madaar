@@ -425,8 +425,7 @@
   }
 
   function fa(n) {
-    const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-    return String(n).replace(/\d/g, d => FA[d]);
+    return window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g, d => String.fromCharCode(d.charCodeAt(0) - (d >= '۰' ? 0x6f0 : 0x660) + 48));
   }
 
   // Start tour on button click

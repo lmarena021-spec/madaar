@@ -8,7 +8,7 @@
   const API = window.API_EXAM_TAKE;
   const attemptId = parseInt(env.dataset.attempt);
   const total = parseInt(env.dataset.total);
-  const faNum = (n)=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const faNum = (n)=>(window.enNum ? window.enNum(n) : String(n).replace(/[۰-۹٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-(d>='۰'?0x6f0:0x660)+48)));
   const qs = [...document.querySelectorAll('.exam-q')];
   let cur = 0;
   const state = window.EXAM_INIT || {};

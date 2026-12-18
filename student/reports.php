@@ -75,7 +75,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
 
 <div class="report-hero panel mb-4">
   <div><span class="muted">گزارش خودکار سیستم</span><h2>عملکرد <?= e(report_type_label($type)) ?></h2><p>این بخش به‌صورت خودکار از عملکرد همین بازه ساخته شده و همیشه قابل پیگیری است.</p></div>
-  <div class="report-score"><b><?= fa_num($snap['progress_percent']) ?>٪</b><span>پیشرفت وزنی</span></div>
+  <div class="report-score"><b><?= fa_num($snap['progress_percent']) ?>%</b><span>پیشرفت وزنی</span></div>
 </div>
 
 
@@ -90,7 +90,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
     <div class="insight-score-head" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;background:var(--surface-2);border:1px solid var(--border-soft);padding:18px 24px;border-radius:var(--r-lg);margin-bottom:20px">
       <div style="display:flex;align-items:center;gap:16px">
         <div style="background:var(--gold-glass);color:var(--gold);width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;box-shadow:0 0 16px rgba(217,178,95,0.2)">
-          <?= fa_num($analysis['overall']) ?>٪
+          <?= fa_num($analysis['overall']) ?>%
         </div>
         <div style="text-align:r">
           <div style="font-size:.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;font-weight:700">شاخص بازدهی و کیفیت مطالعاتی</div>
@@ -108,7 +108,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
     <p class="insight-summary"><?= e($analysis['summary']) ?></p>
     <div class="insight-grid">
       <?php foreach(['execution'=>'اجرای برنامه','consistency'=>'ثبات','tests'=>'تست‌زنی','study_quality'=>'کیفیت مطالعه','recovery'=>'خواب و انرژی','subject_balance'=>'تعادل درس‌ها','distraction_control'=>'کنترل حاشیه'] as $k=>$lbl): $v=(int)($analysis['scores'][$k]??0); ?>
-      <div class="insight-metric"><span><?= e($lbl) ?></span><b><?= fa_num($v) ?>٪</b><div class="progress"><span style="width:<?= min(100,$v) ?>%"></span></div></div>
+      <div class="insight-metric"><span><?= e($lbl) ?></span><b><?= fa_num($v) ?>%</b><div class="progress"><span style="width:<?= min(100,$v) ?>%"></span></div></div>
       <?php endforeach; ?>
     </div>
     <?php if($analysis['alerts']): ?><div class="insight-alerts"><?php foreach($analysis['alerts'] as $al): ?><div class="ia <?= e($al['level']) ?>"><b><?= e($al['title']) ?></b><span><?= e($al['text']) ?></span></div><?php endforeach; ?></div><?php endif; ?>
@@ -133,7 +133,7 @@ panel_start('گزارش‌دهی پیشرفته', report_type_label($type).' · 
   <?php if(empty($snap['by_subject'])): ?><div class="empty-state">داده‌ای برای این بازه نیست</div><?php else: ?>
   <div class="report-subjects">
     <?php foreach($snap['by_subject'] as $name=>$r): $pct=$r['tasks']?round($r['score']/$r['tasks']*100):0; ?>
-    <div class="report-subj"><b><?= e($name) ?></b><span><?= fa_num($pct) ?>٪ · <?= fa_num($r['tests']) ?> تست · <?= fa_num(round($r['minutes']/60,1)) ?> ساعت</span><div class="progress"><span style="width:<?= min(125,$pct) ?>%"></span></div></div>
+    <div class="report-subj"><b><?= e($name) ?></b><span><?= fa_num($pct) ?>% · <?= fa_num($r['tests']) ?> تست · <?= fa_num(round($r['minutes']/60,1)) ?> ساعت</span><div class="progress"><span style="width:<?= min(125,$pct) ?>%"></span></div></div>
     <?php endforeach; ?>
   </div>
   <?php endif; ?>

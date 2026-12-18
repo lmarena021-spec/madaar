@@ -573,9 +573,8 @@ const STUDENTS_DATA = <?= json_encode(array_map(fn($s)=>[
     'phone' => !empty($s['phone']),
 ], $students), JSON_UNESCAPED_UNICODE) ?>;
 
-function toPersianDigits(str){
-  const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-  return String(str).replace(/\d/g, d => fa[d]);
+function toLatinDigits(str){
+  return window.enNum ? window.enNum(str) : String(str).replace(/[۰-۹٠-٩]/g, d => String.fromCharCode(d.charCodeAt(0) - (d >= '۰' ? 0x6f0 : 0x660) + 48));
 }
 
 function formatPersianDate(iso){
@@ -588,7 +587,7 @@ function formatPersianDate(iso){
     const gm = d.getMonth();
     // تبدیل ساده میلادی به شمسی (تقریبی - 22 مارس اول فروردین)
     // برای دقت بیشتر از Intl استفاده می‌کنیم
-    const fmt = new Intl.DateTimeFormat('fa-IR', {year:'numeric',month:'long',day:'numeric'});
+    const fmt = new Intl.DateTimeFormat('fa-IR-u-nu-latn', {year:'numeric',month:'long',day:'numeric'});
     return fmt.format(d);
   } catch(e){ return iso; }
 }
@@ -596,7 +595,7 @@ function formatPersianDate(iso){
 function formatTime(time){
   if(!time) return '—';
   const parts = time.split(':');
-  return toPersianDigits(parts[0] + ':' + parts[1]);
+  return toLatinDigits(parts[0] + ':' + parts[1]);
 }
 
 function buildSmsMessage(){
@@ -636,7 +635,7 @@ function updatePreview(){
     count = document.querySelectorAll('#multiStudentsList input[type="checkbox"]:checked').length;
   }
   const statusEl = document.getElementById('smsStatus');
-  if(statusEl) statusEl.textContent = toPersianDigits(count);
+  if(statusEl) statusEl.textContent = toLatinDigits(count);
 
   // زمان
   const time = document.getElementById('session_time')?.value || '';

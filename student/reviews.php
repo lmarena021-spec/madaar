@@ -96,7 +96,7 @@ panel_start('سیستم مرور هوشمند', 'موتور قدرتمند با�
   <div class="panel stat reveal in" style="background:var(--surface-2);border:1px solid var(--border-soft);padding:20px">
     <span class="icon-tile" style="background:rgba(217,178,95,0.15);color:var(--gold);width:48px;height:48px"><?= icon('sparkles',24) ?></span>
     <div>
-      <div class="v" style="font-size:1.8rem;font-weight:900"><?= fa_num($retrievalScore) ?>٪</div>
+      <div class="v" style="font-size:1.8rem;font-weight:900"><?= fa_num($retrievalScore) ?>%</div>
       <div class="k" style="font-size:.9rem;color:var(--text-2);font-weight:700">شاخص موفقیت بازیابی</div>
     </div>
   </div>
