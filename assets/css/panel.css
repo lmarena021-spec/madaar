@@ -591,6 +591,9 @@
 @keyframes madar-content-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes madar-shell-out{to{opacity:.86}}
 @keyframes madar-shell-in{from{opacity:.86}to{opacity:1}}
+/* Browsers without an active cross-document transition still get a soft page entrance. */
+.panel-motion-fallback .content{animation:madar-content-arrive 280ms cubic-bezier(.2,.72,.25,1) both}
+@keyframes madar-content-arrive{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 
 /* A tiny, honest-as-indeterminate signal covers server wait before the new page arrives. */
 .page-navigation-progress{position:fixed;z-index:2000;inset:env(safe-area-inset-top,0px) 0 auto;height:3px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .16s ease}
@@ -601,6 +604,7 @@
 .page-navigation-progress.is-complete{opacity:0;transition-delay:.12s}
 @media(prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-delay:0ms!important}
+  .panel-motion-fallback .content{animation-duration:.01ms!important;animation-delay:0ms!important}
   .page-navigation-progress,.page-navigation-progress>span{transition:none!important}
   .page-navigation-progress>span{transform:scaleX(.32)!important}
 }

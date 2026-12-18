@@ -113,6 +113,17 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
   <?php foreach ($extraCss as $c): ?>
   <link rel="stylesheet" href="<?= asset('css/' . $c) ?>">
   <?php endforeach; ?>
+  <?php if (in_array('panel.css', $extraCss, true)): ?>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.classList.add('panel-motion-fallback');
+      window.addEventListener('pagereveal', event => {
+        root.classList.toggle('panel-motion-fallback', !event.viewTransition);
+      });
+    })();
+  </script>
+  <?php endif; ?>
   <!-- فونت از خود سرور: هیچ درخواست خارجی و هیچ انتظاری در <head> نیست.
        (قبلاً jsDelivr اینجا بود و در ایران کل صفحه را قفل می‌کرد) -->
   <meta name="csrf-token" content="<?= function_exists('csrf_token') ? e(csrf_token()) : '' ?>">
