@@ -374,11 +374,8 @@ h1,h2,h3,h4 { line-height: 1.3; font-weight: 800; letter-spacing: -.01em; }
    می‌شدند — دقیقاً همان چیزی که در اسکرین‌شات دیده می‌شد: اولی تراز،
    بقیه پایین‌تر. این‌جا فقط اثر همان قانون در ردیف‌ها خنثی می‌شود.
 ---------------------------------------------------------------------------- */
-.panel-grid>.panel+.panel,.panel-grid>form.panel+.panel,.panel-grid>.panel+form.panel,
-.stat-cards>.panel+.panel,
-.student-grid>.card+.card,.exam-grid>.card+.card,
-.mock-list>.panel+.panel,.ma-alerts>.panel+.panel,.ma-grid>.panel+.panel,.ma-grid>.card+.card,
-.grid>.panel+.panel,.grid>.card+.card,.grid>form.panel+.panel{margin-top:0!important}
+:is(.panel-grid,.stat-cards,.student-grid,.exam-grid,.mock-list,.ma-alerts,.ma-grid,.grid,.flex,.between,.cols-2,.cols-3)
+  > :is(.panel,.card) + :is(.panel,.card){margin-block-start:0!important}
 
 /* ============================================================================
    ۱) مقیاس تایپوگرافی

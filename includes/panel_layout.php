@@ -19,6 +19,8 @@ function avatar_letters(string $name): string
 function panel_start(string $title, string $subtitle, string $role, string $active, array $extraCss = []): void
 {
     $u = current_user();
+    $headerArea = $role === 'admin' ? 'پنل مشاور' : 'پنل دانش‌آموز';
+    $headerIdentity = $role === 'admin' ? 'مشاور' : 'دانش‌آموز';
     page_head($title, '', array_merge(['panel.css'], $extraCss));
 
     $items = $role === 'admin' ? [
@@ -112,29 +114,37 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
 
   <div class="app-main">
     <a href="#main-content" class="skip-link">رفتن به محتوای اصلی</a>
-    <header class="topbar">
-      <div class="flex gap-3" style="align-items:center">
-        <button class="tb-btn mobile-bar" data-side-open aria-label="باز کردن منوی پنل" aria-controls="sidebar" aria-expanded="false"><?= icon('menu') ?></button>
-        <div class="tb-title">
-          <h1><?= e($title) ?></h1>
-          <?php if ($subtitle): ?><p><?= e($subtitle) ?></p><?php endif; ?>
+    <header class="topbar topbar-<?= $role === 'admin' ? 'advisor' : 'student' ?>">
+      <div class="topbar-inner">
+        <div class="tb-lead">
+          <button class="tb-btn mobile-bar" data-side-open aria-label="باز کردن منوی پنل" aria-controls="sidebar" aria-expanded="false"><?= icon('menu',19) ?></button>
+          <div class="tb-title">
+            <span class="tb-context"><i></i><?= e($headerArea) ?></span>
+            <h1><?= e($title) ?></h1>
+            <?php if ($subtitle): ?><p><?= e($subtitle) ?></p><?php endif; ?>
+          </div>
         </div>
-      </div>
-      <div class="tb-actions">
-        <?php if ($role === 'admin' || $role === 'advisor'): ?>
-      <?php if (($u['role'] ?? '') !== 'advisor' || advisor_can_access_page((int)$u['id'], 'guide')): ?>
-      <a href="<?= url('admin/guide.php') ?>" class="btn btn-ghost btn-sm flex items-center gap-1.5" style="font-weight: 900; border: 1px solid var(--gold); border-radius: 12px; height: 38px; color: var(--gold-light);">
-        <?= icon('book-open', 17) ?> <span>راهنما</span>
-      </a>
-      <?php endif; ?>
-        <?php else: ?>
-      <a href="<?= url('student/guide.php') ?>" class="btn btn-ghost btn-sm flex items-center gap-1.5" style="font-weight: 900; border: 1px solid var(--sage); border-radius: 12px; height: 38px; color: var(--sage-light);">
-        <?= icon('book-open', 17) ?> <span>راهنما</span>
-      </a>
-        <?php endif; ?>
-        <a href="<?= url($role==='admin'?'admin/messages.php':'student/messages.php') ?>" class="tb-btn" data-tip="پیام‌ها"><?= icon('message',20) ?><?php if($msgCount>0):?><span class="dot"></span><?php endif;?></a>
-        <button class="tb-btn" id="notifBtn" data-tip="اعلان‌ها"><?= icon('bell',20) ?><?php if($notifCount>0):?><span class="dot"></span><?php endif;?></button>
-        <span class="badge badge-sage" style="padding:8px 12px"><?= icon('fire',15) ?> <span data-live-streak><?= fa_num($u['streak'] ?? 0) ?></span> روز</span>
+        <div class="tb-actions">
+          <span class="tb-date"><?= icon('calendar',16) ?><span><?= jalali_date('now') ?></span></span>
+          <span class="tb-separator" aria-hidden="true"></span>
+          <?php if ($role === 'admin'): ?>
+            <?php if (($u['role'] ?? '') !== 'advisor' || advisor_can_access_page((int)$u['id'], 'guide')): ?>
+            <a href="<?= url('admin/guide.php') ?>" class="tb-guide" title="راهنمای پنل"><?= icon('book-open',17) ?><span>راهنما</span></a>
+            <?php endif; ?>
+          <?php else: ?>
+            <a href="<?= url('student/guide.php') ?>" class="tb-guide" title="راهنمای پنل"><?= icon('book-open',17) ?><span>راهنما</span></a>
+          <?php endif; ?>
+          <a href="<?= url($role==='admin'?'admin/messages.php':'student/messages.php') ?>" class="tb-btn tb-icon-btn" data-tip="پیام‌ها" aria-label="پیام‌ها" title="پیام‌ها"><?= icon('message',19) ?><?php if($msgCount>0):?><span class="dot"></span><?php endif;?></a>
+          <button class="tb-btn tb-icon-btn" id="notifBtn" data-tip="اعلان‌ها" aria-label="اعلان‌ها" title="اعلان‌ها"><?= icon('bell',19) ?><?php if($notifCount>0):?><span class="dot"></span><?php endif;?></button>
+          <?php if ($role === 'student'): ?>
+            <span class="tb-streak" title="روزهای پیاپی فعالیت"><?= icon('fire',15) ?><span data-live-streak><?= fa_num($u['streak'] ?? 0) ?></span><small>روز</small></span>
+          <?php endif; ?>
+          <span class="tb-separator tb-user-separator" aria-hidden="true"></span>
+          <div class="tb-user-chip">
+            <span class="tb-user-avatar"><?= e(avatar_letters((string)$u['full_name'])) ?></span>
+            <span class="tb-user-copy"><b><?= e($u['full_name']) ?></b><small><?= e($headerIdentity) ?></small></span>
+          </div>
+        </div>
       </div>
     </header>
     <main class="content" id="main-content" tabindex="-1">
