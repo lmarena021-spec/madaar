@@ -2340,7 +2340,7 @@ body.copy-mode .cell { cursor:copy; }
 
 /* ============================================================================
    Plan builder — desktop fit mode (100% zoom)
-   Keep the full week visible; reserve scrolling for the task details, not the page.
+   Keep the whole week in the page flow; scroll the panel, not a clipped grid.
    ============================================================================ */
 @media (min-width: 861px) {
   .builder-top { padding: 10px 12px; margin-bottom: 8px; gap: 10px; }
@@ -2657,33 +2657,245 @@ body.copy-mode .cell { cursor:copy; }
   #taskModal .task-modal-full,#taskModal .subj-chip,#taskModal .type-opt{transition:none !important}
 }
 
-/* Keep the weekly grid and task composer inside the desktop viewport. */
+/* Desktop planner canvas and task composer: spacious grid, compact no-scroll dialog. */
 @media (min-width:861px) {
+  /* Keep all seven days on the page; page scrolling remains on .app-main, never in the grid box. */
   .plan-wrap,
   .plan-wrap[data-density="compact"] {
-    height:clamp(240px, calc(100dvh - 580px), 400px);
-    max-height:calc(100dvh - 500px) !important;
-    flex:0 0 auto;
-    overflow:auto !important;
-    overscroll-behavior:contain;
-    scrollbar-gutter:stable;
+    height:auto !important;
+    max-height:none !important;
+    overflow:visible !important;
   }
   .plan-grid,
-  .plan-wrap[data-density="compact"] .plan-grid { min-width:0 !important; }
-  .plan-wrap .plan-grid .cell {
-    height:clamp(42px, calc((100dvh - 550px) / 7), 52px) !important;
-    min-height:0 !important;
+  .plan-wrap[data-density="compact"] .plan-grid {
+    width:100% !important;
+    min-width:0 !important;
+    table-layout:fixed;
   }
+  .plan-grid thead th:not(.day-col) { min-width:0 !important; }
+  .plan-grid thead th.day-col,
+  .plan-grid .day-cell { width:74px !important; min-width:74px !important; }
+
   #taskModal.modal-backdrop {
     position:fixed !important; inset:0 !important; width:auto !important; height:auto !important;
-    padding:20px !important; align-items:center !important; justify-content:center !important;
-    overflow-y:auto !important;
+    padding:12px !important; align-items:center !important; justify-content:center !important;
+    overflow:hidden !important; background:rgba(4,9,7,.84) !important;
   }
   #taskModal .task-modal-full {
-    flex:0 1 auto !important; width:min(1060px, calc(100vw - 48px)) !important;
-    max-width:1060px !important; height:auto !important; max-height:calc(100dvh - 40px) !important;
-    min-height:0 !important; margin:auto !important; border-radius:22px !important;
+    display:flex !important; flex:0 1 auto !important; flex-direction:column !important;
+    width:min(1240px, calc(100vw - 32px)) !important; max-width:1240px !important;
+    height:auto !important;
+    max-height:calc(100dvh - 24px) !important; min-height:0 !important; margin:auto !important;
+    overflow:hidden !important; border-radius:26px !important;
+    background:linear-gradient(145deg,#202c25 0%,#17221c 52%,#121a16 100%) !important;
+    box-shadow:0 32px 100px rgba(0,0,0,.62),0 0 0 1px rgba(203,172,128,.10) !important;
   }
-  #taskModal .tm-form { flex:1 1 auto !important; min-height:0 !important; overflow:hidden !important; }
-  #taskModal .tm-grid { flex:1 1 auto !important; min-height:0 !important; overflow-y:auto !important; }
+  #taskModal .tm-head {
+    min-height:62px !important; padding:9px 22px !important;
+    border-bottom:1px solid rgba(255,255,255,.075) !important;
+    background:linear-gradient(90deg,rgba(255,255,255,.025),rgba(255,255,255,.005)) !important;
+  }
+  #taskModal .tm-title h3 { font-size:1.16rem !important; letter-spacing:-.02em; }
+  #taskModal .tm-sub { color:#aebbb2 !important; font-size:.75rem !important; }
+  #taskModal .tm-dest {
+    min-height:42px !important; padding:6px 22px !important;
+    border-bottom:1px solid rgba(255,255,255,.065) !important;
+    background:rgba(203,172,128,.035) !important;
+  }
+  #taskModal .tm-dest b { color:#e4c99b !important; font-size:.82rem !important; }
+  #taskModal .tm-form { display:flex !important; flex:1 1 auto !important; flex-direction:column !important; min-height:0 !important; overflow:visible !important; }
+  #taskModal .tm-grid {
+    display:grid !important; flex:1 1 auto !important; min-height:0 !important;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+    align-content:start !important; align-items:start !important; gap:18px !important;
+    width:100% !important; max-width:none !important; margin:0 !important; padding:14px 22px !important;
+    overflow:visible !important;
+  }
+  #taskModal .tm-col { min-width:0 !important; height:auto !important; justify-content:flex-start !important; gap:10px !important; }
+  #taskModal .tm-col .field {
+    min-width:0; padding:10px 12px !important; border:1px solid rgba(255,255,255,.075) !important;
+    border-radius:15px !important; background:rgba(255,255,255,.025) !important;
+    box-shadow:0 5px 18px rgba(0,0,0,.08) !important;
+  }
+  #taskModal .tm-col .field>label,
+  #taskModal .tm-section-head {
+    margin:0 0 7px !important; font-size:.79rem !important; line-height:1.35 !important;
+    color:#d8e0da !important;
+  }
+  #taskModal .tm-section-head { justify-content:space-between; }
+  #taskModal .tm-section-head .muted { font-size:.69rem !important; color:#91a198 !important; }
+  #taskModal .type-grid,
+  #taskModal #typeMore .type-grid {
+    display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:6px !important;
+  }
+  #taskModal button.type-opt {
+    min-width:0 !important; min-height:50px !important; padding:5px 4px !important;
+    gap:3px !important; border-radius:12px !important;
+    border-color:rgba(255,255,255,.075) !important; background:rgba(8,15,11,.25) !important;
+    color:#c8d2cb !important;
+  }
+  #taskModal .type-opt .icon-tile { width:22px !important; height:22px !important; border-radius:7px !important; }
+  #taskModal .type-opt .t { font-size:.67rem !important; line-height:1.2 !important; white-space:nowrap; }
+  #taskModal .type-opt.active {
+    border-color:rgba(138,167,145,.58) !important;
+    background:linear-gradient(145deg,rgba(107,136,114,.24),rgba(107,136,114,.10)) !important;
+    color:#e2eee4 !important; box-shadow:inset 0 0 0 1px rgba(138,167,145,.08) !important;
+  }
+  #taskModal .type-more { margin-top:6px !important; }
+  #taskModal .type-more-toggle,
+  #taskModal .tm-more-toggle {
+    min-height:30px !important; margin-top:6px !important; padding:4px 9px !important;
+    border-radius:9px !important; color:#aebbb2 !important; font-size:.69rem !important;
+    background:rgba(255,255,255,.025) !important;
+  }
+  #taskModal .tm-quick-block { padding:0 2px; }
+  #taskModal .tm-quick-presets { gap:6px !important; }
+  #taskModal .tm-preset {
+    min-height:34px !important; padding:5px 10px !important; border-radius:10px !important;
+    border-color:rgba(255,255,255,.085) !important; background:#1a261f !important;
+    color:#d1dbd4 !important; font-size:.72rem !important;
+  }
+  #taskModal .tm-preset:hover,
+  #taskModal .tm-preset:focus-visible {
+    transform:translateY(-1px); border-color:rgba(138,167,145,.48) !important;
+    background:rgba(107,136,114,.16) !important; color:#edf3ee !important;
+  }
+  #taskModal .tm-subj-search { min-height:38px !important; height:38px !important; margin:0 0 7px !important; padding:7px 11px !important; font-size:.82rem !important; }
+  #taskModal .subj-chips,
+  #taskModal .subj-chips.searching { gap:5px !important; }
+  #taskModal .subj-chip {
+    min-height:30px !important; padding:4px 9px !important; border-radius:9px !important;
+    background:rgba(255,255,255,.025) !important; color:#d1dbd4 !important;
+    font-size:.70rem !important; line-height:1.2 !important;
+  }
+  #taskModal .subj-chip:hover { background:rgba(107,136,114,.10) !important; color:#f0f4f1 !important; }
+  #taskModal .subj-chip.active {
+    border-color:rgba(138,167,145,.55) !important;
+    background:rgba(107,136,114,.22) !important; color:#e8f0e9 !important;
+  }
+  #taskModal .subj-dot { width:6px !important; height:6px !important; opacity:.8; }
+  #taskModal .chapter-step-field .no-chapter-hint { margin-top:3px !important; font-size:.70rem !important; }
+  #taskModal .tm-title-field .input,
+  #taskModal .tm-core-fields .input,
+  #taskModal .tm-core-fields .select,
+  #taskModal .tm-more .input {
+    min-height:38px !important; height:38px !important; padding-block:6px !important;
+    border-radius:10px !important; font-size:.81rem !important;
+    background-color:#121d17 !important; color:#e4ebe6 !important;
+  }
+  #taskModal .tm-title-field .input { font-size:.90rem !important; font-weight:750; }
+  #taskModal .tm-field-hint { margin-top:4px !important; font-size:.66rem !important; }
+  #taskModal .tm-core-fields { grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; gap:8px !important; }
+  #taskModal .tm-core-fields .field { padding:9px 10px !important; }
+  #taskModal .tm-measure-row { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) !important; gap:6px !important; }
+  #taskModal #f_dur.duration-hot {
+    border-color:rgba(138,167,145,.38) !important; background-color:#121d17 !important;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2396aa9b' stroke-width='2'><path d='M3 5l4 4 4-4'/></svg>") !important;
+    background-repeat:no-repeat !important; background-position:left 12px center !important; background-size:14px 14px !important;
+    color:#e4ebe6 !important; font-weight:650 !important; box-shadow:none !important;
+  }
+  #taskModal #f_dur option,
+  #taskModal #f_dur option.hot-duration {
+    color:#e4ebe6 !important; background:#18231c !important; font-weight:600 !important;
+  }
+  #taskModal .tm-summary { min-height:36px !important; padding:7px 10px !important; border-radius:10px !important; font-size:.72rem !important; }
+  #taskModal .tm-more-toggle { align-self:flex-start !important; }
+  #taskModal .tm-more:not([hidden]) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; gap:7px !important; padding:8px !important;
+    border-color:rgba(255,255,255,.065) !important; border-radius:13px !important; background:rgba(255,255,255,.018) !important;
+  }
+  #taskModal .tm-more .field { padding:8px 9px !important; }
+  #taskModal .tm-more textarea.input { min-height:50px !important; height:50px !important; resize:none !important; }
+  #taskModal .tm-footer {
+    min-height:60px !important; padding:8px 20px !important; gap:10px !important;
+    border-top:1px solid rgba(255,255,255,.075) !important;
+    background:linear-gradient(90deg,#131c17,#17221c) !important;
+  }
+  #taskModal .tm-footer .tm-hint { color:#93a198 !important; font-size:.67rem !important; }
+  #taskModal .tm-save-next,
+  #taskModal .tm-footer .tm-save { min-height:40px !important; border-radius:11px !important; font-size:.79rem !important; }
+  #taskModal .tm-footer .tm-save { min-width:154px !important; }
+}
+
+/* Native select menus should follow the modal palette on every option row. */
+@media (min-width:861px) {
+  #taskModal select option { color:#e4ebe6 !important; background:#18231c !important; }
+}
+
+/* Short desktop displays: retain the same no-scroll layout with tighter rhythm. */
+@media (min-width:861px) and (max-height:800px) {
+  #taskModal.modal-backdrop { padding:8px !important; }
+  #taskModal .task-modal-full {
+    height:calc(100dvh - 16px) !important; max-height:calc(100dvh - 16px) !important;
+    border-radius:20px !important;
+  }
+  #taskModal .tm-head { min-height:52px !important; padding:6px 18px !important; }
+  #taskModal .tm-title .tm-ico { width:34px !important; height:34px !important; }
+  #taskModal .tm-dest { min-height:36px !important; padding:4px 18px !important; }
+  #taskModal .tm-grid { gap:12px !important; padding:8px 16px !important; }
+  #taskModal .tm-col { gap:6px !important; }
+  #taskModal .tm-col .field { padding:7px 9px !important; border-radius:12px !important; }
+  #taskModal .tm-col .field>label,#taskModal .tm-section-head { margin-bottom:5px !important; font-size:.73rem !important; }
+  #taskModal .type-grid,#taskModal #typeMore .type-grid { gap:4px !important; }
+  #taskModal button.type-opt { min-height:42px !important; padding:3px !important; gap:2px !important; }
+  #taskModal .type-opt .icon-tile { width:19px !important; height:19px !important; }
+  #taskModal .type-opt .t { font-size:.61rem !important; }
+  #taskModal .type-more { margin-top:4px !important; }
+  #taskModal .type-more-toggle,#taskModal .tm-more-toggle { min-height:26px !important; margin-top:4px !important; padding:3px 8px !important; }
+  #taskModal .tm-quick-presets { gap:4px !important; }
+  #taskModal .tm-preset { min-height:29px !important; padding:4px 8px !important; font-size:.66rem !important; }
+  #taskModal .tm-subj-search { min-height:32px !important; height:32px !important; margin-bottom:5px !important; }
+  #taskModal .subj-chips,#taskModal .subj-chips.searching { gap:4px !important; }
+  #taskModal .subj-chip { min-height:26px !important; padding:3px 7px !important; font-size:.64rem !important; }
+  #taskModal .tm-title-field .input,#taskModal .tm-core-fields .input,#taskModal .tm-core-fields .select,#taskModal .tm-more .input {
+    min-height:32px !important; height:32px !important; font-size:.74rem !important;
+  }
+  #taskModal .tm-field-hint,#taskModal .chapter-step-field .no-chapter-hint { font-size:.62rem !important; }
+  #taskModal .tm-core-fields { gap:6px !important; }
+  #taskModal .tm-core-fields .field { padding:7px !important; }
+  #taskModal .tm-summary { min-height:30px !important; padding:5px 8px !important; font-size:.66rem !important; }
+  #taskModal .tm-more:not([hidden]) { gap:5px !important; padding:6px !important; }
+  #taskModal .tm-more .field { padding:6px 7px !important; }
+  #taskModal .tm-more textarea.input { height:40px !important; min-height:40px !important; }
+  #taskModal .tm-footer { min-height:50px !important; padding:5px 16px !important; }
+  #taskModal .tm-save-next,#taskModal .tm-footer .tm-save { min-height:36px !important; }
+}
+
+/* Less vertical chrome above the planner: keep orientation useful without hiding the week. */
+@media (min-width:861px) {
+  .builder-top { margin-bottom:6px; }
+  .pb-toolbar { margin-bottom:6px; }
+  .pb-progress { margin-bottom:5px; }
+  .pb-hints {
+    gap:9px; padding:5px 11px; margin-bottom:6px;
+    border-color:rgba(138,167,145,.13); background:rgba(107,136,114,.035);
+    font-size:.70rem;
+  }
+  .pb-hints kbd { padding:1px 5px; font-size:.66rem; }
+  .pb-hints-close { min-width:24px; min-height:24px; }
+  .pb-onboarding { padding:6px 10px; margin-bottom:6px; }
+  .pb-onb-head { font-size:.75rem; }
+  .pb-onb-steps li { font-size:.68rem; }
+  .pb-onb-steps li span { font-size:.64rem; }
+  .pb-onb-close { min-height:28px; padding:4px 8px; font-size:.68rem; }
+}
+
+/* Comfortable spacing on tall desktop screens; the short-height rules above take over below 800px. */
+@media (min-width:861px) and (min-height:801px) {
+  #taskModal .tm-head { min-height:66px !important; }
+  #taskModal .tm-dest { min-height:44px !important; }
+  #taskModal .tm-grid { padding:18px 24px !important; }
+  #taskModal .tm-col { gap:12px !important; }
+  #taskModal .tm-col .field { padding:12px 14px !important; }
+  #taskModal button.type-opt { min-height:54px !important; }
+  #taskModal .type-opt .icon-tile { width:24px !important; height:24px !important; }
+  #taskModal .tm-preset { min-height:38px !important; }
+  #taskModal .subj-chip { min-height:32px !important; }
+  #taskModal .tm-title-field .input,
+  #taskModal .tm-core-fields .input,
+  #taskModal .tm-core-fields .select,
+  #taskModal .tm-more .input { min-height:42px !important; height:42px !important; }
+  #taskModal .tm-summary { min-height:40px !important; }
+  #taskModal .tm-more textarea.input { min-height:54px !important; height:54px !important; }
+  #taskModal .tm-footer { min-height:64px !important; padding:9px 22px !important; }
 }
