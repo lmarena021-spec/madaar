@@ -46,9 +46,9 @@ panel_start($exam ? 'ویرایش آزمون' : 'طراحی آزمون جدید'
   <div class="between wrap gap-3 mb-4" style="align-items:center">
     <a href="<?= url('admin/exams.php') ?>" class="btn btn-ghost btn-sm flex gap-2" style="align-items:center"><?= icon('arrow-right',16) ?> بازگشت به آزمون‌ها</a>
     <div class="stepper" style="display:flex;align-items:center;gap:12px;background:var(--surface-2);padding:4px 16px;border-radius:var(--r-pill);border:1px solid var(--border-soft)">
-      <button class="step <?= $startStep===1?'active':'' ?>" data-step-to="1" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800"><span class="step-n" style="background:var(--gold);color:#000;padding:2px 8px;border-radius:50%;margin-left:6px">۱</span><span class="step-lbl">تنظیمات و شیوه طراحی</span></button>
+      <button class="step <?= $startStep===1?'active':'' ?>" data-step-to="1" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800"><span class="step-n" style="background:var(--gold);color:#24352b;padding:2px 8px;border-radius:50%;margin-left:6px">۱</span><span class="step-lbl">تنظیمات و شیوه طراحی</span></button>
       <span class="step-line" style="width:24px;height:2px;background:var(--border-soft)"></span>
-      <button class="step <?= $startStep===2?'active':'' ?>" data-step-to="2" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800"><span class="step-n" style="background:var(--sage);color:#000;padding:2px 8px;border-radius:50%;margin-left:6px">۲</span><span class="step-lbl">ورود سوالات و پاسخنامه</span></button>
+      <button class="step <?= $startStep===2?'active':'' ?>" data-step-to="2" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800"><span class="step-n" style="background:var(--sage);color:#24352b;padding:2px 8px;border-radius:50%;margin-left:6px">۲</span><span class="step-lbl">ورود سوالات و پاسخنامه</span></button>
     </div>
     <span class="save-status saved badge badge-sage" id="saveStatus" style="padding:6px 14px"><?= icon('check-circle',15) ?> آماده‌ی کار</span>
   </div>

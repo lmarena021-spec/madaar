@@ -80,7 +80,7 @@ body {
 }
 
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; cursor: pointer; }
+button { font-family: inherit; cursor: pointer; color: inherit; }
 img { max-width: 100%; display: block; }
 ul { list-style: none; }
 /* Focus ring: two-tone so it survives on any surface (WCAG 1.4.11 contrast ≥3:1).

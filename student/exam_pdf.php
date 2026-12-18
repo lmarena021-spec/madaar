@@ -213,7 +213,7 @@ body {
 
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  html, body { background: #fff !important; color: #000 !important; width: 100%; }
+  html, body { background: #fff !important; color: #24352b !important; width: 100%; }
   .screen-actions { display: none !important; }
   @page { size: A4 portrait; margin: 10mm; }
   .page {

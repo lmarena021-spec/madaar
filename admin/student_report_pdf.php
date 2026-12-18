@@ -243,7 +243,7 @@ body {
   color: var(--gold-light); font-weight: 1000; font-size: 22px; font-family: monospace;
   display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
 }
-.status-pill { background: var(--gold); color: #000; font-size: 13.5px; font-weight: 900; padding: 5px 16px; border-radius: 999px; }
+.status-pill { background: var(--gold); color: #24352b; font-size: 13.5px; font-weight: 900; padding: 5px 16px; border-radius: 999px; }
 
 .insight-summary { font-size: 14.5px; font-weight: 900; color: #302005; line-height: 1.8; margin-bottom: 16px; }
 .sub-scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
@@ -607,7 +607,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 
     <div class="section-title" style="margin-top: 10mm;">
       <span>🏆 نتایج و کارنامه‌های آزمون در این بازه</span>
-      <span class="badge" style="background:var(--gold); color:#000; font-size:12px;">آزمون‌های آنلاین</span>
+      <span class="badge" style="background:var(--gold); color:#24352b; font-size:12px;">آزمون‌های آنلاین</span>
     </div>
 
     <?php if (empty($periodExams)): ?>
