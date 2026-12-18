@@ -142,16 +142,64 @@ $hasAlerts = $todayMeetings || $liveNow || $todayScheduled;
 <?php endforeach; ?>
 <?php endif; ?>
 
-<!-- ── سطح ۲: نمای کلی ── -->
-<div class="dash-section"><h2><?= icon('bar',15) ?> نمای کلی</h2><span class="ds-line"></span></div>
+<!-- نمای کلی مشاور: خلاصهٔ KPIها در یک چیدمان یکپارچه -->
+<?php $overviewRate = min(100, max(0, (int)round((float)($stats['rate'] ?? 0)))); ?>
+<section class="advisor-overview" aria-labelledby="advisorOverviewTitle">
+  <header class="ao-heading">
+    <div class="ao-heading-copy">
+      <span class="ao-eyebrow">اتاق فرمان مشاور</span>
+      <h2 id="advisorOverviewTitle">نمای کلی</h2>
+      <p>تصویر سریع از وضعیت دانش‌آموزها و اجرای برنامه‌ها</p>
+    </div>
+    <span class="ao-live"><i></i>به‌روزرسانی زنده</span>
+  </header>
 
-<!-- stat cards -->
-<div class="stat-cards">
-  <div class="panel stat reveal in"><span class="icon-tile sage"><?= icon('users',26) ?></span><div><div class="v" data-live-advisor="students_total"><?= fa_num($stats['total']) ?></div><div class="k">کل دانش‌آموزان</div></div></div>
-  <div class="panel stat reveal" data-d="1"><span class="icon-tile"><?= icon('check-circle',26) ?></span><div><div class="v" data-live-advisor="students_active"><?= fa_num($stats['active']) ?></div><div class="k">فعال</div></div></div>
-  <div class="panel stat reveal" data-d="2"><span class="icon-tile" style="background:rgba(217,178,95,.14);color:var(--warn)"><?= icon('clock',26) ?></span><div><div class="v" data-live-advisor="students_pending"><?= fa_num($stats['pending']) ?></div><div class="k">در انتظار تأیید</div></div></div>
-  <div class="panel stat reveal" data-d="3"><span class="icon-tile sage"><?= icon('target',26) ?></span><div><div class="v"><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span>%</div><div class="k">نرخ تکمیل تسک‌ها</div><div class="trend up">از <span data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></span> تسک</div></div></div>
-</div>
+  <div class="ao-grid">
+    <article class="ao-feature">
+      <div class="ao-feature-top">
+        <span class="ao-feature-label"><span class="ao-feature-icon"><?= icon('target',18) ?></span> شاخص اجرای برنامه</span>
+        <span class="ao-feature-chip">عملکرد کلی</span>
+      </div>
+      <div class="ao-feature-body">
+        <div class="ao-ring" data-overview-ring style="--rate:<?= $overviewRate ?>%">
+          <div class="ao-ring-center">
+            <strong><span data-live-advisor="completion_rate"><?= fa_num($stats['rate']) ?></span><small>%</small></strong>
+            <span>نرخ تکمیل</span>
+          </div>
+        </div>
+        <div class="ao-feature-copy">
+          <h3>نبض برنامه‌ها</h3>
+          <p>میانگین اجرای تسک‌های ثبت‌شده میان دانش‌آموزان شما</p>
+          <div class="ao-feature-stat">
+            <span class="ao-stat-icon"><?= icon('check-circle',16) ?></span>
+            <span>تسک‌های ثبت‌شده</span>
+            <strong data-live-advisor="tasks_total"><?= fa_num($stats['tasksTotal']) ?></strong>
+          </div>
+          <div class="ao-track" data-overview-progress aria-hidden="true"><span style="width:<?= $overviewRate ?>%"></span></div>
+        </div>
+      </div>
+      <div class="ao-feature-foot"><span>نمای لحظه‌ای از روند فعالیت</span><span class="ao-foot-mark"><?= icon('chart',14) ?> وضعیت سامانه</span></div>
+    </article>
+
+    <div class="ao-side" aria-label="آمار دانش‌آموزان">
+      <article class="ao-metric ao-total">
+        <span class="ao-metric-icon"><?= icon('users',19) ?></span>
+        <div class="ao-metric-main"><span class="ao-metric-label">کل دانش‌آموزان</span><strong data-live-advisor="students_total"><?= fa_num($stats['total']) ?></strong></div>
+        <div class="ao-metric-note"><span class="ao-note-dot"></span>در سامانهٔ مشاوره</div>
+      </article>
+      <article class="ao-metric ao-active">
+        <span class="ao-metric-icon"><?= icon('check-circle',19) ?></span>
+        <div class="ao-metric-main"><span class="ao-metric-label">دانش‌آموز فعال</span><strong data-live-advisor="students_active"><?= fa_num($stats['active']) ?></strong></div>
+        <div class="ao-metric-note"><span class="ao-note-dot"></span>در حال پیگیری برنامه</div>
+      </article>
+      <article class="ao-metric ao-pending">
+        <span class="ao-metric-icon"><?= icon('clock',19) ?></span>
+        <div class="ao-metric-main"><span class="ao-metric-label">در انتظار تأیید</span><strong data-live-advisor="students_pending"><?= fa_num($stats['pending']) ?></strong></div>
+        <a class="ao-metric-link" href="<?= url('admin/students.php?status=pending') ?>">بررسی درخواست‌ها <?= icon('arrow-left',13) ?></a>
+      </article>
+    </div>
+  </div>
+</section>
 
 <!-- ── سطح ۳: فعالیت و اقدام‌ها ── -->
 <div class="dash-section"><h2><?= icon('chart',15) ?> فعالیت و اقدام‌ها</h2><span class="ds-line"></span></div>

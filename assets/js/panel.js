@@ -188,6 +188,14 @@
         const key = el.dataset.liveAdvisor;
         if (key && d.advisor[key] !== undefined) el.textContent = window.faNum ? window.faNum(d.advisor[key]) : String(d.advisor[key]);
       });
+      if (d.advisor.completion_rate !== undefined) {
+        const rate = Math.max(0, Math.min(100, Number(d.advisor.completion_rate) || 0));
+        document.querySelectorAll('[data-overview-ring]').forEach(el => el.style.setProperty('--rate', `${rate}%`));
+        document.querySelectorAll('[data-overview-progress]').forEach(el => {
+          const fill = el.querySelector('span');
+          if (fill) fill.style.width = `${rate}%`;
+        });
+      }
       window.dispatchEvent(new CustomEvent('madar:advisor-live', {detail:d.advisor}));
     }
     window.dispatchEvent(new CustomEvent('madar:live', {detail:d}));
