@@ -27,13 +27,17 @@
   sb?.querySelectorAll('.side-link').forEach(link => link.addEventListener('click', () => { if (!isDesktop()) close(); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-  // Lightweight navigation feedback while the next server-rendered panel page is loading.
+  // Keep route changes lightweight: fade only the main content, then request the next document.
   const navProgress = document.getElementById('page-navigation-progress');
+  const pageContent = document.getElementById('main-content');
   if (navProgress) {
     let progress = 0;
     let progressTimer = 0;
     let safetyTimer = 0;
     let finishTimer = 0;
+    let navigationTimer = 0;
+    let recoveryTimer = 0;
+    let pendingHref = '';
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clearProgress = () => {
       if (!navProgress.classList.contains('is-active')) return;
@@ -49,7 +53,7 @@
         navProgress.setAttribute('aria-hidden', 'true');
         progress = 0;
         finishTimer = 0;
-      }, 220);
+      }, 210);
     };
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -59,7 +63,10 @@
       let target;
       try { target = new URL(link.href, location.href); } catch (_) { return; }
       if (target.origin !== location.origin || target.href === location.href) return;
-      if (target.pathname === location.pathname && target.search === location.search && target.hash) return;
+      if (target.pathname === location.pathname && target.search === location.search) return;
+
+      event.preventDefault();
+      pendingHref = target.href;
       if (!navProgress.classList.contains('is-active') || navProgress.classList.contains('is-complete')) {
         window.clearTimeout(finishTimer);
         progress = prefersReducedMotion ? .32 : .08;
@@ -79,8 +86,34 @@
       }
       window.clearTimeout(safetyTimer);
       safetyTimer = window.setTimeout(clearProgress, 15000);
+
+      if (prefersReducedMotion || !pageContent) {
+        window.location.assign(pendingHref);
+        return;
+      }
+      if (!pageContent.classList.contains('page-leaving')) {
+        pageContent.classList.add('page-leaving');
+        navigationTimer = window.setTimeout(() => {
+          navigationTimer = 0;
+          const destination = pendingHref;
+          pendingHref = '';
+          if (destination) window.location.assign(destination);
+        }, 90);
+      }
+      window.clearTimeout(recoveryTimer);
+      recoveryTimer = window.setTimeout(() => {
+        pageContent.classList.remove('page-leaving');
+        recoveryTimer = 0;
+      }, 1100);
     });
-    window.addEventListener('pageshow', clearProgress);
+    window.addEventListener('pageshow', () => {
+      clearProgress();
+      window.clearTimeout(navigationTimer);
+      window.clearTimeout(recoveryTimer);
+      navigationTimer = recoveryTimer = 0;
+      pendingHref = '';
+      pageContent?.classList.remove('page-leaving');
+    });
   }
   window.addEventListener('resize', () => {
     close();

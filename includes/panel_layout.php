@@ -106,6 +106,7 @@ function panel_start(string $title, string $subtitle, string $role, string $acti
       </div>
       <a href="<?= url('pwa_help.php') ?>" class="side-link" data-tooltip="نصب وب‌اپ" aria-label="نصب وب‌اپ" style="margin-top:6px;font-size:.82rem;color:var(--text-3)"><?= icon('phone',18) ?> <span>نصب وب‌اپ</span></a>
       <a href="<?= url('auth/logout.php') ?>" class="side-link" data-tooltip="خروج از حساب" aria-label="خروج از حساب" style="margin-top:6px;color:var(--danger)"><?= icon('logout',20) ?> <span>خروج</span></a>
+      <div class="side-version" title="نسخهٔ فعلی سامانه"><span class="side-version-label">نسخهٔ برنامه</span><b><?= e(app_version()) ?></b></div>
     </div>
   </aside>
 

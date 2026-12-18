@@ -115,13 +115,9 @@ function page_head(string $title, string $desc = '', array $extraCss = []): void
   <?php endforeach; ?>
   <?php if (in_array('panel.css', $extraCss, true)): ?>
   <script>
-    (() => {
-      const root = document.documentElement;
-      root.classList.add('panel-motion-fallback');
-      window.addEventListener('pagereveal', event => {
-        root.classList.toggle('panel-motion-fallback', !event.viewTransition);
-      });
-    })();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('panel-page-entering');
+    }
   </script>
   <?php endif; ?>
   <!-- فونت از خود سرور: هیچ درخواست خارجی و هیچ انتظاری در <head> نیست.
