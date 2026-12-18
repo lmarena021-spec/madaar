@@ -16,7 +16,6 @@
   const grid = document.getElementById('planGrid');
   if (!grid) return;
 
-  const planId = grid.dataset.plan;
   const TOTAL_DAYS = 7;
   const TOTAL_UNITS = 8;
   const NORMAL_CAPACITY = TOTAL_DAYS * 7; // واحد ویژه جدا حساب می‌شود
@@ -158,113 +157,7 @@
     setTimeout(function () { next.click(); }, 420);
   });
 
-  /* ==================================================== ۵) Undo برای حذف */
-  // حذف تسک دیگر «confirm» نمی‌پرسد؛ یک نوار بازگردانی ۵ ثانیه‌ای می‌آید.
-  const undoBar = document.createElement('div');
-  undoBar.className = 'pb-undo';
-  undoBar.setAttribute('role', 'status');
-  undoBar.setAttribute('aria-live', 'polite');
-  undoBar.hidden = true;
-  document.body.appendChild(undoBar);
-
-  let undoState = null;
-  let undoTimer = null;
-
-  function showUndo(message, payload, restore) {
-    clearTimeout(undoTimer);
-    undoState = { payload: payload, restore: restore };
-    undoBar.innerHTML =
-      '<span class="pb-undo-msg">' + message + '</span>' +
-      '<button type="button" class="pb-undo-btn">↩ بازگردانی</button>' +
-      '<span class="pb-undo-time" aria-hidden="true">۵</span>';
-    undoBar.hidden = false;
-
-    let left = 5;
-    const timeEl = undoBar.querySelector('.pb-undo-time');
-    undoBar.querySelector('.pb-undo-btn').addEventListener('click', doUndo);
-
-    undoTimer = setInterval(function () {
-      left--;
-      if (timeEl) timeEl.textContent = toFa(Math.max(0, left));
-      if (left <= 0) dismissUndo();
-    }, 1000);
-  }
-
-  function dismissUndo() {
-    clearInterval(undoTimer);
-    undoBar.hidden = true;
-    undoState = null;
-  }
-
-  async function doUndo() {
-    if (!undoState) return;
-    const st = undoState;
-    dismissUndo();
-    try {
-      await st.restore(st.payload);
-      if (window.toast) window.toast('بازگردانی شد', 'success', 1400);
-      updateProgress();
-    } catch (err) {
-      if (window.toast) window.toast((err && err.error) || 'بازگردانی ناموفق بود', 'error');
-    }
-  }
-
-  /* --- رهگیری حذف تسک: روی دکمهٔ حذفِ خود پیل، پیش از هندلر اصلی --- */
-  grid.addEventListener('click', function (e) {
-    const delBtn = e.target.closest('[data-del]');
-    if (!delBtn) return;
-    const pill = delBtn.closest('.task-pill');
-    if (!pill) return;
-
-    // هندلر اصلی builder.js با confirm() کار می‌کند؛ جلوی آن را می‌گیریم
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    e.stopPropagation();
-
-    removeWithUndo(pill);
-  }, true); // capture
-
-  async function removeWithUndo(pill) {
-    const id = pill.dataset.id;
-    let data = null;
-    try { data = JSON.parse(pill.dataset.json); } catch (_) {}
-
-    // حذف خوش‌بینانه: فوراً از دید کاربر برود (آستانهٔ Doherty، زیر ۴۰۰ms)
-    const parentCell = pill.closest('.cell');
-    pill.style.transition = 'opacity .18s, transform .18s';
-    pill.style.opacity = '0';
-    pill.style.transform = 'scale(.94)';
-    setTimeout(function () { pill.remove(); updateProgress(); }, 180);
-
-    try {
-      await window.api(window.API_TASKS, { method: 'POST', body: { action: 'delete', id: id } });
-    } catch (err) {
-      // شکست: برگردان (نیلسن #۹ — خطا را نشان بده و امکان بازیابی بده)
-      pill.style.opacity = '';
-      pill.style.transform = '';
-      if (window.toast) window.toast((err && err.error) || 'حذف انجام نشد', 'error');
-      return;
-    }
-
-    const title = data && data.title ? data.title : 'تسک';
-    showUndo('«' + title + '» حذف شد', data, async function (snapshot) {
-      if (!snapshot) return;
-      const payload = {
-        action: 'create', plan_id: planId,
-        title: snapshot.title || '', description: snapshot.description || '', source: snapshot.source || '',
-        task_type: snapshot.task_type || 'study',
-        day_index: snapshot.day_index, unit_index: snapshot.unit_index,
-        target_count: snapshot.target_count ?? '', target_unit: snapshot.target_unit || 'تست',
-        duration_min: snapshot.duration_min ?? '', subject_id: snapshot.subject_id || '',
-        priority: snapshot.priority || '', _no_learn: 1
-      };
-      const d = await window.api(window.API_TASKS, { method: 'POST', body: payload });
-      if (d && d.task && parentCell) {
-        const box = parentCell.querySelector('.cell-tasks');
-        if (box && window.builderPillHTML) box.insertAdjacentHTML('beforeend', window.builderPillHTML(d.task));
-      }
-    });
-  }
+  /* حذف/بازگردانی در builder.js به تاریخچهٔ واحد وصل است؛ این لایه نباید آن را رهگیری کند. */
 
   /* ============================================ ۶) راهنمای صفحهٔ خالی */
   function maybeShowOnboarding() {
