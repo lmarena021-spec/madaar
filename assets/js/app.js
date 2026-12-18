@@ -185,17 +185,81 @@
     counters.forEach(c => cio.observe(c));
   }
 
-  /* ---------- Modal ---------- */
+  /* ---------- Accessible, nested-safe modal manager ---------- */
+  const modalFocusableSelector = [
+    'a[href]', 'area[href]', 'button:not([disabled]):not([hidden])',
+    'input:not([disabled]):not([type="hidden"]):not([hidden])',
+    'select:not([disabled]):not([hidden])', 'textarea:not([disabled]):not([hidden])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(',');
+  let bodyOverflowBeforeModal = null;
+
+  function modalDialog(modal) {
+    const dialog = modal?.querySelector('[role="dialog"], .modal');
+    if (!dialog) return null;
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
+    return dialog;
+  }
+  function modalFocusables(modal) {
+    return [...(modal?.querySelectorAll(modalFocusableSelector) || [])]
+      .filter(el => !el.closest('[hidden],[aria-hidden="true"]') && el.getClientRects().length > 0);
+  }
+  function focusModal(modal, preferred = null) {
+    const dialog = modalDialog(modal);
+    const focusables = modalFocusables(modal);
+    const autofocus = modal.querySelector('[data-modal-autofocus]');
+    const target = preferred && modal.contains(preferred) ? preferred
+      : (autofocus && focusables.includes(autofocus) ? autofocus : focusables[0])
+        || dialog;
+    if (!target) return;
+    try { target.focus({preventScroll:true}); } catch (_) { target.focus(); }
+  }
+
+  document.querySelectorAll('.modal-backdrop').forEach(modal => {
+    modalDialog(modal);
+    if (!modal.classList.contains('open')) modal.setAttribute('aria-hidden', 'true');
+  });
+
   window.openModal = (id) => {
-    const m = document.getElementById(id);
-    if (m) { m.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    if (!modal.classList.contains('open')) {
+      const openModals = [...document.querySelectorAll('.modal-backdrop.open')];
+      const openCount = openModals.length;
+      if (!openCount) bodyOverflowBeforeModal = document.body.style.overflow;
+      else openModals[openCount - 1].setAttribute('aria-hidden', 'true');
+      modal.__returnFocus = document.activeElement;
+      modal.setAttribute('aria-hidden', 'false');
+      modal.style.zIndex = String(1000 + openCount * 2);
+      modalDialog(modal);
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        if (modal.classList.contains('open') && !modal.contains(document.activeElement)) focusModal(modal);
+      });
+    }
   };
   window.closeModal = (el) => {
-    const m = el?.closest ? el.closest('.modal-backdrop') : document.getElementById(el);
-    if (m) {
-      m.classList.remove('open');
-      // مودال‌های تو‌در‌تو (مثل انتخاب فصل روی فرم تسک) نباید قفل اسکرول را زودتر آزاد کنند.
-      document.body.style.overflow = document.querySelector('.modal-backdrop.open') ? 'hidden' : '';
+    const modal = el?.closest ? el.closest('.modal-backdrop') : document.getElementById(el);
+    if (!modal || !modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.style.removeProperty('z-index');
+    const openModals = [...document.querySelectorAll('.modal-backdrop.open')];
+    if (openModals.length) {
+      document.body.style.overflow = 'hidden';
+      const topModal = openModals[openModals.length - 1];
+      topModal.setAttribute('aria-hidden', 'false');
+      if (modal.__returnFocus && topModal.contains(modal.__returnFocus)) focusModal(topModal, modal.__returnFocus);
+      else focusModal(topModal);
+      return;
+    }
+    document.body.style.overflow = bodyOverflowBeforeModal ?? '';
+    bodyOverflowBeforeModal = null;
+    if (modal.__returnFocus?.isConnected) {
+      try { modal.__returnFocus.focus({preventScroll:true}); } catch (_) { modal.__returnFocus.focus(); }
     }
   };
   document.addEventListener('click', (e) => {
@@ -206,9 +270,21 @@
     if (closer) { e.preventDefault(); closeModal(closer); }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const open = [...document.querySelectorAll('.modal-backdrop.open')];
-    if (open.length) { e.preventDefault(); closeModal(open[open.length - 1]); }
+    const openModals = [...document.querySelectorAll('.modal-backdrop.open')];
+    if (!openModals.length) return;
+    const topModal = openModals[openModals.length - 1];
+    if (e.key === 'Escape') {
+      e.preventDefault(); closeModal(topModal); return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = modalFocusables(topModal);
+    if (!focusables.length) { e.preventDefault(); focusModal(topModal); return; }
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !topModal.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !topModal.contains(document.activeElement))) {
+      e.preventDefault(); first.focus();
+    }
   });
 
   /* ---------- API helper ---------- */

@@ -290,7 +290,7 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
               <?php endforeach; ?>
             </div>
 
-            <div class="type-more" id="typeMore" hidden>
+            <div class="type-more" id="typeMore">
               <div class="type-grid">
                 <?php foreach ($secondaryTypes as $k): $tt = TASK_TYPES[$k]; ?>
                 <button type="button" class="type-opt" data-type="<?= $k ?>" aria-pressed="false">
@@ -300,9 +300,9 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
                 <?php endforeach; ?>
               </div>
             </div>
-            <button type="button" class="type-more-toggle" id="typeMoreToggle"
-                    aria-expanded="false" aria-controls="typeMore">
-              <?= icon('chevron-down',14) ?> انواع بیشتر
+            <button type="button" class="type-more-toggle open" id="typeMoreToggle"
+                    aria-expanded="true" aria-controls="typeMore">
+              <?= icon('chevron-down',14) ?> <span data-type-more-label>انواع کمتر</span>
             </button>
           </div>
 
@@ -322,8 +322,8 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <label for="subjSearch"><?= icon('book',15) ?> درس
               <span class="muted" style="font-weight:500">جستجو یا انتخاب از فهرست</span>
             </label>
-            <input class="input tm-subj-search" id="subjSearch" type="search" role="combobox" aria-controls="subjChips" aria-autocomplete="list" aria-expanded="false"
-                   placeholder="جستجوی درس…" autocomplete="off">
+            <input class="input tm-subj-search" id="subjSearch" type="search" role="searchbox" aria-controls="subjChips" aria-label="جستجو در درس‌ها"
+                   placeholder="جستجو در همهٔ درس‌ها…" autocomplete="off">
             <div class="subj-chips" id="subjChips" role="group" aria-label="نتایج و انتخاب درس">
               <button type="button" class="subj-chip active" data-subject="" aria-pressed="true"><?= icon('close',13) ?> بدون درس</button>
               <?php foreach ($subjects as $s): ?>
@@ -392,13 +392,13 @@ panel_start('برنامه‌ریز هفتگی', '', 'admin', 'plans', ['builder.
             <span id="tmSummaryText">مقادیر خودکار پر می‌شوند</span>
           </div>
 
-          <button type="button" class="tm-more-toggle" id="tmMoreToggle"
-                  aria-expanded="false" aria-controls="tmMore">
-            <?= icon('settings',14) ?> منبع و توضیحات تکمیلی
+          <button type="button" class="tm-more-toggle open" id="tmMoreToggle"
+                  aria-expanded="true" aria-controls="tmMore">
+            <?= icon('settings',14) ?> <span data-more-label>منبع و توضیحات تکمیلی را جمع کن</span>
             <span class="tm-more-count" id="tmMoreCount"></span>
           </button>
 
-          <div class="tm-more" id="tmMore" hidden>
+          <div class="tm-more" id="tmMore">
             <div class="field">
               <label for="f_source"><?= icon('book',15) ?> منبع <span class="muted">(اختیاری)</span></label>
               <input class="input" id="f_source" name="source" list="srcSuggest" placeholder="کتاب درسی، آزمون ماز، جزوه…">

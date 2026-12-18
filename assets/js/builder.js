@@ -456,15 +456,23 @@
     const moreBox = document.getElementById('tmMore');
     const moreBtn = document.getElementById('tmMoreToggle');
     if (moreBox) moreBox.hidden = false;
-    if (moreBtn) { moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open'); }
+    if (moreBtn) {
+      moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open');
+      const label = moreBtn.querySelector('[data-more-label]');
+      if (label) label.textContent = 'منبع و توضیحات تکمیلی را جمع کن';
+    }
     const destPicker = document.getElementById('tmDestPicker');
     if (destPicker) destPicker.hidden = true;
     const destChange = document.getElementById('tmDestChange');
     if (destChange) { destChange.disabled = false; destChange.title = 'تغییر خانهٔ مقصد'; }
     const typeMore = document.getElementById('typeMore');
     const typeMoreBtn = document.getElementById('typeMoreToggle');
-    if (typeMore) typeMore.hidden = true;
-    if (typeMoreBtn) { typeMoreBtn.setAttribute('aria-expanded','false'); typeMoreBtn.classList.remove('open'); }
+    if (typeMore) typeMore.hidden = false;
+    if (typeMoreBtn) {
+      typeMoreBtn.setAttribute('aria-expanded','true'); typeMoreBtn.classList.add('open');
+      const label = typeMoreBtn.querySelector('[data-type-more-label]');
+      if (label) label.textContent = 'انواع کمتر';
+    }
 
     openModal('taskModal');
     renderDest();
@@ -504,19 +512,22 @@
     if (subjSearch) { subjSearch.value = ''; filterSubjects(''); }
     const typeMore = document.getElementById('typeMore');
     const typeMoreBtn = document.getElementById('typeMoreToggle');
-    if (typeMore) typeMore.hidden = true;
-    if (typeMoreBtn) { typeMoreBtn.setAttribute('aria-expanded','false'); typeMoreBtn.classList.remove('open'); }
+    if (typeMore) typeMore.hidden = false;
+    if (typeMoreBtn) {
+      typeMoreBtn.setAttribute('aria-expanded','true'); typeMoreBtn.classList.add('open');
+      const label = typeMoreBtn.querySelector('[data-type-more-label]');
+      if (label) label.textContent = 'انواع کمتر';
+    }
     setType(t.task_type, false);
     const activeOpt = document.querySelector('.type-opt.active');
-    if (activeOpt && typeMore?.contains(activeOpt)) {
-      typeMore.hidden = false;
-      typeMoreBtn?.setAttribute('aria-expanded','true');
-      typeMoreBtn?.classList.add('open');
-    }
     const more = document.getElementById('tmMore');
     const moreBtn = document.getElementById('tmMoreToggle');
     if (more) more.hidden = false;
-    if (moreBtn) { moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open'); }
+    if (moreBtn) {
+      moreBtn.setAttribute('aria-expanded', 'true'); moreBtn.classList.add('open');
+      const label = moreBtn.querySelector('[data-more-label]');
+      if (label) label.textContent = 'منبع و توضیحات تکمیلی را جمع کن';
+    }
     if (saveNextBtn) { saveNextBtn.hidden = true; saveNextBtn.disabled = false; }
     const submitButton = form.querySelector('.tm-save');
     if (submitButton) submitButton.disabled = false;
@@ -865,6 +876,8 @@
       typeMoreBox.hidden = !open;
       typeMoreToggle.setAttribute('aria-expanded', String(open));
       typeMoreToggle.classList.toggle('open', open);
+      const label = typeMoreToggle.querySelector('[data-type-more-label]');
+      if (label) label.textContent = open ? 'انواع کمتر' : 'نمایش انواع بیشتر';
     });
   }
   document.getElementById('quickPresets')?.addEventListener('click', e=>{
@@ -890,31 +903,57 @@
   const subjSearch = document.getElementById('subjSearch');
   const subjEmpty = document.getElementById('subjEmpty');
 
-  const normalizeSubjectSearch = value => String(value || '').toLocaleLowerCase()
-    .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').trim();
-  function filterSubjects(term) {
-    if (!subjChips) return;
-    const q = normalizeSubjectSearch(term);
+  const normalizeSubjectSearch = value => String(value || '').toLowerCase()
+    .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670\u200c\u200e\u200f]/g,'').trim();
+  const subjectOptions = subjChips
+    ? Array.from(subjChips.querySelectorAll('.subj-chip')).map(chip => ({
+        chip,
+        id: chip.dataset.subject || '',
+        name: normalizeSubjectSearch(chip.dataset.name || chip.textContent || ''),
+      }))
+    : [];
+  let queuedSubjectQuery = '';
+  let subjectFilterFrame = 0;
+
+  function applySubjectFilter() {
+    subjectFilterFrame = 0;
+    const q = queuedSubjectQuery;
     let shown = 0;
-    subjChips.querySelectorAll('.subj-chip').forEach((chip) => {
-      const name = normalizeSubjectSearch(chip.dataset.name || chip.textContent || '');
-      const isActive = chip.classList.contains('active');
-      const match = q ? (chip.dataset.subject !== '' && name.includes(q)) : isActive;
+    subjectOptions.forEach(({chip, id, name}) => {
+      const match = !q || (id !== '' && name.includes(q));
       chip.hidden = !match;
-      if (match && chip.dataset.subject !== '') shown++;
+      if (match && id !== '') shown++;
     });
     if (subjEmpty) {
       subjEmpty.hidden = !(q && shown === 0);
       subjEmpty.textContent = 'درسی با این نام پیدا نشد.';
     }
-    subjChips.classList.toggle('searching', Boolean(q));
-    subjSearch?.setAttribute('aria-expanded', String(Boolean(q && shown > 0)));
+    subjChips?.classList.toggle('searching', Boolean(q));
+  }
+
+  function filterSubjects(term) {
+    queuedSubjectQuery = normalizeSubjectSearch(term);
+    if (!queuedSubjectQuery) {
+      if (subjectFilterFrame) {
+        if (window.cancelAnimationFrame) window.cancelAnimationFrame(subjectFilterFrame);
+        else window.clearTimeout(subjectFilterFrame);
+      }
+      subjectFilterFrame = 0;
+      applySubjectFilter();
+      return;
+    }
+    if (subjectFilterFrame) return;
+    subjectFilterFrame = window.requestAnimationFrame
+      ? window.requestAnimationFrame(applySubjectFilter)
+      : window.setTimeout(applySubjectFilter, 0);
   }
 
   subjSearch?.addEventListener('input', (e) => filterSubjects(e.target.value));
   subjSearch?.addEventListener('keydown', (e) => {
-    const matches = [...(subjChips?.querySelectorAll('.subj-chip') || [])]
-      .filter(c => c.dataset.subject !== '' && !c.hidden);
+    if (e.key === 'ArrowDown' || e.key === 'Enter') applySubjectFilter();
+    const matches = subjectOptions
+      .filter(({chip, id}) => id !== '' && !chip.hidden)
+      .map(({chip}) => chip);
     if (e.key === 'ArrowDown' && matches.length) {
       e.preventDefault(); matches[0].focus();
       return;
@@ -926,7 +965,7 @@
   });
   subjChips?.addEventListener('keydown', e => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const matches = [...subjChips.querySelectorAll('.subj-chip:not([hidden])')];
+    const matches = subjectOptions.filter(({chip}) => !chip.hidden).map(({chip}) => chip);
     const index = matches.indexOf(e.target.closest('.subj-chip'));
     const next = matches[index + (e.key === 'ArrowDown' ? 1 : -1)];
     if (next) { e.preventDefault(); next.focus(); }
@@ -950,6 +989,8 @@
       tmMore.hidden = !open;
       tmMoreToggle.setAttribute('aria-expanded', String(open));
       tmMoreToggle.classList.toggle('open', open);
+      const label = tmMoreToggle.querySelector('[data-more-label]');
+      if (label) label.textContent = open ? 'منبع و توضیحات تکمیلی را جمع کن' : 'نمایش منبع و توضیحات تکمیلی';
     });
   }
 
